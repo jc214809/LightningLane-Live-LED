@@ -1,0 +1,50 @@
+name: Parts list builder (GitHub Pages)
+
+# Publishes docs/hardware/configurator.html, and nothing else from the repo, as the GitHub Pages
+# site's only page (https://jc214809.github.io/LightningLane-Live-LED/). Runs only when that file
+# (or this workflow) changes on develop-beta, or by hand from the Actions tab. Pages' source must
+# be "GitHub Actions" (repo Settings > Pages).
+on:
+  push:
+    branches:
+      - develop-beta
+    paths:
+      - docs/hardware/configurator.html
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build the one-page site
+        run: |
+          mkdir _site
+          cp docs/hardware/configurator.html _site/index.html
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

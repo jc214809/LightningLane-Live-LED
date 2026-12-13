@@ -22,7 +22,7 @@ python3 version.py
 uv venv --python 3.11 .venv && uv pip install --python .venv -r requirements-dev.txt
 ```
 
-Generated files: a test fails until you rerun the builder after changing what it reads: `tools/build_sprite_editor.py` (any character art), `tools/build_settings_art.py` (a park landmark), `tools/build_merida_poses.py` (Merida's poses or art), `tools/draw_wiring.py` (the wiring diagrams). The other tools' commands are in the topic notes that use them.
+Generated files: a test fails until you rerun the builder after changing what it reads: `tools/build_sprite_editor.py` (any character art), `tools/build_settings_art.py` (a park landmark), `tools/build_merida_poses.py` (Merida's poses or art), `tools/draw_wiring.py` (the wiring diagrams), `tools/build_parts_tables.py` (README's parts list, from `docs/hardware/configurator.html`'s parts data). The other tools' commands are in the topic notes that use them.
 
 - **Python:** 3.11 is the target everywhere (`.python-version`, pyproject's `requires-python`, CI) because it's Raspberry Pi OS Bookworm's. CI also runs 3.13, the next OS's (Trixie). When the boards move, raise all three together.
 - **Requirements:** edit `requirements.txt` (what the boards need) and pyproject.toml's `dependencies` by hand and keep them in sync; test tools go in `requirements-dev.txt`. Don't run pipreqs: it rewrites requirements.txt from imports and drops the caps and comments.
