@@ -76,6 +76,25 @@ def test_price_cells():
     assert tool.price_cell(_listing(None, "https://a")) == "[check price](https://a)"
     stocked = {"price": 1.5, "url": "https://a", "stock": "out of stock"}
     assert tool.price_cell(stocked) == "[$1.50](https://a)<br><sub>out of stock</sub>"
+    pack = {"price": 5.99, "pack": 10, "url": "https://a"}
+    assert tool.price_cell(pack) == "[$0.60 each](https://a)<br><sub>10-pack for $5.99, one counted</sub>"
+    unpriced_pack = {"price": None, "pack": 5, "url": "https://a"}
+    assert tool.price_cell(unpriced_pack) == "[check price](https://a)<br><sub>5-pack, one counted</sub>"
+
+
+def test_a_pack_counts_one_piece():
+    assert tool.unit_price({"price": 5.99, "pack": 10}) == 0.6
+    assert tool.unit_price({"price": 2.95}) == 2.95
+    assert tool.unit_price({"price": None, "pack": 5}) is None
+    jack = {
+        "qty": 1,
+        "stores": {
+            "adafruit": {"price": 2.95, "url": "https://a"},
+            "amazon": {"price": 5.99, "pack": 10, "url": "https://b"},
+        },
+    }
+    data = {"stores": {"adafruit": "Adafruit", "amazon": "Amazon"}}
+    assert tool.cheapest_store(data, jack) == "amazon"
 
 
 def test_builder_link_carries_the_picks():

@@ -96,6 +96,8 @@
   .tag { align-self: flex-start; font-size: 13px; padding: 1px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); font-weight: 600; }
   .links { display: flex; gap: 12px; font-size: 14px; margin-top: 2px; }
   .store .note { font-size: 13px; color: var(--text-3); }
+  .price small { font-size: 14px; font-weight: 600; color: var(--text-2); }
+  .store .each { font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
   .diy { grid-column: 1 / -1; color: var(--text-2); font-size: 15px; }
   .hint { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 8px 12px; font-size: 14px; margin: 0 0 12px; }
 
@@ -496,7 +498,8 @@
               "name": "Panel-mount 2.1 mm DC barrel jack",
               "qty": 1,
               "stores": {
-                "adafruit": {"price": 2.95, "url": "https://www.adafruit.com/product/610", "sku": "610"}
+                "adafruit": {"price": 2.95, "url": "https://www.adafruit.com/product/610", "sku": "610"},
+                "amazon": {"price": 5.99, "pack": 10, "url": "https://www.amazon.com/dp/B09JP19XKP", "note": "MEETOOT 5.5x2.1 mm 3-pin, with nuts."}
               }
             },
             {
@@ -541,11 +544,11 @@
           "items": [
             {
               "id": "button-starelo",
-              "name": "STARELO 12 mm latching LED button, 5-pack",
+              "name": "STARELO 12 mm latching LED button",
               "qty": 1,
               "note": "Push on, push off: needs the on/off toggle setup, not yet in POWER.md or tested on a board. Its LED is built for 12 V, so it's likely dim on a Pi pin. 12 mm hole.",
               "stores": {
-                "amazon": {"price": null, "url": "https://www.amazon.com/dp/B09YTWR467", "note": "Last seen at $14.49 (Mar 2024), so check."}
+                "amazon": {"price": null, "pack": 5, "url": "https://www.amazon.com/dp/B09YTWR467", "note": "Last seen at $14.49 (Mar 2024), so check."}
               }
             }
           ]
@@ -662,14 +665,22 @@ function priceOf(state, item, storeId) {
   return listing ? listing.price : null;
 }
 
+// What one piece costs: a pack's price (the listing's, or the one typed in) split over its pieces.
+// Totals count one piece, since a board uses one and the rest are spares.
+function unitPrice(state, item, storeId) {
+  const p = priceOf(state, item, storeId);
+  const pack = item.stores[storeId]?.pack || 1;
+  return p === null ? null : Math.round((p / pack) * 100) / 100;
+}
+
 // The cheapest store with a known price; else the first store that sells it.
 function cheapestStore(state, item) {
   let best = null;
   for (const s of STORE_IDS) {
     if (!item.stores[s]) continue;
-    const p = priceOf(state, item, s);
+    const p = unitPrice(state, item, s);
     if (p === null) continue;
-    if (best === null || p < priceOf(state, item, best)) best = s;
+    if (best === null || p < unitPrice(state, item, best)) best = s;
   }
   return best || STORE_IDS.find((s) => item.stores[s]) || null;
 }
@@ -699,7 +710,7 @@ function summarize(state) {
     if (state.have[item.id]) { have++; continue; }
     const s = storeFor(state, item);
     if (!s) continue;
-    const p = priceOf(state, item, s);
+    const p = unitPrice(state, item, s);
     (byStore[s] = byStore[s] || []).push({ item, price: p });
     if (p === null) unpriced++; else total += p * item.qty;
   }
@@ -751,6 +762,13 @@ function el(tag, attrs = {}, ...kids) {
   return node;
 }
 
+// A listing sold only in packs: its price is the pack's; the card leads with one piece's.
+function packText(pack, packPrice, typedIn) {
+  if (packPrice === null) return pack + "-pack price · one counted";
+  const each = typedIn ? ": " + money(Math.round((packPrice / pack) * 100) / 100) : "";
+  return pack + "-pack for " + money(packPrice) + " · one counted" + each;
+}
+
 function storeCell(item, storeId) {
   const listing = item.stores[storeId];
   const name = DATA.stores[storeId];
@@ -764,7 +782,9 @@ function storeCell(item, storeId) {
   const custom = typeof state.price[priceKey] === "number";
   let priceNode;
   if (listing.price !== null && !custom) {
-    priceNode = el("span", { class: "price" }, money(listing.price));
+    priceNode = listing.pack
+      ? el("span", { class: "price" }, money(unitPrice(state, item, storeId)), el("small", {}, " each"))
+      : el("span", { class: "price" }, money(listing.price));
   } else {
     priceNode = el("span", { class: "price" }, "$", el("input", {
       type: "number", id: "pr-" + item.id + "-" + storeId, min: "0", step: "0.01", inputmode: "decimal",
@@ -788,6 +808,7 @@ function storeCell(item, storeId) {
     el("span", { class: "store-name" }, name),
     priceNode,
     listing.stock ? el("span", { class: "tag" }, listing.stock) : null,
+    listing.pack ? el("span", { class: "each" }, packText(listing.pack, priceOf(state, item, storeId), listing.price === null || custom)) : null,
     el("span", { class: "links" },
       el("a", { href: listing.url, target: "_blank", rel: "noopener" }, "View" + (listing.sku ? " #" + listing.sku : "")),
       edit),
@@ -963,7 +984,8 @@ function shoppingListText() {
     if (!rows) continue;
     lines.push(DATA.stores[s] + ":");
     for (const r of rows) {
-      lines.push("- " + r.item.name + (r.item.qty > 1 ? " x" + r.item.qty : "") + ": " +
+      const pack = r.item.stores[s].pack;
+      lines.push("- " + r.item.name + (r.item.qty > 1 ? " x" + r.item.qty : "") + (pack ? " (buy a " + pack + "-pack, one counted)" : "") + ": " +
         (r.price === null ? "price?" : money(r.price * r.item.qty)) + "  " + r.item.stores[s].url);
     }
     lines.push("");

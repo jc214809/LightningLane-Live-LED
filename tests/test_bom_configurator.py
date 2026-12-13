@@ -56,6 +56,8 @@ def test_item_is_buyable_or_diy(item):
         assert listing["url"].startswith("https://")
         price = listing["price"]
         assert price is None or (isinstance(price, (int, float)) and price > 0)
+        pack = listing.get("pack")
+        assert pack is None or (isinstance(pack, int) and pack > 1), "pack is how many come in one, so 2 or more"
         if store == "adafruit":
             assert listing["url"] == f"https://www.adafruit.com/product/{listing['sku']}"
 
