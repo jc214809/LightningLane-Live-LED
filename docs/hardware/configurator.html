@@ -4,91 +4,158 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lightning Lane Live LED: build your parts list</title>
+<meta name="description" content="Price a Lightning Lane Live LED board: pick the Raspberry Pi, LED panel, power supply and extras, and buy each part from Adafruit, Amazon or Micro Center.">
 <style>
+  /* The settings page's palette (settings_page/page_style.py): navy and indigo, gold for what matters. */
   :root {
-    --bg: #f6f7fb; --card: #fff; --ink: #1b1f2a; --muted: #5d6475; --line: #dde1ea;
-    --accent: #2357d8; --accent-soft: #e6edff; --warn: #9a5b00; --warn-soft: #fff3dc; --ok: #1d7a3e;
+    color-scheme: light dark;
+    --navy: #0e1440; --indigo: #2b1d63; --gold: #f2b84b; --gold-lt: #ffe6a6; --led-bg: #04061a;
+    --bg: light-dark(#f4f2fa, #0a0d26);
+    --surface: light-dark(#fff, #121638);
+    --surface-2: light-dark(#f8f6fd, #181d45);
+    --border: light-dark(#e4e0f0, #262b58);
+    --border-strong: light-dark(#cfc9e2, #383e72);
+    --text: light-dark(#151a3f, #eef0fb);
+    --text-2: light-dark(#454a6e, #bcc0dc);
+    --text-3: light-dark(#6b6f8f, #8d92b5);
+    --accent: light-dark(#3a2d8f, #f2b84b);
+    --accent-soft: light-dark(#ece8fb, #2c2748);
+    --on-accent: light-dark(#fff, #0e1440);
+    --warn: light-dark(#93370d, #fec84b);
+    --warn-bg: light-dark(#fffaeb, #2b2110);
+    --good: light-dark(#067647, #75e0a7);
+    --shadow: 0 1px 2px rgba(14, 20, 64, .06), 0 2px 6px rgba(14, 20, 64, .08);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #12141a; --card: #1b1e27; --ink: #e8eaf0; --muted: #a0a7b8; --line: #2f3444;
-      --accent: #7ea2ff; --accent-soft: #24305a; --warn: #ffc56b; --warn-soft: #3a2c12; --ok: #6fd28f;
-    }
+  :root[data-theme=light] { color-scheme: light; }
+  :root[data-theme=dark] { color-scheme: dark; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: clip; }
+  h1, h2, legend, .total { font-family: ui-serif, "Iowan Old Style", Georgia, "Noto Serif", serif; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  /* Hero: what you're building, drawn to scale */
+  .hero { background: linear-gradient(135deg, var(--navy), var(--indigo)); color: #eef0fb; }
+  .hero-in { max-width: 1240px; margin: 0 auto; padding: 36px 20px 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: center; }
+  @media (max-width: 860px) { .hero-in { grid-template-columns: 1fr; gap: 20px; padding-top: 24px; } }
+  .hero h1 { margin: 0 0 12px; font-size: clamp(32px, 5vw, 48px); line-height: 1.05; color: var(--gold-lt); font-weight: 700; }
+  .hero p { margin: 0 0 10px; color: #bcc0dc; max-width: 60ch; }
+  .hero a { color: var(--gold-lt); }
+  .hero .checked { font-size: 14px; color: #8d92b5; }
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .stage-box { width: 100%; display: flex; justify-content: center; align-items: center; min-height: 140px; }
+  #panel { display: block; background: var(--led-bg); border-radius: 6px; box-shadow: 0 0 0 6px #1c2150, 0 18px 40px rgba(0, 0, 0, .45); }
+  .caption { font-size: 14px; color: #bcc0dc; text-align: center; }
+  .caption b { color: var(--gold-lt); font-weight: 600; }
+
+  /* Layout */
+  main { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .toolbar span { color: var(--text-2); font-size: 15px; margin-right: 4px; }
+  .toolbar button { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); }
+  .toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+  .toolbar #reset { margin-left: auto; background: transparent; border-color: transparent; color: var(--text-2); text-decoration: underline; }
+  h2 { font-size: 26px; margin: 28px 0 12px; color: var(--text); font-weight: 700; }
+
+  /* A part group */
+  fieldset.group { border: 1px solid var(--border); background: var(--surface); border-radius: 14px; padding: 18px 20px 8px; margin: 0 0 16px; box-shadow: var(--shadow); }
+  legend { float: left; width: 100%; padding: 0; margin: 0 0 4px; font-size: 21px; font-weight: 700; }
+  legend + * { clear: both; }
+  .blurb { color: var(--text-2); margin: 0 0 14px; font-size: 15px; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .options label { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 999px; padding: 6px 16px; cursor: pointer; background: var(--surface); font-size: 15px; }
+  .options label:hover { border-color: var(--accent); }
+  .options label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .options input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .options label:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .options label > span { display: flex; flex-direction: column; line-height: 1.2; }
+  .options small { font-size: 13px; opacity: .8; font-weight: 400; }
+  .options .section { font-weight: 700; color: var(--text-2); min-width: 4em; font-size: 15px; }
+
+  /* A part and its stores */
+  .item { border-top: 1px solid var(--border); padding: 14px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+  .item.have .stores { opacity: .45; }
+  .item-name { font-weight: 650; font-size: 17px; }
+  .item-note { color: var(--text-3); font-size: 14px; grid-column: 1 / -1; }
+  .have-box { font-size: 14px; color: var(--text-2); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .have-box input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .stores { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 4px; }
+  .store { position: relative; border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; background: var(--surface); transition: border-color .15s, box-shadow .15s; }
+  .store:hover { border-color: var(--accent); }
+  .store:has(input:checked) { border: 2px solid var(--accent); padding: 11px 13px; background: var(--accent-soft); }
+  .store:has(input:checked)::after { content: "✓"; position: absolute; top: 8px; right: 12px; color: var(--accent); font-weight: 700; }
+  .store:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .store input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .store.na { cursor: not-allowed; background: var(--surface-2); border-style: dashed; color: var(--text-3); }
+  .store-name { font-size: 13px; font-weight: 600; letter-spacing: .01em; color: var(--text-2); }
+  .store.na .store-name { color: var(--text-3); }
+  .price { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .price input { width: 6em; font: inherit; font-size: 16px; padding: 4px 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); }
+  .tag { align-self: flex-start; font-size: 13px; padding: 1px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+  .links { display: flex; gap: 12px; font-size: 14px; margin-top: 2px; }
+  .store .note { font-size: 13px; color: var(--text-3); }
+  .diy { grid-column: 1 / -1; color: var(--text-2); font-size: 15px; }
+  .hint { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 8px 12px; font-size: 14px; margin: 0 0 12px; }
+
+  /* The total */
+  aside { position: sticky; top: 16px; align-self: start; }
+  @media (max-width: 960px) { aside { position: static; } }
+  .summary { border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); background: var(--surface); }
+  .summary-top { background: linear-gradient(135deg, var(--navy), var(--indigo)); color: #eef0fb; padding: 18px 20px; }
+  .summary-top h2 { margin: 0; font-size: 18px; color: #bcc0dc; font-family: inherit; font-weight: 600; }
+  .total { font-size: 48px; line-height: 1.1; font-weight: 700; margin: 4px 0 2px; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .total-note { color: #bcc0dc; font-size: 14px; margin: 0; }
+  .summary-body { padding: 8px 20px 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 4px 0; vertical-align: top; }
+  td.num { text-align: right; white-space: nowrap; padding-left: 10px; font-variant-numeric: tabular-nums; }
+  .store-head td { padding-top: 14px; font-weight: 700; border-bottom: 2px solid var(--border); }
+  .muted { color: var(--text-3); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .actions button { min-height: 44px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); padding: 8px 12px; }
+  .actions button:hover { border-color: var(--accent); color: var(--accent); }
+  .actions #copy-list { grid-column: 1 / -1; background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+  .status { color: var(--good); font-size: 14px; min-height: 1.3em; margin: 8px 0 0; }
+  .mini { display: none; }
+  @media (max-width: 960px) {
+    .mini { display: flex; position: fixed; inset: auto 0 0 0; z-index: 5; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(135deg, var(--navy), var(--indigo)); color: #eef0fb; box-shadow: 0 -4px 16px rgba(0, 0, 0, .25); }
+    .mini b { color: var(--gold); font-size: 22px; font-variant-numeric: tabular-nums; }
+    .mini a { color: var(--gold-lt); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+    body { padding-bottom: 72px; }
   }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
-  header { padding: 24px 20px 8px; max-width: 1180px; margin: 0 auto; }
-  h1 { margin: 0 0 4px; font-size: 1.5rem; }
-  header p { margin: 4px 0; color: var(--muted); max-width: 70ch; }
-  a { color: var(--accent); }
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; max-width: 1180px; margin: 0 auto; padding: 12px 20px 40px; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-  .toolbar span { color: var(--muted); margin-right: 4px; }
-  button { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-  button:hover { border-color: var(--accent); }
-  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  h2 { font-size: 1.05rem; margin: 22px 0 8px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-  fieldset.group { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; }
-  legend { font-weight: 650; padding: 0 6px; }
-  .blurb { color: var(--muted); margin: 0 0 10px; font-size: .92rem; }
-  .options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-  .options label { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
-  .options label:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); }
-  .options input { margin: 0 6px 0 0; }
-  .options .section { font-weight: 650; min-width: 3.5em; align-self: center; }
-  .item { border-top: 1px solid var(--line); padding: 10px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
-  .item:first-of-type { border-top: 0; }
-  .item.have { opacity: .55; }
-  .item-name { font-weight: 600; }
-  .item-note { color: var(--muted); font-size: .88rem; grid-column: 1 / -1; }
-  .have-box { font-size: .88rem; color: var(--muted); white-space: nowrap; }
-  .stores { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
-  .store { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; min-width: 150px; display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
-  .store:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
-  .store.na { opacity: .45; cursor: not-allowed; }
-  .store input[type=radio] { margin-top: 4px; }
-  .store-name { font-size: .82rem; color: var(--muted); display: block; }
-  .price { font-weight: 650; }
-  .price input { width: 5.5em; font: inherit; padding: 1px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
-  .tag { display: inline-block; font-size: .72rem; padding: 0 6px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); margin-left: 4px; }
-  .store a { font-size: .8rem; display: block; }
-  .diy { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; }
-  aside { position: sticky; top: 12px; align-self: start; }
-  @media (max-width: 900px) { aside { position: static; } }
-  .summary { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 16px; }
-  .summary h2 { margin-top: 0; }
-  .total { font-size: 1.8rem; font-weight: 700; margin: 0; }
-  .total-note { color: var(--muted); font-size: .88rem; margin: 2px 0 12px; }
-  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  td { padding: 3px 0; vertical-align: top; }
-  td.num { text-align: right; white-space: nowrap; padding-left: 8px; }
-  .store-head td { padding-top: 12px; font-weight: 650; border-bottom: 1px solid var(--line); }
-  .muted { color: var(--muted); }
-  .summary .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-  .status { color: var(--ok); font-size: .85rem; min-height: 1.2em; margin-top: 6px; }
-  .hint { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 6px 10px; font-size: .88rem; margin: 0 0 10px; }
-  footer { max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: .85rem; }
+  footer { max-width: 1240px; margin: 0 auto; padding: 0 20px 48px; color: var(--text-3); font-size: 14px; }
+  footer p { max-width: 80ch; margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .store { transition: none; } }
   @media print {
-    header .toolbar, .toolbar, .actions, .store.na, .store:not(:has(input:checked)) { display: none !important; }
+    .hero, .mini, .toolbar, .actions, .store.na, .store:not(:has(input:checked)), .have-box { display: none !important; }
     main { grid-template-columns: 1fr; }
     aside { position: static; }
   }
 </style>
 </head>
 <body>
-<header>
-  <h1>Build your parts list</h1>
-  <p>Pick the parts for one Lightning Lane Live LED board and where to buy each one. The total
-    and a shopping list per store update as you go. Wiring and part details are in the
-    <a href="https://github.com/jc214809/LightningLane-Live-LED/blob/develop-beta/docs/hardware/BOM.md">bill of materials</a> and the <a href="https://github.com/jc214809/LightningLane-Live-LED/blob/develop-beta/docs/hardware/README.md">hardware guide</a>.</p>
-  <p id="checked-line"></p>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>Build your parts list</h1>
+      <p>Pick the parts for one Lightning Lane Live LED board and where to buy each one. The total
+        and a shopping list per store update as you go. Wiring and part details are in the
+        <a href="https://github.com/jc214809/LightningLane-Live-LED/blob/develop-beta/docs/hardware/BOM.md">bill of materials</a> and the <a href="https://github.com/jc214809/LightningLane-Live-LED/blob/develop-beta/docs/hardware/README.md">hardware guide</a>.</p>
+      <p class="checked" id="checked-line"></p>
+    </div>
+    <figure class="stage" aria-labelledby="panel-caption" style="margin:0">
+      <div class="stage-box" id="stage-box"><canvas id="panel" role="img" aria-label="The chosen LED panel, drawn to scale"></canvas></div>
+      <figcaption class="caption" id="panel-caption"></figcaption>
+    </figure>
+  </div>
 </header>
 
 <main>
   <div>
     <div class="toolbar" role="group" aria-label="Choose a store for every part">
-      <span>Buy everything from:</span>
+      <span>Buy everything from</span>
       <button type="button" data-all="cheapest">Cheapest listed</button>
       <button type="button" data-all="adafruit">Adafruit</button>
       <button type="button" data-all="amazon">Amazon</button>
@@ -100,25 +167,31 @@
 
   <aside>
     <section class="summary" aria-live="polite" aria-labelledby="sum-title">
-      <h2 id="sum-title">Your build</h2>
-      <p class="total" id="total">$0.00</p>
-      <p class="total-note" id="total-note"></p>
-      <table id="list"></table>
-      <div class="actions">
-        <button type="button" id="copy-list">Copy shopping list</button>
-        <button type="button" id="copy-link">Copy link to this build</button>
-        <button type="button" onclick="window.print()">Print</button>
+      <div class="summary-top">
+        <h2 id="sum-title">Your build</h2>
+        <p class="total" id="total">$0.00</p>
+        <p class="total-note" id="total-note"></p>
       </div>
-      <p class="status" id="status" role="status"></p>
+      <div class="summary-body">
+        <table id="list"></table>
+        <div class="actions">
+          <button type="button" id="copy-list">Copy shopping list</button>
+          <button type="button" id="copy-link">Copy link to this build</button>
+          <button type="button" onclick="window.print()">Print</button>
+        </div>
+        <p class="status" id="status" role="status"></p>
+      </div>
     </section>
   </aside>
 </main>
 
+<div class="mini" aria-hidden="true"><span>Total <b id="mini-total">$0.00</b></span><a href="#sum-title" tabindex="-1">See your list</a></div>
+
 <footer>
-  Prices are before tax and shipping, and change often: always check the store's page. Micro Center
+  <p>Prices are before tax and shipping, and change often: always check the store's page. Micro Center
   prices are in-store and vary by store. A price you type replaces the listed one in your build (and
   in its link). Amazon listings come from many sellers; a blank Amazon price means we couldn't
-  confirm one, so open the link and type what you see.
+  confirm one, so open the link and type what you see.</p>
 </footer>
 
 <!--
@@ -130,7 +203,7 @@
 -->
 <script type="application/json" id="parts-data">
 {
-  "checked": "2026-12-12",
+  "checked": "2026-12-13",
   "stores": {
     "adafruit": "Adafruit",
     "amazon": "Amazon",
@@ -155,7 +228,7 @@
               "stores": {
                 "adafruit": {"price": 19.80, "url": "https://www.adafruit.com/product/6008", "sku": "6008", "stock": "out of stock"},
                 "microcenter": {"price": 17.99, "url": "https://www.microcenter.com/product/683270/raspberry-pi-raspberry-pi-zero-w-2-with-headers", "stock": "in-store only"},
-                "amazon": {"price": null, "url": "https://www.amazon.com/s?k=raspberry+pi+zero+2+wh", "note": "Resellers often ask far more than list price."}
+                "amazon": {"price": 68.99, "url": "https://www.amazon.com/dp/B0DRRDJKDV", "stock": "kit", "note": "Only sold as a kit on Amazon (board plus extras). Third-party seller; price from camelcamelcamel, Dec 11. The board alone is $17.99 at Micro Center."}
               }
             }
           ]
@@ -171,7 +244,7 @@
               "stores": {
                 "adafruit": {"price": 120.00, "url": "https://www.adafruit.com/product/4296", "sku": "4296"},
                 "microcenter": {"price": 99.99, "url": "https://www.microcenter.com/product/637834/raspberry-pi-4-model-b"},
-                "amazon": {"price": null, "url": "https://www.amazon.com/s?k=raspberry+pi+4+model+b+4gb"}
+                "amazon": {"price": 133.9, "url": "https://www.amazon.com/dp/B07TC2BK1X", "note": "Third-party seller; price from camelcamelcamel, Dec 13."}
               }
             }
           ]
@@ -182,13 +255,13 @@
       "id": "panel",
       "title": "LED panel",
       "required": true,
-      "blurb": "A HUB75 RGB panel, 64x32 or 64x64; other sizes aren't supported. Pitch (the gap between LEDs) sets its size, so check it fits your case. The ribbon cable and panel power lead usually come with it. A 64x64 uses the Bonnet's E address line. ★ is what our boards use.",
+      "blurb": "Pick the shape, then the size. Every size shows the same picture: a bigger panel just spaces its LEDs further apart. The ribbon cable and power lead come with it.",
       "default": "p64x32-5",
       "options": [
         {
           "id": "p64x32-2.5",
-          "section": "64x32",
-          "label": "2.5 mm pitch, 160x80 mm",
+          "section": "64x32 · wide",
+          "label": "16 x 8 cm", "sub": "2.5 mm pitch",
           "items": [
             {
               "id": "panel-64x32-2.5",
@@ -204,8 +277,8 @@
         },
         {
           "id": "p64x32-3",
-          "section": "64x32",
-          "label": "3 mm pitch, 192x96 mm",
+          "section": "64x32 · wide",
+          "label": "19 x 10 cm", "sub": "3 mm pitch",
           "items": [
             {
               "id": "panel-64x32-3",
@@ -220,8 +293,8 @@
         },
         {
           "id": "p64x32-4",
-          "section": "64x32",
-          "label": "4 mm pitch, 256x128 mm",
+          "section": "64x32 · wide",
+          "label": "26 x 13 cm", "sub": "4 mm pitch",
           "items": [
             {
               "id": "panel-64x32-4",
@@ -236,8 +309,8 @@
         },
         {
           "id": "p64x32-5",
-          "section": "64x32",
-          "label": "5 mm pitch, 320x160 mm ★",
+          "section": "64x32 · wide",
+          "label": "32 x 16 cm", "sub": "5 mm pitch · our boards", "pick": true,
           "items": [
             {
               "id": "panel-64x32-5",
@@ -252,8 +325,8 @@
         },
         {
           "id": "p64x64-2",
-          "section": "64x64",
-          "label": "2 mm pitch, 128x128 mm",
+          "section": "64x64 · square",
+          "label": "13 x 13 cm", "sub": "2 mm pitch",
           "items": [
             {
               "id": "panel-64x64-2",
@@ -268,8 +341,8 @@
         },
         {
           "id": "p64x64-2.5",
-          "section": "64x64",
-          "label": "2.5 mm pitch, 160x160 mm",
+          "section": "64x64 · square",
+          "label": "16 x 16 cm", "sub": "2.5 mm pitch", "pick": true,
           "items": [
             {
               "id": "panel-64x64-2.5",
@@ -284,8 +357,8 @@
         },
         {
           "id": "p64x64-3",
-          "section": "64x64",
-          "label": "3 mm pitch, 192x192 mm",
+          "section": "64x64 · square",
+          "label": "19 x 19 cm", "sub": "3 mm pitch",
           "items": [
             {
               "id": "panel-64x64-3",
@@ -300,8 +373,8 @@
         },
         {
           "id": "p64x64-3f",
-          "section": "64x64",
-          "label": "3 mm pitch, 192x192 mm, flexible",
+          "section": "64x64 · square",
+          "label": "19 x 19 cm, bendable", "sub": "3 mm pitch, flexible",
           "items": [
             {
               "id": "panel-64x64-3f",
@@ -333,7 +406,7 @@
               "stores": {
                 "adafruit": {"price": 14.95, "url": "https://www.adafruit.com/product/1466", "sku": "1466", "stock": "out of stock"},
                 "microcenter": {"price": 14.99, "url": "https://www.microcenter.com/product/456255/adafruit-industries-5v-4a-4000ma-switching-power-supply", "stock": "in-store only"},
-                "amazon": {"price": null, "url": "https://www.amazon.com/s?k=5v+4a+power+supply+5.5x2.1mm"}
+                "amazon": {"price": 12.99, "url": "https://www.amazon.com/dp/B087LY41PV", "stock": "price from Aug 2026", "note": "Facmogu 5 V 4 A. Third-party seller; price from camelcamelcamel. Check the plug is 5.5x2.1 mm."}
               }
             }
           ]
@@ -348,7 +421,7 @@
               "qty": 1,
               "stores": {
                 "adafruit": {"price": 29.95, "url": "https://www.adafruit.com/product/658", "sku": "658"},
-                "amazon": {"price": null, "url": "https://www.amazon.com/s?k=5v+10a+power+supply+5.5x2.1mm"}
+                "amazon": {"price": 21.88, "url": "https://www.amazon.com/dp/B0852HL336", "note": "ALITOVE 5 V 10 A. Third-party seller; price from camelcamelcamel, Dec 11."}
               }
             }
           ]
@@ -382,7 +455,7 @@
               "note": "For Raspberry Pi OS Bookworm (Lite is enough).",
               "stores": {
                 "microcenter": {"price": 7.99, "url": "https://www.microcenter.com/product/658457/micro-center-32gb-microsdhc-card-class-10-flash-memory-card-with-adapter", "stock": "in-store only"},
-                "amazon": {"price": null, "url": "https://www.amazon.com/s?k=sandisk+32gb+microsdhc"}
+                "amazon": {"price": 22.27, "url": "https://www.amazon.com/dp/B08L5HMJVW", "note": "SanDisk Ultra 32 GB. Third-party seller; price from camelcamelcamel, Dec 12."}
               }
             },
             {
@@ -392,7 +465,7 @@
               "note": "A short piece for the 4–18 jumper. Adafruit's is a 6-colour spool set; any scrap works, so tick \"I have this\" if you have some.",
               "stores": {
                 "adafruit": {"price": 15.95, "url": "https://www.adafruit.com/product/1311", "sku": "1311"},
-                "amazon": {"price": null, "url": "https://www.amazon.com/s?k=22+awg+solid+hook+up+wire"}
+                "amazon": {"price": 16.19, "url": "https://www.amazon.com/dp/B07TX6BX47", "stock": "price from Sep 2026", "note": "TUOFENG 22 AWG solid, 6 colours. Third-party seller; price from camelcamelcamel."}
               }
             },
             {
@@ -432,7 +505,7 @@
               "qty": 1,
               "stores": {
                 "adafruit": {"price": 2.95, "url": "https://www.adafruit.com/product/327", "sku": "327"},
-                "amazon": {"price": null, "url": "https://www.amazon.com/s?k=5.5x2.1mm+dc+extension+cable+20awg"}
+                "amazon": {"price": null, "url": "https://www.amazon.com/dp/B08JGVN7RF", "note": "zdyCGTime 14 AWG 5.5x2.1 mm male-to-female. Last seen at $7.99 (2021), so check."}
               }
             }
           ]
@@ -472,7 +545,7 @@
               "qty": 1,
               "note": "Push on, push off: needs the on/off toggle setup, not yet in POWER.md or tested on a board. Its LED is built for 12 V, so it's likely dim on a Pi pin. 12 mm hole.",
               "stores": {
-                "amazon": {"price": null, "url": "https://www.amazon.com/dp/B09YTWR467"}
+                "amazon": {"price": null, "url": "https://www.amazon.com/dp/B09YTWR467", "note": "Last seen at $14.49 (Mar 2024), so check."}
               }
             }
           ]
@@ -508,7 +581,7 @@
               "note": "Pi Zero only: into its USB port, not PWR. A flexible cable, not a rigid adapter.",
               "stores": {
                 "adafruit": {"price": 2.50, "url": "https://www.adafruit.com/product/1099", "sku": "1099"},
-                "amazon": {"price": null, "url": "https://www.amazon.com/s?k=micro+usb+otg+cable"}
+                "amazon": {"price": null, "url": "https://www.amazon.com/dp/B00N9S9Z0G", "note": "UGREEN micro USB OTG cable. Last seen at $7.91 (Jun 2024), so check."}
               }
             }
           ]
@@ -558,7 +631,7 @@
               "note": "Pi Zero only: into its USB port, not PWR. A flexible cable, not a rigid adapter.",
               "stores": {
                 "adafruit": {"price": 2.50, "url": "https://www.adafruit.com/product/1099", "sku": "1099"},
-                "amazon": {"price": null, "url": "https://www.amazon.com/s?k=micro+usb+otg+cable"}
+                "amazon": {"price": null, "url": "https://www.amazon.com/dp/B00N9S9Z0G", "note": "UGREEN micro USB OTG cable. Last seen at $7.91 (Jun 2024), so check."}
               }
             }
           ]
@@ -683,8 +756,7 @@ function storeCell(item, storeId) {
   const name = DATA.stores[storeId];
   if (!listing) {
     return el("div", { class: "store na", title: "Not sold at " + name },
-      el("input", { type: "radio", disabled: true, "aria-label": name + ": not sold here" }),
-      el("div", {}, el("span", { class: "store-name" }, name), el("span", { class: "muted" }, "not sold here")));
+      el("span", { class: "store-name" }, name), el("span", {}, "Not sold here"));
   }
   const id = "st-" + item.id + "-" + storeId;
   const chosen = storeFor(state, item) === storeId;
@@ -708,18 +780,18 @@ function storeCell(item, storeId) {
     }));
   }
   const edit = listing.price !== null && !custom
-    ? el("a", { href: "#", onclick: (e) => { e.preventDefault(); state.price[priceKey] = listing.price; render(); document.getElementById("pr-" + item.id + "-" + storeId)?.focus(); } }, "edit price")
+    ? el("a", { href: "#", onclick: (e) => { e.preventDefault(); state.price[priceKey] = listing.price; render(); document.getElementById("pr-" + item.id + "-" + storeId)?.focus(); } }, "Edit price")
     : null;
   return el("label", { class: "store", for: id },
     el("input", { type: "radio", id, name: "store-" + item.id, checked: chosen,
       onchange: () => { state.store[item.id] = storeId; render(); } }),
-    el("div", {},
-      el("span", { class: "store-name" }, name),
-      priceNode,
-      listing.stock ? el("span", { class: "tag" }, listing.stock) : null,
-      el("a", { href: listing.url, target: "_blank", rel: "noopener" }, "view" + (listing.sku ? " #" + listing.sku : "")),
-      edit,
-      listing.note ? el("span", { class: "store-name" }, listing.note) : null));
+    el("span", { class: "store-name" }, name),
+    priceNode,
+    listing.stock ? el("span", { class: "tag" }, listing.stock) : null,
+    el("span", { class: "links" },
+      el("a", { href: listing.url, target: "_blank", rel: "noopener" }, "View" + (listing.sku ? " #" + listing.sku : "")),
+      edit),
+    listing.note ? el("span", { class: "note" }, listing.note) : null);
 }
 
 function itemRow(item, storeIds) {
@@ -739,20 +811,37 @@ function itemRow(item, storeIds) {
       ...storeIds.map((s) => storeCell(item, s))));
 }
 
+// A row of pill choices (radio buttons): [{key, label, sub?, checked, pick}].
+function choiceRow(name, heading, choices) {
+  return el("div", { class: "options", role: "radiogroup", "aria-label": name },
+    heading ? el("span", { class: "section" }, heading) : null,
+    ...choices.map((c) => el("label", {},
+      el("input", { type: "radio", id: "opt-" + c.key.replace(/[^A-Za-z0-9.-]+/g, "-"), name: "opt-" + name, checked: c.checked, onchange: c.pick }),
+      el("span", {}, c.label, c.sub ? el("small", {}, c.sub) : null))));
+}
+
 function groupBox(g) {
   const option = g.options.find((o) => o.id === state.opt[g.id]) || g.options[0];
   const box = el("fieldset", { class: "group" }, el("legend", {}, g.title));
   box.append(el("p", { class: "blurb" }, g.blurb));
-  if (g.options.length > 1) {
-    // Options with a "section" (the panel's size) are shown in a row per section.
-    const sections = [...new Set(g.options.map((o) => o.section || ""))];
-    for (const section of sections) {
-      const pills = g.options.filter((o) => (o.section || "") === section).map((o) => el("label", {},
-        el("input", { type: "radio", name: "opt-" + g.id, value: o.id, checked: o.id === option.id,
-          onchange: () => { state.opt[g.id] = o.id; render(); } }), o.label));
-      box.append(el("div", { class: "options", role: "radiogroup", "aria-label": section || g.title },
-        section ? el("span", { class: "section" }, section) : null, ...pills));
-    }
+  if (g.options.some((o) => o.section)) {
+    // Two steps (the panel): the section (its shape), then only that section's options (its size).
+    const sections = [...new Set(g.options.map((o) => o.section))];
+    box.append(choiceRow(g.title + ": shape", "Shape", sections.map((sec) => ({
+      key: "sec-" + sec, label: sec, checked: sec === option.section,
+      pick: () => {
+        const inSection = g.options.filter((o) => o.section === sec);
+        state.opt[g.id] = (inSection.find((o) => o.pick) || inSection[0]).id;
+        render();
+      },
+    }))));
+    box.append(choiceRow(g.title + ": size", "Size", g.options.filter((o) => o.section === option.section).map((o) => ({
+      key: o.id, label: o.label, sub: o.sub, checked: o.id === option.id, pick: () => { state.opt[g.id] = o.id; render(); },
+    }))));
+  } else if (g.options.length > 1) {
+    box.append(choiceRow(g.title, null, g.options.map((o) => ({
+      key: o.id, label: o.label, checked: o.id === option.id, pick: () => { state.opt[g.id] = o.id; render(); },
+    }))));
   }
   if (g.id === "psu" && state.opt.panel.startsWith("p64x64") && state.opt.psu === "a4") {
     box.append(el("p", { class: "hint" }, "A 64x64 panel: 4 A is the minimum. The 10 A supply gives it headroom for bright frames."));
@@ -769,6 +858,7 @@ function groupBox(g) {
 function renderSummary() {
   const sum = summarize(state);
   document.getElementById("total").textContent = money(sum.total);
+  document.getElementById("mini-total").textContent = money(sum.total);
   const notes = [];
   if (sum.unpriced) notes.push(sum.unpriced + (sum.unpriced === 1 ? " part has" : " parts have") + " no price yet: type it in to add it");
   if (sum.have) notes.push(sum.have + " you already have");
@@ -801,9 +891,68 @@ function render() {
     holder.append(groupBox(g));
   }
   renderSummary();
+  drawPanel();
   save();
   window.scrollTo(0, scroll);
   if (focusedId) document.getElementById(focusedId)?.focus();
+}
+
+// ---- the panel preview: the chosen panel drawn to scale, showing a wait time ----
+// 5-row pixel glyphs, as on the board's ride screens.
+const GLYPHS = {
+  A: ["010", "101", "111", "101", "101"], C: ["111", "100", "100", "100", "111"], E: ["111", "100", "110", "100", "111"],
+  I: ["111", "010", "010", "010", "111"], M: ["10001", "11011", "10101", "10001", "10001"], N: ["1001", "1101", "1011", "1001", "1001"],
+  P: ["111", "101", "111", "100", "100"], R: ["110", "101", "110", "101", "101"], S: ["111", "100", "111", "001", "111"],
+  T: ["111", "010", "010", "010", "010"], "0": ["111", "101", "101", "101", "111"], "2": ["111", "001", "111", "100", "111"],
+  "4": ["101", "101", "111", "001", "001"], "5": ["111", "100", "111", "001", "111"], " ": ["00", "00", "00", "00", "00"],
+};
+const LARGEST_MM = 320; // the widest panel (64x32 at 5 mm): it fills the stage, the others shrink to match
+
+function litPixels(cols, rows) {
+  const lines = [["SPACE MTN", "#eef0fb"], ["45 MIN", "#f2b84b"]];
+  if (rows === 64) lines.push(["PIRATES", "#eef0fb"], ["20 MIN", "#f2b84b"]);
+  const lit = new Map();
+  lines.forEach(([text, colour], n) => {
+    const width = [...text].reduce((w, ch) => w + GLYPHS[ch][0].length + 1, -1);
+    let x = Math.floor((cols - width) / 2);
+    const y = 4 + n * (rows === 64 ? 15 : 14);
+    for (const ch of text) {
+      GLYPHS[ch].forEach((row, dy) => [...row].forEach((on, dx) => { if (on === "1") lit.set((x + dx) + "," + (y + dy), colour); }));
+      x += GLYPHS[ch][0].length + 1;
+    }
+  });
+  return lit;
+}
+
+function drawPanel() {
+  const match = /^p(\d+)x(\d+)-([\d.]+)/.exec(state.opt.panel);
+  if (!match) return;
+  const [cols, rows, pitch] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const box = document.getElementById("stage-box");
+  const canvas = document.getElementById("panel");
+  const full = Math.min(box.clientWidth - 16, 560);
+  const width = Math.max(120, Math.round(full * (cols * pitch) / LARGEST_MM));
+  const height = Math.round(width * rows / cols);
+  const ratio = window.devicePixelRatio || 1;
+  canvas.style.width = width + "px";
+  canvas.style.height = height + "px";
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+  const cell = width / cols;
+  const lit = litPixels(cols, rows);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      ctx.fillStyle = lit.get(x + "," + y) || "#151a3f";
+      ctx.beginPath();
+      ctx.arc((x + 0.5) * cell, (y + 0.5) * cell, cell * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const flex = state.opt.panel.endsWith("f") ? ", flexible" : "";
+  document.getElementById("panel-caption").replaceChildren(
+    el("b", {}, cols + "x" + rows), " · " + pitch + " mm pitch · " + cols * pitch + "x" + rows * pitch + " mm" + flex + " · shown to scale");
 }
 
 function shoppingListText() {
@@ -851,6 +1000,8 @@ document.getElementById("checked-line").textContent =
   "Prices checked " + DATA.checked + ". Parts a store doesn't sell are greyed out; “Cheapest listed” picks the lowest confirmed price for each part.";
 
 render();
+const stageWatch = new ResizeObserver(() => drawPanel());
+stageWatch.observe(document.getElementById("stage-box"));
 </script>
 </body>
 </html>
