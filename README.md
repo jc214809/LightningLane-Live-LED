@@ -46,7 +46,7 @@ The parts, how they fit together, each board's settings, and optional sound and 
 |---|---|---|---|
 | Starter: Pi Zero 2 W, 64x32 panel | $105.41 | Micro Center, Amazon, Adafruit | [Open in the builder](https://jc214809.github.io/LightningLane-Live-LED/) |
 | Big screen: Pi 4, 64x64 2.5 mm panel, 10 A supply | $198.30 | Micro Center, Amazon, Adafruit | [Open in the builder](https://jc214809.github.io/LightningLane-Live-LED/#o.pi=pi4&o.panel=p64x64-2.5&o.psu=a10) |
-| All the extras: Pi Zero 2 W, 64x32, case jack, power button, USB speaker | $131.26 | Micro Center, Amazon, Adafruit | [Open in the builder](https://jc214809.github.io/LightningLane-Live-LED/#o.jack=add&o.button=momentary&o.sound=usb) |
+| All the extras: Pi Zero 2 W, 64x32, case jack, power button, USB speaker | $128.91 | Micro Center, Amazon, Adafruit | [Open in the builder](https://jc214809.github.io/LightningLane-Live-LED/#o.jack=add&o.button=momentary&o.sound=usb) |
 
 What you need:
 
@@ -79,11 +79,11 @@ What you need:
 | Part | Adafruit | Amazon | Micro Center |
 |---|---|---|---|
 | **Power jack in the back of the case** | | | |
-| Panel-mount 2.1 mm DC barrel jack | [$2.95](https://www.adafruit.com/product/610) | — | — |
+| Panel-mount 2.1 mm DC barrel jack | [$2.95](https://www.adafruit.com/product/610) | [$0.60 each](https://www.amazon.com/dp/B09JP19XKP)<br><sub>10-pack for $5.99, one counted</sub> | — |
 | 2.1 mm barrel extension cable (to cut) | [$2.95](https://www.adafruit.com/product/327) | [check price](https://www.amazon.com/dp/B08JGVN7RF) | — |
 | **Power button** (pick one) | | | |
 | 16 mm momentary pushbutton, green LED ring | [$4.95](https://www.adafruit.com/product/560) | — | — |
-| STARELO 12 mm latching LED button, 5-pack | — | [check price](https://www.amazon.com/dp/B09YTWR467) | — |
+| STARELO 12 mm latching LED button | — | [check price](https://www.amazon.com/dp/B09YTWR467)<br><sub>5-pack, one counted</sub> | — |
 | **Sound** (pick one) | | | |
 | *Plug-in USB speaker (easiest):* | | | |
 | Mini USB stereo speaker | [$12.50](https://www.adafruit.com/product/3369) | — | — |

@@ -44,11 +44,18 @@ def load_data(path=PAGE):
     return json.loads(match.group(1))
 
 
+def unit_price(listing):
+    """One piece's price: a pack's price split over its pieces (totals count one; the rest are spares)."""
+    if listing["price"] is None:
+        return None
+    return round(listing["price"] / listing.get("pack", 1), 2)
+
+
 def cheapest_store(data, item):
     """The store with the lowest confirmed price, else the first store that sells it (the builder's rule)."""
     priced = [s for s in data["stores"] if s in item["stores"] and item["stores"][s]["price"] is not None]
     if priced:
-        return min(priced, key=lambda s: item["stores"][s]["price"])
+        return min(priced, key=lambda s: unit_price(item["stores"][s]))
     return next((s for s in data["stores"] if s in item["stores"]), None)
 
 
@@ -71,7 +78,7 @@ def preset_total(data, picks):
     total, stores, unpriced = 0.0, [], 0
     for item in active_items(data, picks):
         store = cheapest_store(data, item)
-        price = item["stores"][store]["price"]
+        price = unit_price(item["stores"][store])
         if price is None:
             unpriced += 1
             continue
@@ -89,9 +96,16 @@ def builder_link(picks):
 def price_cell(listing):
     if listing is None:
         return "—"
-    text = "check price" if listing["price"] is None else f"${listing['price']:.2f}"
-    cell = f"[{text}]({listing['url']})"
-    return cell + (f"<br><sub>{listing['stock']}</sub>" if listing.get("stock") else "")
+    price = unit_price(listing)
+    text = "check price" if price is None else f"${price:.2f}"
+    notes = []
+    if listing.get("pack"):
+        text += "" if price is None else " each"
+        bought = "" if price is None else f" for ${listing['price']:.2f}"
+        notes.append(f"{listing['pack']}-pack{bought}, one counted")
+    if listing.get("stock"):
+        notes.append(listing["stock"])
+    return f"[{text}]({listing['url']})" + "".join(f"<br><sub>{n}</sub>" for n in notes)
 
 
 def parts_table(data, groups):
