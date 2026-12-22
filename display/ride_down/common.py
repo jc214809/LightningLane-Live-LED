@@ -1,6 +1,7 @@
 """What the ride-down screens share: filled blocks, centred and sliding lines, and a long name's pages."""
 import math
 
+from display import capture
 from display.attractions.attraction_info import SPACE_PX
 from display.display import draw_text, get_text_width, plain_text, wrap_text
 from display.motion import progress, smooth
@@ -26,6 +27,20 @@ def fill(canvas, x0, y0, x1, y1, rgb):
     color = graphics.Color(*rgb)
     for y in range(max(0, y0), min(canvas.height, y1)):
         graphics.DrawLine(canvas, x0, y, x1 - 1, y, color)
+
+
+def shot_fill(shot, x0, y0, x1, y1, rgb):
+    """fill, onto a display.capture.Capture: for pictures made ahead of time."""
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            shot.SetPixel(x, y, *rgb)
+
+
+def shot_text(shot, font, x, y, rgb, text):
+    """A line of text with the ride screens' narrow spaces, onto a Capture."""
+    for word in text.split(" "):
+        capture.draw_text(shot, font, x, y, graphics.Color(*rgb), word)
+        x += get_text_width(font, word) + SPACE_PX
 
 
 def name_page(font, name, width, room, page):

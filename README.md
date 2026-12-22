@@ -313,8 +313,9 @@ When a ride goes down, the board says so between two ride screens, with its name
 - **Lights out:** the ride's own screen flickers and shuts off, then its name comes back dim with a pulsing **DOWN**.
 - **News desk:** red doors slam shut on BREAKING NEWS, then the ride over a ticker.
 - **Station board:** split flaps rattle and settle into the details.
+- **Extra edition:** a newspaper spins in and gets a red DOWN stamp, then turns a page to the park and last wait.
 
-If two or more are waiting at once, they share a **monorail** along the bottom while the ride screens carry on above it. To see them all without waiting for a ride to go down, stop the app and run `sudo venv/bin/python3 tools/play_ride_down.py`.
+If two or more are waiting at once, they share a strip along the bottom while the ride screens carry on above it: a **monorail** with a coach for each fact, or a **news crawl**, picked at random. To see them all without waiting for a ride to go down, stop the app and run `sudo venv/bin/python3 tools/play_ride_down.py`.
 
 With the WebSocket on, the alert usually comes within a screen of it happening; without it, up to 5 minutes later.
 

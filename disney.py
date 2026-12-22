@@ -21,7 +21,7 @@ from display.animation import TRANSITIONS, forget_screen, show_screen, strip_ove
 from display.landmarks import landmark_for, landmark_screen
 from utils.special_events import NIGHTLY_FIREWORKS, SPECIAL_EVENTS, active_party, dated_landmark, fireworks_show
 from display.attractions.attraction_info import draw_attraction_frame
-from display.ride_down import FULL_SCREENS, Monorail
+from display.ride_down import FULL_SCREENS, STRIPS
 from updater.data_updater import live_data_updater
 from updater.ride_news import rides_down
 from updater.websocket_updater import websocket_live_updater
@@ -350,13 +350,15 @@ def play_fireworks_show_if_due(matrix, parks, now=None):
 
 def announce_rides_down(matrix, parks):
     """Announce the rides that have gone down since the last check (updater/ride_news.py), unless config.json's
-    "ride_down_alerts" is false. One gets a full screen, picked at random; for two or more at once, returns the
-    Monorail for the ride screens to run along their bottom rows, else None."""
+    "ride_down_alerts" is false. One gets a full screen, picked at random; for two or more at once, returns
+    the strip (display/ride_down STRIPS, picked at random) to run along the bottom of the ride screens, else None."""
     while ride_alerts and (news := rides_down(parks)):
         for ride, park_name in news:
             debug.info(f"Announcing a ride going down: {ride['name']} ({park_name}), last wait {ride['waitTime']}.")
         if len(news) > 1:
-            return Monorail(news, matrix.width, matrix.height)
+            name = random.choice(list(STRIPS))
+            debug.info(f"Ride-down strip: {name}.")
+            return STRIPS[name](news, matrix.width, matrix.height)
         name = random.choice(list(FULL_SCREENS))
         debug.info(f"Ride-down screen: {name}.")
         screen, hold_s = FULL_SCREENS[name]
@@ -431,30 +433,30 @@ def set_forced_surprise(name):
     debug.warning(f"force_surprise is set: {name} plays on every ride screen. Remove it from config.json when done testing.")
 
 def loop_through_attractions(matrix, park, parks=()):
-    monorail = None
+    strip = None
     for attraction_info in park.get("attractions", []):
         # Checked between screens, so the fireworks cut in at most one screen late.
         play_fireworks_show_if_due(matrix, parks)
-        if not (monorail and monorail.running):  # one train at a time: more news waits for the next
-            monorail = announce_rides_down(matrix, parks)
+        if not (strip and strip.running):  # one at a time: more news waits for the next
+            strip = announce_rides_down(matrix, parks)
         if _has_a_wait(attraction_info):
-            show_ride(matrix, park, attraction_info, monorail)
-    # A train still passing after the park's last ride finishes over its first ones.
-    while monorail and monorail.running:
+            show_ride(matrix, park, attraction_info, strip)
+    # A strip still running after the park's last ride finishes over its first ones.
+    while strip and strip.running:
         for attraction_info in [a for a in park.get("attractions", []) if _has_a_wait(a)] or [None]:
             play_fireworks_show_if_due(matrix, parks)
-            show_ride(matrix, park, attraction_info, monorail)
-            if not monorail.running:
+            show_ride(matrix, park, attraction_info, strip)
+            if not strip.running:
                 break
 
 def _has_a_wait(attraction_info):
     return (attraction_info.get("status") not in ["CLOSED", "REFURBISHMENT"]
             and attraction_info.get("waitTime") not in [None, ''])
 
-def show_ride(matrix, park, attraction_info, monorail=None):
-    """One ride's screen, with the monorail along the bottom while it's running (over nothing, if the park has
+def show_ride(matrix, park, attraction_info, strip=None):
+    """One ride's screen, with the ride-down strip along the bottom while it's running (over nothing, if the park has
     no ride to show: attraction_info None)."""
-    running = monorail is not None and monorail.running
+    running = strip is not None and strip.running
     if attraction_info is None:
         screen, surprise = (lambda canvas, t: False), "wipe"
     else:
@@ -465,7 +467,7 @@ def show_ride(matrix, park, attraction_info, monorail=None):
             f"Displaying ride: {ride['name']} (Park: {park['name']}) | "
             f"Wait Time: {ride['waitTime']} min | Forecast: {expected} | Status: {ride['status']} | "
             f"From: {ride.get('updateSource') or 'none yet'}")
-        # No visitors while the train passes: it would run over their feet.
+        # No visitors while the strip is up: it would cover their feet.
         surprise = "wipe" if running else (
             forced_surprise or _ride_visitor(ride.get("name", ""), ride.get("waitTime")) or _surprise(random.random()))
         if surprise in TALL_ONLY and matrix.height < 64:
@@ -476,8 +478,8 @@ def show_ride(matrix, park, attraction_info, monorail=None):
     if not running:
         show_screen(matrix, screen, 8, transition=surprise)
         return
-    with strip_over(monorail):
-        show_screen(matrix, monorail.above(screen), 8, transition="wipe")
+    with strip_over(strip):
+        show_screen(matrix, strip.above(screen), 8, transition="wipe")
 
 def _ride_visitor(ride_name, wait=None):
     """A visitor who belongs to this ride, if one rolls in; None otherwise (and no roll is spent)."""

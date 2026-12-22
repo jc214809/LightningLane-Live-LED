@@ -19,7 +19,7 @@ from display.animation.motion import COVER_S, FPS, ease_out
 
 _canvases = {}
 _last_screen = {}
-# Drawn over the bottom of every frame while it's set: the ride-down monorail (see strip_over).
+# Drawn over the bottom of every frame while it's set: the ride-down strip (see strip_over).
 _strip = None
 # How often a screen holding still checks whether the settings PIN came or went.
 PIN_CHECK_S = 1.0

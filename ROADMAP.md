@@ -1041,9 +1041,9 @@ recovery and `lll-rollback` in `board-setup.sh` → the Updates card → TinyPi 
 
 ## 18. ~~Ride-down alerts~~ Built (2026-12-22, untested on a Pi)
 
-`updater/ride_news.py` and `display/ride_down/`: Lights out, News desk and Station board, one at random
-for a ride going down; a Monorail along the bottom for several at once. To check on a board with
-`tools/play_ride_down.py`: the frame rate on a Pi Zero, above all the monorail's (its strip and the ride
+`updater/ride_news.py` and `display/ride_down/`: Lights out, News desk, Station board and Extra
+edition, one at random for a ride going down; a Monorail or a News crawl along the bottom for several at once. To check on a board with
+`tools/play_ride_down.py`: the frame rate on a Pi Zero, above all the strips' (the strip and the ride
 screens above it are drawn in Python), and that News desk's red board doesn't under-volt the Pi.
 
-Maybe later: a news crawl along the bottom, a spinning newspaper, and a "back up" alert.
+Maybe later: a "back up" alert.

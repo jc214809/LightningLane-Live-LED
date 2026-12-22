@@ -21,9 +21,10 @@ def fonts():
             "title": "assets/fonts/patched/4x6-legacy.bdf",
             # The same font with a 4-pixel N, for text over the park landmarks.
             "landmark_title": "assets/fonts/patched/4x6-landmark.bdf",
-            # The ride-down screens: a headline, and the station board's flaps (every letter 4 wide).
+            # The ride-down screens: a headline, the station board's flaps (every letter 4 wide), a DOWN stamp.
             "headline": "assets/fonts/patched/7x13B.bdf",
-            "flap": "assets/fonts/patched/4x6.bdf"
+            "flap": "assets/fonts/patched/4x6.bdf",
+            "stamp": "assets/fonts/patched/6x10.bdf"
         },
         64: {
             "park": "assets/fonts/patched/6x13.bdf",
@@ -36,9 +37,10 @@ def fonts():
             "title": "assets/fonts/patched/4x6-legacy.bdf",
             # The same font with a 4-pixel N, for text over the park landmarks.
             "landmark_title": "assets/fonts/patched/4x6-landmark.bdf",
-            # The ride-down screens: a headline, and the station board's flaps (every letter 4 wide).
+            # The ride-down screens: a headline, the station board's flaps (every letter 4 wide), a DOWN stamp.
             "headline": "assets/fonts/patched/7x13B.bdf",
-            "flap": "assets/fonts/patched/4x6.bdf"
+            "flap": "assets/fonts/patched/4x6.bdf",
+            "stamp": "assets/fonts/patched/9x15B.bdf"
         }
     }
 

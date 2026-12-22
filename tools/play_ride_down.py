@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Play the ride-down alerts now, with made-up rides, to check them without waiting for one to go down:
-each full screen in turn, then the monorail under some ride screens.
+each full screen in turn, then each strip along the bottom of some ride screens.
 
     python3 tools/play_ride_down.py --emulated --led-cols=64 --led-rows=32       # in the emulator
     python3 tools/play_ride_down.py --only monorail --emulated --led-cols=64
@@ -31,7 +31,8 @@ RUNNING = [{"name": name, "waitTime": wait, "status": "OPERATING"}
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], add_help=False)
-    parser.add_argument("--only", choices=("lights_out", "news_desk", "station_board", "monorail"))
+    parser.add_argument("--only", choices=("lights_out", "news_desk", "station_board", "extra_edition",
+                                           "monorail", "news_crawl"))
     args, panel = parser.parse_known_args(argv)
 
     import driver
@@ -53,15 +54,17 @@ def main(argv=None):
 
 def play(disney, matrix, only=None):
     """Each alert once (or just `only`), through the app's own code."""
-    for (name, (screen, hold_s)), news in zip(disney.FULL_SCREENS.items(), DOWN):
+    for i, (name, (screen, hold_s)) in enumerate(disney.FULL_SCREENS.items()):
         if only in (None, name):
-            disney.show_screen(matrix, screen(*news), hold_s)
-    if only in (None, "monorail"):
-        monorail = disney.Monorail(DOWN[:2], matrix.width, matrix.height)
-        while monorail.running:
+            disney.show_screen(matrix, screen(*DOWN[i % len(DOWN)]), hold_s)
+    for name, strip_class in disney.STRIPS.items():
+        if only not in (None, name):
+            continue
+        strip = strip_class(DOWN[:2], matrix.width, matrix.height)
+        while strip.running:
             for ride in RUNNING:
-                if monorail.running:
-                    disney.show_ride(matrix, {"name": MK}, ride, monorail)
+                if strip.running:
+                    disney.show_ride(matrix, {"name": MK}, ride, strip)
 
 
 if __name__ == "__main__":

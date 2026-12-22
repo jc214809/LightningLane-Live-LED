@@ -959,7 +959,7 @@ class FakeMonorail:
 @pytest.fixture
 def monorail(monkeypatch):
     FakeMonorail.made = []
-    monkeypatch.setattr(disney, "Monorail", FakeMonorail)
+    monkeypatch.setattr(disney, "STRIPS", {"test": FakeMonorail})
     monkeypatch.setattr(disney.random, "random", lambda: 1.0)
     return FakeMonorail.made
 
@@ -1009,8 +1009,9 @@ def test_every_full_screen_can_be_picked(monkeypatch, screens):
     _ride_news(monkeypatch, ["Space Mountain"])
     disney.announce_rides_down(FakeMatrix(), [])
     assert picked == [["test"]]
-    from display.ride_down import FULL_SCREENS
-    assert set(FULL_SCREENS) == {"lights_out", "news_desk", "station_board"}
+    from display.ride_down import FULL_SCREENS, STRIPS
+    assert set(FULL_SCREENS) == {"lights_out", "news_desk", "station_board", "extra_edition"}
+    assert set(STRIPS) == {"monorail", "news_crawl"}
 
 
 def test_ride_down_alerts_can_be_turned_off(monkeypatch, screens):

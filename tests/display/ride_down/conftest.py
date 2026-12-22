@@ -6,7 +6,7 @@ class Font:
     def __init__(self, path):
         from display.capture import _glyphs
         self.glyphs = _glyphs(path)
-        self.path, self.height = path, int(path.rsplit("x", 1)[1].split("-")[0].rstrip("B.bdf"))
+        self.path, self.height = path, int(path.rsplit("x", 1)[1].split(".")[0].split("-")[0].rstrip("B"))
 
     def CharacterWidth(self, code):
         return self.glyphs[code][0]
@@ -23,13 +23,13 @@ def height(request, monkeypatch):
     import display.attractions.attraction_info as attraction_info
     import display.display as board
     from display import capture
-    from display.ride_down import common, lights_out, monorail, news_desk, station_board
+    from display.ride_down import common, extra_edition, lights_out, monorail, news_crawl, news_desk, station_board
 
     fonts = {name: Font(path) for name, path in board.fonts()[request.param].items()
-             if name in ("ride", "waittime", "title", "headline", "flap")}
+             if name in ("ride", "waittime", "title", "headline", "flap", "stamp")}
     graphics = type("G", (), {"Color": Color, "DrawText": staticmethod(capture.draw_text),
                               "DrawLine": staticmethod(capture.draw_line)})
-    screens = (lights_out, monorail, news_desk, station_board)
+    screens = (extra_edition, lights_out, monorail, news_crawl, news_desk, station_board)
     for module in (attraction_info, board, capture, common, *screens):
         monkeypatch.setattr(module, "graphics", graphics, raising=False)
     for module in (attraction_info, *screens):
@@ -53,3 +53,12 @@ def texts(monkeypatch):
     for module in (common, news_desk, station_board):
         monkeypatch.setattr(module, "draw_text", note)
     return drawn
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """[now], the strips' clock."""
+    from display.ride_down import strip
+    now = [100.0]
+    monkeypatch.setattr(strip.time, "monotonic", lambda: now[0])
+    return now
