@@ -26,6 +26,7 @@ def test_the_paper_grows_as_it_spins_in_and_fills_the_board(height, paper):
 def test_the_stamp_comes_down_big_and_stays(height, paper):
     def red(t):
         return sum(rgb == STAMP for rgb in shown(paper, height, t).values())
+
     assert red(STAMP_S - 0.1) == 0
     landed = red(STAMP_S + 1)
     assert red(STAMP_S + THUMP_S * 0.2) > landed > 60
@@ -33,7 +34,9 @@ def test_the_stamp_comes_down_big_and_stays(height, paper):
 
 
 def test_the_ride_its_park_and_its_last_wait_are_all_in_the_paper_before_it_goes(height):
-    pages = extra_edition._pages({"name": "Star Wars: Rise of the Resistance", "waitTime": 95}, "Hollywood Studios", 64, height)
+    pages = extra_edition._pages(
+        {"name": "Star Wars: Rise of the Resistance", "waitTime": 95}, "Hollywood Studios", 64, height
+    )
     said = " ".join(line for _, lines in pages for line in lines)
     assert said == "Star Wars: Rise of the Resistance Hollywood Studios Last wait 95 min"
     assert ("title", ["Last wait 95 min"]) in pages or height == 64, "the wait is never split over two pages"

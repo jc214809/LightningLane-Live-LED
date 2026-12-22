@@ -15,7 +15,7 @@ Baymax, Genie, WALL-E (the side-view baler `walle_side` plays; the three-quarter
 Falcon (`falcon`), Mike Wazowski (`mike`), the TRON light cycles (`tron`), Olaf (`olaf`),
 Goofy (`goofy`), the Pixar Ball with Luxo Jr. (`luxo_ball`), Lightning McQueen (`mcqueen`),
 Mater (`mater`), Chip 'n' Dale (`chip_dale`), Tigger (`tigger`), Jack, Sally and Zero
-(`jack_sally`), the Seven Dwarfs Mine Train with Snow White (`mine_train`), Rex (`rex`), and the
+(`jack_sally`, and on Christmas party nights `jack_sally_christmas`), the Seven Dwarfs Mine Train with Snow White (`mine_train`), Rex (`rex`), and the
 Aliens and the claw (`aliens`), Forky (`forky`), the lightsaber clash (`saber_clash`), the lightsaber duels (`saber_duel`: Luke, Obi-Wan or Yoda against Vader, or Rey against Kylo Ren), Kevin with Dug and his balloons (`kevin`), and Merida the archer (`archer`, 64x64 only).
 
 Put a ✅ in the Done column when a character ships.
@@ -27,7 +27,7 @@ Put a ✅ in the Done column when a character ships.
 | 3 | ✅ | Mike Wazowski | MK: Monsters, Inc. Laugh Floor | pops up, blinks, looks around, grins, then scares | Peek, drawn in code like Baymax |
 | 4 | ✅ | Luxo Jr. lamp | DHS: Pixar Place | with the Pixar Ball (#13): bats it, chases it, or searches for it with his light | Standalone (`luxo_ball`) |
 | 5 | | Hitchhiking Ghosts | MK: Haunted Mansion | three see-through ghosts float across | Fly-by |
-| 6 | ✅ | Jack Skellington | Halloween party nights: his meet | walks in, kisses Sally (#47) after Zero (#53) floats across | Standalone (`jack_sally`) |
+| 6 | ✅ | Jack Skellington | Halloween and Christmas party nights: his meet | walks in, kisses Sally (#47) after Zero (#53) floats across; at Christmas as Sandy Claws | Standalone (`jack_sally`, `jack_sally_christmas`) |
 | 7 | | Santa Goofy / Santa-hat Mickey | Christmas party, Jollywood Nights | red-and-white holiday cameo | TBD |
 | 8 | | Remy | EPCOT: Remy's Ratatouille Adventure | scurries along the bottom | Fly-by |
 | 9 | | Na'vi banshee | AK: Avatar Flight of Passage | glowing blue and purple swoop | Fly-by |
@@ -171,6 +171,14 @@ the user's pattern [Sally and Jack pair.png](<docs/references/Sally and Jack pai
 from 39 rows to 32 (rows out of their clothes and legs, hair and hands kept whole) so it fits
 64x32; 1x on both boards, split into Sally and Jack by colour for the walk.
 
+Christmas party nights have their own meet, "Meet Santa Jack and Sally at Mickey's Very Merry
+Christmas Party" (Town Square Theater), and their own scene, `jack_sally_christmas` (2026-11-22),
+also half the time. It's the same scene dressed as the meet is: Zero in a Santa hat; Jack as
+Sandy Claws (Santa hat, ivory beard, red suit with fur trim); Sally in her usual dress with holly
+in her hair; snow falling while they're on, and on 64x64 mistletoe that pops down from the top over
+the kiss, pulled back up off the top as they walk away. The additions are drawn onto the Halloween charts; no Sandy Claws chart was found. Board
+fps check pending.
+
 Other references, unused:
 - [Jack Skellington.jpg](<docs/references/Jack Skellington.jpg>): his head, 42x46. Too tall for
   64x32 as is; fits 64x64.
@@ -180,7 +188,7 @@ Other references, unused:
 **7. Santa Goofy / Mickey in a Santa hat (Christmas party, Jollywood Nights).** The hat's red
 and white would echo the green/red/white holiday star on the park-hours screen.
 Partly done: the Christmas party's landmark (`SantaTrainLandmark`) has Santa-hat Mickey, Donald and
-Goofy riding Santa's train, bobbing, blinking and (on 64x64) waving. Still open: the 64x32 waves, a cameo on the ride screens, and anything for Jollywood Nights.
+Goofy riding Santa's train, bobbing, blinking and (on 64x64) waving. Jollywood Nights has its own landmark now (`JollywoodTowerLandmark`, the Tower of Terror decked out), but no character. Still open: the 64x32 waves, a cameo on the ride screens, and a Santa-hat character for Jollywood Nights.
 
 **8. Remy.** Scurries along the bottom edge with a chef-hat hop. Caveat: a small grey rat is
 Figment's original "purple blob" problem all over again. It only works close-up and large,
@@ -1019,8 +1027,11 @@ Switching from Beta to Releases stays put until a release newer than what's inst
 downgrade). Manual only to start; nightly beta updates can come once rollback has proven itself.
 Test board: TinyPi, including a deliberately broken commit to watch the auto-rollback.
 
-- Releases: built (`.github/workflows/release.yml`): a pushed `v*` tag becomes a release only if it
-  matches `version.py`. v1.1.0 and older predate the settings page, so the page lists only releases
+- Releases: built, by tags only (`.github/workflows/auto-tag.yml`, `tools/auto_tag.py`; 2026-11-04):
+  each PR merged into develop-beta tags its merge `vX.Y.N-beta`, and develop-beta merged into main
+  tags `vX.(Y+1).0` and makes the release, with the PRs' release notes. No workflow commits (a
+  GITHUB_TOKEN push gets no CI run, and Beta installs only a tip whose CI passed); `version.py`
+  reads `git describe`. The first release is v2.1.0. v1.1.0 and older predate the settings page, so the page lists only releases
   from a minimum version up: the first one that has the updater, so a downgrade can't remove the
   way back.
 - The update runs as its own process (`systemd-run --unit=lll-update`), not in the settings
@@ -1036,10 +1047,96 @@ Test board: TinyPi, including a deliberately broken commit to watch the auto-rol
 - Backstops: a boot oneshot rolls back an update a power cut stopped midway; `sudo lll-rollback`
   over SSH; a Roll back button on the page.
 
-Order, one PR each: releases (done) → updater and heartbeat (CLI, mocked git/systemctl) → boot
-recovery and `lll-rollback` in `board-setup.sh` → the Updates card → TinyPi before merging.
+- Updater and heartbeat: built (2026-11-04, CLI only, untested on a Pi): `python3 -m self_update
+  status|check|update|rollback`, in `self_update/`. `MIN_RELEASE` is 2.1.0 (v2.0.0 predates it). The
+  heartbeat beats after the intro too, not only ride screens, since every park is closed at night.
+  Only the "now" throttle flags block an update (the since-boot ones would until a reboot). The beta
+  gate counts every check run, so a Codecov upload failure holds a commit back. After an update the
+  checkout is detached: by hand, `git checkout develop-beta && git pull` before the usual commands.
 
-## 18. ~~Ride-down alerts~~ Built (2026-12-22, untested on a Pi)
+- Boot recovery and `lll-rollback`: built (2026-11-04, untested on a Pi). `board-setup.sh` installs
+  `lll-update-recover.service` (a oneshot: `self_update recover` rolls back an update stopped midway,
+  even one stopped while checking health; a failed rollback is left for a person, not retried each
+  boot) and `/usr/local/bin/lll-rollback`, with the settings page, for versions that have the updater.
+
+- The Updates card: built (2026-11-04, untested on a Pi), first on the settings page and outside its
+  form. It shows what's installed and the last update, rollback or boot recovery's outcome
+  (`outcome.json` beside `state.json`, written by `self_update`'s command line, since a refused
+  update leaves no phase). Check is a dry run in the settings process (Releases or Beta; kept 10
+  min), listing what's in the update: the version change, the PRs merged since what's installed
+  (`Board.what_changed`, from git's merge commits, leaving out the develop-beta → main release
+  merges; commit subjects when there are none) and whether pip runs. Update now (after a check found one) and Roll back (confirmed: it puts back config.json) run
+  `systemd-run --unit=lll-update --collect`, so systemd refuses a second. While one runs, the page
+  polls `/update/status`, reloads when it's done, and Save is refused (a rollback would undo it).
+  The channel isn't saved: it's the last check's, else the installed one's (Releases on a `vX.Y.Z`
+  tag or `main`, else the last update's if it installed this commit, else Beta). The PIN session doesn't
+  survive the settings page's restart, so a browser signs in again after an update.
+- Card polish (2026-11-04): with no check kept, the page's script checks the installed channel
+  as it loads (`POST /update/check` asking for JSON, which reuses a check under 10 min old, so
+  reloads don't spend GitHub's 60 calls an hour) and swaps in the result without a reload. Results
+  read apart: Update available (accent), Up to date (green), Up to date for now (`waiting`: Beta's
+  tip hasn't passed CI yet), Can't update right now (blocked). A running update lists its four
+  steps (`updates.STEPS`, from state.json's phase), followed by the status poll.
+- Waiting Beta as steps (2026-11-04, #205): a Beta held back by CI lists each run (running, passed,
+  failed) in the steps' style, from `github.ci_status`.
+- Checking the auto-rollback on a board, without a broken commit: update to a newer Beta and, while
+  the card says "Restarting and checking it works", `sudo systemctl kill -s KILL
+  LightningLane-Live-LED.service`. systemd's restart counts as a crash, so it rolls back at once
+  ("the app crashed"); `sudo systemctl stop` instead fails the health window after 5 min ("the app
+  isn't running"). Then `sudo venv/bin/python3 -m self_update status` says `rolled_back` (without
+  sudo it can't read state.json and says so), `git log -1` is the old commit, and the card's Last
+  rollback says why ("Rolled back to Beta 2.1.5", or "Beta 0dddb41" for an untagged commit). A power cut during
+  "Installing the new version" checks `lll-update-recover` at the next boot.
+
+Order, one PR each: releases (done) → updater and heartbeat (done) → boot recovery and
+`lll-rollback` (done) → the Updates card (done, #201) → a board check once it's merged.
+
+## 18. ~~The settings page's logo, and the board's own art on it~~ Built (2026-11-08, untested on a Pi)
+
+The castle logo (`settings_page/static/icon.svg`, with square PNGs for phones) as the tab icon, the top bar's
+mark and the sign-in page's, with the wordmark "LightningLane" over "LED", in a storybook navy-and-gold theme.
+The cards show what the board draws and knows: "On the board now" from the heartbeat, each park's landmark
+(`tools/build_settings_art.py`), the countdown in the board's own words, the castle under the brightness,
+rotation and show settings, and the surprise characters by name.
+
+Still to do:
+- ~~**Group the character variants on the Surprise characters card.**~~ Done: the card lists
+  `surprise_characters()` (one name per character, as the Surprise characters page does) and counts those.
+- A board check: open the page on a Pi Zero board and a Pi 4, light and dark, and add the castle to a phone's
+  home screen.
+
+## 19. The Christmas fireworks slow some boards down
+
+The owner reports (2026-11-22) that the Christmas castle fireworks, with Santa's sleigh and Rudolph, slow certain
+boards down. Not investigated yet; everything below is a hypothesis to check, read from the code.
+
+- **Where it lives:** the `christmas` entry in `THEMES` (`display/fireworks/fireworks.py`: `"snow": True`,
+  `"sleigh": True`, and the shapes `mickey_ornament`, `candy_cane`, `snowflake`, `tree`, `star`, 22% of launches
+  against the everyday show's 15% Mickeys). It plays on Mickey's Very Merry Christmas Party nights
+  (`utils/special_events.py` `"christmas"`, `fireworks_theme`), through `render_castle_fireworks` (30 fps, one
+  `SetPixel` per lit pixel) when the show has no synced score, so `render_music_show` is not involved.
+- **The sleigh** (`display/fireworks/fireworks_art.py`): `_sleigh_team(2)` is Santa plus two reindeer at 1x on
+  64x32 (about 41x8); `_SLEIGH_ART_BIG` is Santa plus Rudolph doubled, 56x16, on 64x64. The doubling happens once
+  at import, not per frame. One sleigh at a time, crossing in a few hundred frames (0.3 px/frame on 64x32,
+  0.45 on 64x64), then a 0.3% chance per frame of another.
+- **Suspects to measure:** `FireworksShow._sleigh_pixels` rebuilds a list of `(x, y, rgb)` tuples from the art
+  every frame, with `int(round())` per pixel (about 350 pixels on 64x64); `_draw_sleighs` then bounds-checks each
+  one. `_draw_snow` (`width // 6` flakes on 64x32, `// 4` on 64x64) calls `put` with a `math.sin` per flake.
+  `frame_pixels` copies the whole sky dict (`dict(self.sky)`) every frame in every theme, so it can't be the
+  difference. The tree, snowflake and ornament bursts put more sparks in the sky at once than a Mickey, and
+  `_draw_sparks` does the work per spark (colour maths plus a trail pixel). The Santa train landmark is a different
+  screen and not part of this show.
+- **How to measure:** `render_castle_fireworks` doesn't log fps or count dropped frames (it just sleeps out the
+  rest of the frame); `run_frames` in `display/animation/player.py` returns `(drawn, spent)` and the transitions log
+  `N fps over Xs` from it, so that is the pattern to copy. Time `FireworksShow.step()` plus `frame_pixels()` plus the
+  `SetPixel` loop, with `theme="christmas"` against `theme=None`, on the emulator first, then on ZeroPi (the Pi
+  Zero 2 W, the slowest board) and Disneypi for comparison; also time a frame with the sleigh on screen against one
+  without. `tools/frame_hashes.py` only proves the pixels didn't change, so use it to guard any optimisation, not to
+  measure speed.
+- **Open questions for the owner:** which boards slow down (Pi Zero vs Pi 4, 64x32 vs 64x64)? The whole show, or
+  only while the sleigh crosses or a tree/snowflake burst is up? Stutter or slow motion?
+
+## 20. ~~Ride-down alerts~~ Built (2026-12-22, untested on a Pi)
 
 `updater/ride_news.py` and `display/ride_down/`: Lights out, News desk, Station board and Extra
 edition, one at random for a ride going down; a Monorail or a News crawl along the bottom for several at once. To check on a board with

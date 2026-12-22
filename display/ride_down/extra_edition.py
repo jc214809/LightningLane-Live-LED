@@ -2,6 +2,7 @@
 Extra edition: a newspaper spins in from the distance, lands with the ride as its headline, and a red DOWN
 stamp thumps onto it. Then it turns to its park and last wait, and back.
 """
+
 import math
 
 from PIL import Image
@@ -39,7 +40,7 @@ def extra_edition_screen(ride, park_name):
             front = picture(("page", 0), _page, pages[0], width, height)
             p = t / SPIN_S
             if p > 0:
-                canvas.SetImage(_spun(front, max(0.06, p ** 1.6), -360 * TURNS * (1 - p)), 0, 0)
+                canvas.SetImage(_spun(front, max(0.06, p**1.6), -360 * TURNS * (1 - p)), 0, 0)
             return True
         index = int((t - SPIN_S) / PAGE_S) % len(pages)
         page = picture(("page", index), _page, pages[index], width, height)
@@ -72,7 +73,7 @@ def _pages(ride, park_name, width, height):
         return wrap_text(loaded_fonts[key], plain_text(text), width - 3, 0, SPACE_PX)
 
     def split(key, lines):
-        return [(key, lines[i:i + room]) for i in range(0, len(lines), room)]
+        return [(key, lines[i : i + room]) for i in range(0, len(lines), room)]
 
     # "title" is the small font on both boards.
     park, wait = wrapped("title", park_name), wrapped("title", last_wait_text(ride["waitTime"]))
@@ -120,8 +121,9 @@ def _spun(page, scale, degrees):
     co, si = math.cos(a) / scale, math.sin(a) / scale
     cx, cy = page.width / 2, page.height / 2
     # Pillow's affine is the inverse: where on the page each pixel of the board comes from.
-    return page.transform(page.size, Image.AFFINE,
-                          (co, si, cx - co * cx - si * cy, -si, co, cy + si * cx - co * cy), Image.NEAREST)
+    return page.transform(
+        page.size, Image.AFFINE, (co, si, cx - co * cx - si * cy, -si, co, cy + si * cx - co * cy), Image.NEAREST
+    )
 
 
 def _stamp(width, height):

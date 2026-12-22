@@ -3,8 +3,10 @@ import pytest
 
 class Font:
     """A real board font, measured from its BDF."""
+
     def __init__(self, path):
         from display.capture import _glyphs
+
         self.glyphs = _glyphs(path)
         self.path, self.height = path, int(path.rsplit("x", 1)[1].split(".")[0].split("-")[0].rstrip("B"))
 
@@ -25,10 +27,16 @@ def height(request, monkeypatch):
     from display import capture
     from display.ride_down import common, extra_edition, lights_out, monorail, news_crawl, news_desk, station_board
 
-    fonts = {name: Font(path) for name, path in board.fonts()[request.param].items()
-             if name in ("ride", "waittime", "title", "headline", "flap", "stamp")}
-    graphics = type("G", (), {"Color": Color, "DrawText": staticmethod(capture.draw_text),
-                              "DrawLine": staticmethod(capture.draw_line)})
+    fonts = {
+        name: Font(path)
+        for name, path in board.fonts()[request.param].items()
+        if name in ("ride", "waittime", "title", "headline", "flap", "stamp")
+    }
+    graphics = type(
+        "G",
+        (),
+        {"Color": Color, "DrawText": staticmethod(capture.draw_text), "DrawLine": staticmethod(capture.draw_line)},
+    )
     screens = (extra_edition, lights_out, monorail, news_crawl, news_desk, station_board)
     for module in (attraction_info, board, capture, common, *screens):
         monkeypatch.setattr(module, "graphics", graphics, raising=False)
@@ -44,6 +52,7 @@ def texts(monkeypatch):
     """Every (text, x, baseline) the screens draw, in order; still drawn."""
     from display.display import draw_text
     from display.ride_down import common, news_desk, station_board
+
     drawn = []
 
     def note(canvas, font, x, y, color, text, space_px=None):
@@ -59,6 +68,7 @@ def texts(monkeypatch):
 def clock(monkeypatch):
     """[now], the strips' clock."""
     from display.ride_down import strip
+
     now = [100.0]
     monkeypatch.setattr(strip.time, "monotonic", lambda: now[0])
     return now

@@ -2,6 +2,7 @@
 News desk: red doors slam shut on BREAKING NEWS, which flashes and lifts away to the ride's name over a
 ticker, with a DOWN tag that never leaves and the park and last wait running past it.
 """
+
 from display.attractions.attraction_info import SPACE_PX, pulse_level
 from display.display import draw_text, get_text_width, loaded_fonts, plain_text
 from display.motion import ease_out, progress, smooth
@@ -21,6 +22,7 @@ WHITE, NAVY = (255, 255, 255), (0, 6, 34)
 
 def news_desk_screen(ride, park_name):
     """draw(canvas, t) for show_screen."""
+
     def draw(canvas, t):
         width, height = canvas.width, canvas.height
         if t < DOORS_S:

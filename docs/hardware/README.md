@@ -46,7 +46,7 @@ To change one, edit `tools/draw_wiring.py` (not the SVGs) and run `python3 tools
 
 ## Parts
 
-A shopping list with quantities, example parts and prices is in [BOM.md](BOM.md).
+A shopping list with quantities, example parts and prices is in [BOM.md](BOM.md); to price a build from Adafruit, Amazon and Micro Center, use the [parts list builder](https://jc214809.github.io/LightningLane-Live-LED/).
 
 | Part | Notes |
 |---|---|

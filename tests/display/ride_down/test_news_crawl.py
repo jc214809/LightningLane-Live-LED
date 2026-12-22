@@ -4,7 +4,10 @@ from tests.display.ride_down.strips import NEWS, Board, run
 
 def test_each_story_has_the_ride_down_its_park_and_last_wait():
     assert story(*NEWS[0]) == "Space Mountain is DOWN at Magic Kingdom. Last wait 65 min."
-    assert story({"name": "Test Track", "waitTime": "Groups 5-10"}, "EPCOT") == "Test Track is DOWN at EPCOT. Last: Groups 5-10."
+    assert (
+        story({"name": "Test Track", "waitTime": "Groups 5-10"}, "EPCOT")
+        == "Test Track is DOWN at EPCOT. Last: Groups 5-10."
+    )
 
 
 def test_the_strip_flashes_its_label_then_every_story_runs_through(height, clock):

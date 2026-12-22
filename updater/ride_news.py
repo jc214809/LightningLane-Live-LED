@@ -3,8 +3,9 @@ Rides that have just gone down, waiting for the board to announce them (display/
 The updater threads add one as they write a ride's new status (note_status_change); the display
 thread takes them all between two screens (rides_down).
 """
+
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from api.disney_api import parse_timestamp
 from utils import debug
@@ -26,7 +27,7 @@ def note_status_change(ride, old_status, old_wait, now=None):
     CLOSED, so neither counts."""
     if ride.get("status") != "DOWN" or old_status != "OPERATING" or old_wait in (None, ""):
         return
-    went_down = parse_timestamp(ride.get("down_since")) or now or datetime.now(timezone.utc)
+    went_down = parse_timestamp(ride.get("down_since")) or now or datetime.now(UTC)
     with _lock:
         _waiting.pop(ride["id"], None)  # down, up and down again before it was announced: the latest counts
         _waiting[ride["id"]] = (old_wait, went_down)
@@ -36,7 +37,7 @@ def next_ride_down(parks, now=None):
     """(ride, park name) for the next ride to announce, or None. ride is a copy whose waitTime is the last
     wait posted before it went down. Drops any that are old news, back up, in a closed park, or announced
     within RIDE_COOLDOWN."""
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     while True:
         with _lock:
             if not _waiting:

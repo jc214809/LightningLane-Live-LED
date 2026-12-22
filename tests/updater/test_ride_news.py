@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -7,7 +7,7 @@ from updater.ride_news import NEWS_MAX_AGE, RIDE_COOLDOWN, next_ride_down, rides
 from updater.ws_legacy import _apply_live_update
 from updater.ws_preview import _PreviewFeed
 
-NOW = datetime.now(timezone.utc)
+NOW = datetime.now(UTC)
 
 
 def stamp(when=NOW):
@@ -15,8 +15,16 @@ def stamp(when=NOW):
 
 
 def parks_with(status="OPERATING", wait=65, operating=True, **ride):
-    return [{"id": "mk", "name": "Magic Kingdom", "operating": operating, "attractions": [
-        {"id": "space", "name": "Space Mountain", "status": status, "waitTime": wait, "down_since": "", **ride}]}]
+    return [
+        {
+            "id": "mk",
+            "name": "Magic Kingdom",
+            "operating": operating,
+            "attractions": [
+                {"id": "space", "name": "Space Mountain", "status": status, "waitTime": wait, "down_since": "", **ride}
+            ],
+        }
+    ]
 
 
 def goes(parks, status, when=NOW, wait=None):
@@ -44,8 +52,9 @@ def test_a_rest_update_to_down_is_announced_once_with_the_last_wait():
 
 def test_the_legacy_websocket_announces_it_and_the_next_rest_poll_doesnt_repeat_it():
     parks = parks_with()
-    _apply_live_update({"event": "livedata", "entityId": "space", "entityType": "ATTRACTION",
-                        "data": {"status": "DOWN"}}, parks)
+    _apply_live_update(
+        {"event": "livedata", "entityId": "space", "entityType": "ATTRACTION", "data": {"status": "DOWN"}}, parks
+    )
     goes(parks, "DOWN", NOW + timedelta(minutes=1))
     assert next_ride_down(parks, NOW)[0]["waitTime"] == 65
     assert next_ride_down(parks, NOW) is None
@@ -53,18 +62,31 @@ def test_the_legacy_websocket_announces_it_and_the_next_rest_poll_doesnt_repeat_
 
 def test_the_preview_websocket_announces_it():
     parks = parks_with()
-    _PreviewFeed(parks).handle({"type": "update", "data": {
-        "id": "space", "parkId": "mk", "entityType": "ATTRACTION", "status": "DOWN", "lastUpdated": stamp()}})
+    _PreviewFeed(parks).handle(
+        {
+            "type": "update",
+            "data": {
+                "id": "space",
+                "parkId": "mk",
+                "entityType": "ATTRACTION",
+                "status": "DOWN",
+                "lastUpdated": stamp(),
+            },
+        }
+    )
     assert next_ride_down(parks, NOW)[0]["waitTime"] == 65
 
 
-@pytest.mark.parametrize("status, wait", [
-    ("", ""),  # the board just started
-    ("CLOSED", 65),  # opening late
-    ("REFURBISHMENT", 65),
-    ("OPERATING", None),  # nothing with no posted wait is ever on the board
-    ("OPERATING", ""),
-])
+@pytest.mark.parametrize(
+    "status, wait",
+    [
+        ("", ""),  # the board just started
+        ("CLOSED", 65),  # opening late
+        ("REFURBISHMENT", 65),
+        ("OPERATING", None),  # nothing with no posted wait is ever on the board
+        ("OPERATING", ""),
+    ],
+)
 def test_only_a_running_ride_with_a_posted_wait_counts(status, wait):
     parks = parks_with(status, wait)
     goes(parks, "DOWN")

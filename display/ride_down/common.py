@@ -1,4 +1,5 @@
 """What the ride-down screens share: filled blocks, centred and sliding lines, and a long name's pages."""
+
 import math
 
 from display import capture
@@ -46,7 +47,7 @@ def shot_text(shot, font, x, y, rgb, text):
 def name_page(font, name, width, room, page):
     """The lines of a ride's name up on this page: all of them if they fit in `room`, else that many at a time."""
     lines = wrap_text(font, plain_text(name), width, 0, SPACE_PX)
-    pages = [lines[i:i + room] for i in range(0, len(lines), room)]
+    pages = [lines[i : i + room] for i in range(0, len(lines), room)]
     return pages[page % len(pages)] if pages else []
 
 

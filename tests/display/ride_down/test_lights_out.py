@@ -2,8 +2,7 @@ from display.capture import Capture
 from display.display import get_text_width
 from display.ride_down import lights_out
 from display.ride_down.common import PAGE_S, SPACE_PX, last_wait_text
-from display.ride_down.lights_out import (BACK_S, DARK_S, DIPS, LINE_RGB, LINE_S, SCREEN_S, SHUT_OFF_S,
-                                          lights_out_screen)
+from display.ride_down.lights_out import BACK_S, DARK_S, DIPS, LINE_RGB, LINE_S, SCREEN_S, SHUT_OFF_S, lights_out_screen
 
 LONG = "Star Wars: Rise of the Resistance"
 

@@ -2,6 +2,7 @@
 A strip along the bottom of the board for several rides going down at once, while the ride screens carry on
 in the rows above it. Monorail and NewsCrawl are the two.
 """
+
 import time
 
 from display.capture import capture_screen
@@ -18,6 +19,7 @@ class Strip:
     """Made from (news, width, height), news being [(ride, park name)] as updater.ride_news.rides_down gives it.
     It rises, runs for `running_s` and sinks; its clock is the frames it's drawn in. A subclass gives column(x):
     column x of the strip now, as {row: rgb} from its top row; the rest is BACKGROUND."""
+
     BACKGROUND = (0, 0, 0)
 
     def __init__(self, width, height, rows, running_s):
@@ -57,8 +59,10 @@ class Strip:
                 return draw_ride(canvas, t)
             step = int(t * RIDE_FPS)
             if kept.get("step") != step and kept.get("moving", True):
+
                 def note_moving(shot, at):
                     kept["moving"] = draw_ride(shot, at)
+
                 # Captured: rgbmatrix's own text only goes on its own canvas, which can't be made shorter.
                 kept["picture"] = capture_screen(note_moving, step / RIDE_FPS, self.width, self.height - self.rows)
                 kept["step"] = step

@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightning Lane Live LED: build your parts list</title>
+<meta name="description" content="Price a Lightning Lane Live LED board: pick the Raspberry Pi, LED panel, power supply and extras, and buy each part from Adafruit, Amazon or Micro Center.">
+<style>
+  /* The settings page's palette (settings_page/page_style.py): navy and indigo, gold for what matters. */
+  :root {
+    color-scheme: light dark;
+    --navy: #0e1440; --indigo: #2b1d63; --gold: #f2b84b; --gold-lt: #ffe6a6; --led-bg: #04061a;
+    --bg: light-dark(#f4f2fa, #0a0d26);
+    --surface: light-dark(#fff, #121638);
+    --surface-2: light-dark(#f8f6fd, #181d45);
+    --border: light-dark(#e4e0f0, #262b58);
+    --border-strong: light-dark(#cfc9e2, #383e72);
+    --text: light-dark(#151a3f, #eef0fb);
+    --text-2: light-dark(#454a6e, #bcc0dc);
+    --text-3: light-dark(#6b6f8f, #8d92b5);
+    --accent: light-dark(#3a2d8f, #f2b84b);
+    --accent-soft: light-dark(#ece8fb, #2c2748);
+    --on-accent: light-dark(#fff, #0e1440);
+    --warn: light-dark(#93370d, #fec84b);
+    --warn-bg: light-dark(#fffaeb, #2b2110);
+    --good: light-dark(#067647, #75e0a7);
+    --shadow: 0 1px 2px rgba(14, 20, 64, .06), 0 2px 6px rgba(14, 20, 64, .08);
+  }
+  :root[data-theme=light] { color-scheme: light; }
+  :root[data-theme=dark] { color-scheme: dark; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: clip; }
+  h1, h2, legend, .total { font-family: ui-serif, "Iowan Old Style", Georgia, "Noto Serif", serif; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  /* Hero: what you're building, drawn to scale */
+  .hero { background: linear-gradient(135deg, var(--navy), var(--indigo)); color: #eef0fb; }
+  .hero-in { max-width: 1240px; margin: 0 auto; padding: 36px 20px 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: center; }
+  @media (max-width: 860px) { .hero-in { grid-template-columns: 1fr; gap: 20px; padding-top: 24px; } }
+  .hero h1 { margin: 0 0 12px; font-size: clamp(32px, 5vw, 48px); line-height: 1.05; color: var(--gold-lt); font-weight: 700; }
+  .hero p { margin: 0 0 10px; color: #bcc0dc; max-width: 60ch; }
+  .hero a { color: var(--gold-lt); }
+  .hero .checked { font-size: 14px; color: #8d92b5; }
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .stage-box { width: 100%; display: flex; justify-content: center; align-items: center; min-height: 140px; }
+  #panel { display: block; background: var(--led-bg); border-radius: 6px; box-shadow: 0 0 0 6px #1c2150, 0 18px 40px rgba(0, 0, 0, .45); }
+  .caption { font-size: 14px; color: #bcc0dc; text-align: center; }
+  .caption b { color: var(--gold-lt); font-weight: 600; }
+
+  /* Layout */
+  main { max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .toolbar span { color: var(--text-2); font-size: 15px; margin-right: 4px; }
+  .toolbar button { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); }
+  .toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+  .toolbar #reset { margin-left: auto; background: transparent; border-color: transparent; color: var(--text-2); text-decoration: underline; }
+  h2 { font-size: 26px; margin: 28px 0 12px; color: var(--text); font-weight: 700; }
+
+  /* A part group */
+  fieldset.group { border: 1px solid var(--border); background: var(--surface); border-radius: 14px; padding: 18px 20px 8px; margin: 0 0 16px; box-shadow: var(--shadow); }
+  legend { float: left; width: 100%; padding: 0; margin: 0 0 4px; font-size: 21px; font-weight: 700; }
+  legend + * { clear: both; }
+  .blurb { color: var(--text-2); margin: 0 0 14px; font-size: 15px; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .options label { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 999px; padding: 6px 16px; cursor: pointer; background: var(--surface); font-size: 15px; }
+  .options label:hover { border-color: var(--accent); }
+  .options label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .options input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .options label:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .options label > span { display: flex; flex-direction: column; line-height: 1.2; }
+  .options small { font-size: 13px; opacity: .8; font-weight: 400; }
+  .options .section { font-weight: 700; color: var(--text-2); min-width: 4em; font-size: 15px; }
+
+  /* A part and its stores */
+  .item { border-top: 1px solid var(--border); padding: 14px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+  .item.have .stores { opacity: .45; }
+  .item-name { font-weight: 650; font-size: 17px; }
+  .item-note { color: var(--text-3); font-size: 14px; grid-column: 1 / -1; }
+  .have-box { font-size: 14px; color: var(--text-2); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .have-box input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .stores { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 4px; }
+  .store { position: relative; border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; background: var(--surface); transition: border-color .15s, box-shadow .15s; }
+  .store:hover { border-color: var(--accent); }
+  .store:has(input:checked) { border: 2px solid var(--accent); padding: 11px 13px; background: var(--accent-soft); }
+  .store:has(input:checked)::after { content: "✓"; position: absolute; top: 8px; right: 12px; color: var(--accent); font-weight: 700; }
+  .store:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .store input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .store.na { cursor: not-allowed; background: var(--surface-2); border-style: dashed; color: var(--text-3); }
+  .store-name { font-size: 13px; font-weight: 600; letter-spacing: .01em; color: var(--text-2); }
+  .store.na .store-name { color: var(--text-3); }
+  .price { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .price input { width: 6em; font: inherit; font-size: 16px; padding: 4px 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); }
+  .tag { align-self: flex-start; font-size: 13px; padding: 1px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+  .links { display: flex; gap: 12px; font-size: 14px; margin-top: 2px; }
+  .store .note { font-size: 13px; color: var(--text-3); }
+  .price small { font-size: 14px; font-weight: 600; color: var(--text-2); }
+  .store .each { font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .diy { grid-column: 1 / -1; color: var(--text-2); font-size: 15px; }
+  .hint { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 8px 12px; font-size: 14px; margin: 0 0 12px; }
+
+  /* The total */
+  aside { position: sticky; top: 16px; align-self: start; }
+  @media (max-width: 960px) { aside { position: static; } }
+  .summary { border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); background: var(--surface); }
+  .summary-top { background: linear-gradient(135deg, var(--navy), var(--indigo)); color: #eef0fb; padding: 18px 20px; }
+  .summary-top h2 { margin: 0; font-size: 18px; color: #bcc0dc; font-family: inherit; font-weight: 600; }
+  .total { font-size: 48px; line-height: 1.1; font-weight: 700; margin: 4px 0 2px; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .total-note { color: #bcc0dc; font-size: 14px; margin: 0; }
+  .summary-body { padding: 8px 20px 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 4px 0; vertical-align: top; }
+  td.num { text-align: right; white-space: nowrap; padding-left: 10px; font-variant-numeric: tabular-nums; }
+  .store-head td { padding-top: 14px; font-weight: 700; border-bottom: 2px solid var(--border); }
+  .muted { color: var(--text-3); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .actions button { min-height: 44px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); padding: 8px 12px; }
+  .actions button:hover { border-color: var(--accent); color: var(--accent); }
+  .actions #copy-list { grid-column: 1 / -1; background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+  .status { color: var(--good); font-size: 14px; min-height: 1.3em; margin: 8px 0 0; }
+  .mini { display: none; }
+  @media (max-width: 960px) {
+    .mini { display: flex; position: fixed; inset: auto 0 0 0; z-index: 5; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(135deg, var(--navy), var(--indigo)); color: #eef0fb; box-shadow: 0 -4px 16px rgba(0, 0, 0, .25); }
+    .mini b { color: var(--gold); font-size: 22px; font-variant-numeric: tabular-nums; }
+    .mini a { color: var(--gold-lt); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+    body { padding-bottom: 72px; }
+  }
+  footer { max-width: 1240px; margin: 0 auto; padding: 0 20px 48px; color: var(--text-3); font-size: 14px; }
+  footer p { max-width: 80ch; margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .store { transition: none; } }
+  @media print {
+    .hero, .mini, .toolbar, .actions, .store.na, .store:not(:has(input:checked)), .have-box { display: none !important; }
+    main { grid-template-columns: 1fr; }
+    aside { position: static; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>Build your parts list</h1>
+      <p>Pick the parts for one Lightning Lane Live LED board and where to buy each one. The total
+        and a shopping list per store update as you go. Wiring and part details are in the
+        <a href="https://github.com/jc214809/LightningLane-Live-LED/blob/develop-beta/docs/hardware/BOM.md">bill of materials</a> and the <a href="https://github.com/jc214809/LightningLane-Live-LED/blob/develop-beta/docs/hardware/README.md">hardware guide</a>.</p>
+      <p class="checked" id="checked-line"></p>
+    </div>
+    <figure class="stage" aria-labelledby="panel-caption" style="margin:0">
+      <div class="stage-box" id="stage-box"><canvas id="panel" role="img" aria-label="The chosen LED panel, drawn to scale"></canvas></div>
+      <figcaption class="caption" id="panel-caption"></figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+  <div>
+    <div class="toolbar" role="group" aria-label="Choose a store for every part">
+      <span>Buy everything from</span>
+      <button type="button" data-all="cheapest">Cheapest listed</button>
+      <button type="button" data-all="adafruit">Adafruit</button>
+      <button type="button" data-all="amazon">Amazon</button>
+      <button type="button" data-all="microcenter">Micro Center</button>
+      <button type="button" id="reset">Start over</button>
+    </div>
+    <div id="groups"></div>
+  </div>
+
+  <aside>
+    <section class="summary" aria-live="polite" aria-labelledby="sum-title">
+      <div class="summary-top">
+        <h2 id="sum-title">Your build</h2>
+        <p class="total" id="total">$0.00</p>
+        <p class="total-note" id="total-note"></p>
+      </div>
+      <div class="summary-body">
+        <table id="list"></table>
+        <div class="actions">
+          <button type="button" id="copy-list">Copy shopping list</button>
+          <button type="button" id="copy-link">Copy link to this build</button>
+          <button type="button" onclick="window.print()">Print</button>
+        </div>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<div class="mini" aria-hidden="true"><span>Total <b id="mini-total">$0.00</b></span><a href="#sum-title" tabindex="-1">See your list</a></div>
+
+<footer>
+  <p>Prices are before tax and shipping, and change often: always check the store's page. Micro Center
+  prices are in-store and vary by store. A price you type replaces the listed one in your build (and
+  in its link). Amazon listings come from many sellers; a blank Amazon price means we couldn't
+  confirm one, so open the link and type what you see.</p>
+</footer>
+
+<!--
+  Parts and prices. tests/test_bom_configurator.py checks this block (shape, links, and that every
+  Adafruit price in BOM.md matches the one here). When you re-check prices, update "checked" too, then
+  run python3 tools/build_parts_tables.py: README.md's parts list is generated from this block.
+  stores: price null = sold there but price not confirmed (the user can type one); a store left out =
+  not sold there. "when" shows an item only for that option of another group.
+-->
+<script type="application/json" id="parts-data">
+{
+  "checked": "2026-12-13",
+  "stores": {
+    "adafruit": "Adafruit",
+    "amazon": "Amazon",
+    "microcenter": "Micro Center"
+  },
+  "groups": [
+    {
+      "id": "pi",
+      "title": "Raspberry Pi",
+      "required": true,
+      "blurb": "A Pi 4 is fastest. A Pi Zero 2 W is what most of our boards use: it boots more slowly and runs the busiest animations slower. Get the Zero with headers already soldered on.",
+      "default": "zero",
+      "options": [
+        {
+          "id": "zero",
+          "label": "Pi Zero 2 W (with headers)",
+          "items": [
+            {
+              "id": "pi-zero",
+              "name": "Raspberry Pi Zero 2 W with headers",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 19.80, "url": "https://www.adafruit.com/product/6008", "sku": "6008", "stock": "out of stock"},
+                "microcenter": {"price": 17.99, "url": "https://www.microcenter.com/product/683270/raspberry-pi-raspberry-pi-zero-w-2-with-headers", "stock": "in-store only"},
+                "amazon": {"price": 68.99, "url": "https://www.amazon.com/dp/B0DRRDJKDV", "stock": "kit", "note": "Only sold as a kit on Amazon (board plus extras). Third-party seller; price from camelcamelcamel, Dec 11. The board alone is $17.99 at Micro Center."}
+              }
+            }
+          ]
+        },
+        {
+          "id": "pi4",
+          "label": "Pi 4 Model B, 4 GB",
+          "items": [
+            {
+              "id": "pi-4",
+              "name": "Raspberry Pi 4 Model B, 4 GB",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 120.00, "url": "https://www.adafruit.com/product/4296", "sku": "4296"},
+                "microcenter": {"price": 99.99, "url": "https://www.microcenter.com/product/637834/raspberry-pi-4-model-b"},
+                "amazon": {"price": 133.9, "url": "https://www.amazon.com/dp/B07TC2BK1X", "note": "Third-party seller; price from camelcamelcamel, Dec 13."}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "title": "LED panel",
+      "required": true,
+      "blurb": "Pick the shape, then the size. Every size shows the same picture: a bigger panel just spaces its LEDs further apart. The ribbon cable and power lead come with it.",
+      "default": "p64x32-5",
+      "options": [
+        {
+          "id": "p64x32-2.5",
+          "section": "64x32 · wide",
+          "label": "16 x 8 cm", "sub": "2.5 mm pitch",
+          "items": [
+            {
+              "id": "panel-64x32-2.5",
+              "name": "64x32 RGB LED panel, 2.5 mm pitch, 160x80 mm",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 44.95, "url": "https://www.adafruit.com/product/5036", "sku": "5036"},
+                "amazon": {"price": 28.79, "url": "https://www.amazon.com/dp/B0BRBGHFKQ", "note": "Waveshare panel. Price seen on Amazon Dec 13. If it stays black, add --led-panel-type=FM6126A (our P5 needs it; see the README)."},
+                "microcenter": {"price": 44.99, "url": "https://www.microcenter.com/product/676441/adafruit-industries-64x32-rgb-led-matrix-25mm-pitch", "note": "Adafruit's panel."}
+              }
+            }
+          ]
+        },
+        {
+          "id": "p64x32-3",
+          "section": "64x32 · wide",
+          "label": "19 x 10 cm", "sub": "3 mm pitch",
+          "items": [
+            {
+              "id": "panel-64x32-3",
+              "name": "64x32 RGB LED panel, 3 mm pitch, 192x96 mm",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 44.95, "url": "https://www.adafruit.com/product/2279", "sku": "2279"},
+                "amazon": {"price": null, "url": "https://www.amazon.com/dp/B0B1PGZF9K", "stock": "unavailable", "note": "Waveshare panel. No seller had it at the last check. If it stays black, add --led-panel-type=FM6126A (our P5 needs it; see the README)."}
+              }
+            }
+          ]
+        },
+        {
+          "id": "p64x32-4",
+          "section": "64x32 · wide",
+          "label": "26 x 13 cm", "sub": "4 mm pitch",
+          "items": [
+            {
+              "id": "panel-64x32-4",
+              "name": "64x32 RGB LED panel, 4 mm pitch, 256x128 mm",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 39.95, "url": "https://www.adafruit.com/product/2278", "sku": "2278", "stock": "out of stock"},
+                "amazon": {"price": 36.43, "url": "https://www.amazon.com/dp/B0B2ZC85KN", "note": "Waveshare panel. Third-party seller; price from camelcamelcamel, Dec 10. If it stays black, add --led-panel-type=FM6126A (our P5 needs it; see the README)."}
+              }
+            }
+          ]
+        },
+        {
+          "id": "p64x32-5",
+          "section": "64x32 · wide",
+          "label": "32 x 16 cm", "sub": "5 mm pitch · our boards", "pick": true,
+          "items": [
+            {
+              "id": "panel-64x32-5",
+              "name": "64x32 RGB LED panel, 5 mm pitch, 320x160 mm",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 49.95, "url": "https://www.adafruit.com/product/2277", "sku": "2277", "stock": "out of stock"},
+                "amazon": {"price": 33.99, "url": "https://www.amazon.com/dp/B0CLV5MHPX", "note": "Waveshare panel. Third-party seller; price from camelcamelcamel, Nov 14. If it stays black, add --led-panel-type=FM6126A (our P5 needs it; see the README)."}
+              }
+            }
+          ]
+        },
+        {
+          "id": "p64x64-2",
+          "section": "64x64 · square",
+          "label": "13 x 13 cm", "sub": "2 mm pitch",
+          "items": [
+            {
+              "id": "panel-64x64-2",
+              "name": "64x64 RGB LED panel, 2 mm pitch, 128x128 mm",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 54.95, "url": "https://www.adafruit.com/product/5362", "sku": "5362", "stock": "out of stock"},
+                "amazon": {"price": 40.12, "url": "https://www.amazon.com/dp/B0BRBG71WS", "note": "Waveshare panel. Price seen on Amazon Dec 13. If it stays black, add --led-panel-type=FM6126A (our P5 needs it; see the README)."}
+              }
+            }
+          ]
+        },
+        {
+          "id": "p64x64-2.5",
+          "section": "64x64 · square",
+          "label": "16 x 16 cm", "sub": "2.5 mm pitch", "pick": true,
+          "items": [
+            {
+              "id": "panel-64x64-2.5",
+              "name": "64x64 RGB LED panel, 2.5 mm pitch, 160x160 mm",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 54.95, "url": "https://www.adafruit.com/product/3649", "sku": "3649"},
+                "amazon": {"price": 35.99, "url": "https://www.amazon.com/dp/B0BRBDBC8Q", "note": "Waveshare panel. Price seen on Amazon Dec 13. If it stays black, add --led-panel-type=FM6126A (our P5 needs it; see the README)."}
+              }
+            }
+          ]
+        },
+        {
+          "id": "p64x64-3",
+          "section": "64x64 · square",
+          "label": "19 x 19 cm", "sub": "3 mm pitch",
+          "items": [
+            {
+              "id": "panel-64x64-3",
+              "name": "64x64 RGB LED panel, 3 mm pitch, 192x192 mm",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 64.95, "url": "https://www.adafruit.com/product/4732", "sku": "4732", "stock": "out of stock"},
+                "amazon": {"price": null, "url": "https://www.amazon.com/dp/B0B3F7WKJ1", "note": "Waveshare panel. Last seen at $43.19 (May 2025), so check. If it stays black, add --led-panel-type=FM6126A (our P5 needs it; see the README)."}
+              }
+            }
+          ]
+        },
+        {
+          "id": "p64x64-3f",
+          "section": "64x64 · square",
+          "label": "19 x 19 cm, bendable", "sub": "3 mm pitch, flexible",
+          "items": [
+            {
+              "id": "panel-64x64-3f",
+              "name": "64x64 RGB LED panel, 3 mm pitch, 192x192 mm, flexible",
+              "qty": 1,
+              "stores": {
+                "amazon": {"price": 43.19, "url": "https://www.amazon.com/dp/B0BRBH3W1Q", "stock": "delivers in ~3 weeks", "note": "Waveshare panel. Price seen on Amazon Dec 13. If it stays black, add --led-panel-type=FM6126A (our P5 needs it; see the README)."}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "psu",
+      "title": "Power supply",
+      "required": true,
+      "blurb": "5 V with a 2.1 mm centre-positive plug. A 64x32 panel needs about 3 A; a 64x64 needs 4 A or more, because bright white frames (like the fireworks' final flash) pull far more than the average.",
+      "default": "a4",
+      "options": [
+        {
+          "id": "a4",
+          "label": "5 V 4 A",
+          "items": [
+            {
+              "id": "psu-4a",
+              "name": "5 V 4 A power supply, 2.1 mm plug",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 14.95, "url": "https://www.adafruit.com/product/1466", "sku": "1466", "stock": "out of stock"},
+                "microcenter": {"price": 14.99, "url": "https://www.microcenter.com/product/456255/adafruit-industries-5v-4a-4000ma-switching-power-supply", "stock": "in-store only"},
+                "amazon": {"price": 12.99, "url": "https://www.amazon.com/dp/B087LY41PV", "stock": "price from Aug 2026", "note": "Facmogu 5 V 4 A. Third-party seller; price from camelcamelcamel. Check the plug is 5.5x2.1 mm."}
+              }
+            }
+          ]
+        },
+        {
+          "id": "a10",
+          "label": "5 V 10 A (most headroom)",
+          "items": [
+            {
+              "id": "psu-10a",
+              "name": "5 V 10 A power supply, 2.1 mm plug",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 29.95, "url": "https://www.adafruit.com/product/658", "sku": "658"},
+                "amazon": {"price": 21.88, "url": "https://www.amazon.com/dp/B0852HL336", "note": "ALITOVE 5 V 10 A. Third-party seller; price from camelcamelcamel, Dec 11."}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "title": "Everything else the board needs",
+      "required": true,
+      "blurb": "The Bonnet drives the panel from the Pi's pins. Solder a short wire between its 4 and 18 pads (the quality jumper) and run --led-gpio-mapping=adafruit-hat-pwm.",
+      "default": "core",
+      "options": [
+        {
+          "id": "core",
+          "label": "Core parts",
+          "items": [
+            {
+              "id": "bonnet",
+              "name": "Adafruit RGB Matrix Bonnet",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 16.50, "url": "https://www.adafruit.com/product/3211", "sku": "3211"},
+                "amazon": {"price": null, "url": "https://www.amazon.com/dp/B07DNBLXV2", "note": "Third-party sellers; usually well above Adafruit's price."}
+              }
+            },
+            {
+              "id": "sd",
+              "name": "microSD card, 16 GB or more",
+              "qty": 1,
+              "note": "For Raspberry Pi OS Bookworm (Lite is enough).",
+              "stores": {
+                "microcenter": {"price": 7.99, "url": "https://www.microcenter.com/product/658457/micro-center-32gb-microsdhc-card-class-10-flash-memory-card-with-adapter", "stock": "in-store only"},
+                "amazon": {"price": 22.27, "url": "https://www.amazon.com/dp/B08L5HMJVW", "note": "SanDisk Ultra 32 GB. Third-party seller; price from camelcamelcamel, Dec 12."}
+              }
+            },
+            {
+              "id": "wire",
+              "name": "Hook-up wire, 22–26 AWG",
+              "qty": 1,
+              "note": "A short piece for the 4–18 jumper. Adafruit's is a 6-colour spool set; any scrap works, so tick \"I have this\" if you have some.",
+              "stores": {
+                "adafruit": {"price": 15.95, "url": "https://www.adafruit.com/product/1311", "sku": "1311"},
+                "amazon": {"price": 16.19, "url": "https://www.amazon.com/dp/B07TX6BX47", "stock": "price from Sep 2026", "note": "TUOFENG 22 AWG solid, 6 colours. Third-party seller; price from camelcamelcamel."}
+              }
+            },
+            {
+              "id": "case",
+              "name": "Case",
+              "qty": 1,
+              "diy": "3D-print it in PLA. Keep PLA off the Pi's hottest spots and leave some airflow.",
+              "stores": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jack",
+      "title": "Power jack in the back of the case",
+      "required": false,
+      "blurb": "The supply plugs into the case instead of the Bonnet, so the board never has to come out. Cut the socket end off the extension cable, solder its wires to the jack, and plug the cable into the Bonnet. Both must be rated for the supply's current.",
+      "default": "skip",
+      "options": [
+        {"id": "skip", "label": "Skip", "items": []},
+        {
+          "id": "add",
+          "label": "Add it",
+          "items": [
+            {
+              "id": "dc-jack",
+              "name": "Panel-mount 2.1 mm DC barrel jack",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 2.95, "url": "https://www.adafruit.com/product/610", "sku": "610"},
+                "amazon": {"price": 5.99, "pack": 10, "url": "https://www.amazon.com/dp/B09JP19XKP", "note": "MEETOOT 5.5x2.1 mm 3-pin, with nuts."}
+              }
+            },
+            {
+              "id": "dc-cord",
+              "name": "2.1 mm barrel extension cable (to cut)",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 2.95, "url": "https://www.adafruit.com/product/327", "sku": "327"},
+                "amazon": {"price": null, "url": "https://www.amazon.com/dp/B08JGVN7RF", "note": "zdyCGTime 14 AWG 5.5x2.1 mm male-to-female. Last seen at $7.99 (2021), so check."}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "button",
+      "title": "Power button",
+      "required": false,
+      "blurb": "For safe shutdown and wake. POWER.md is written for the momentary button: press to shut down, press to wake, and its light runs on the Pi's 3.3 V.",
+      "default": "skip",
+      "options": [
+        {"id": "skip", "label": "Skip", "items": []},
+        {
+          "id": "momentary",
+          "label": "16 mm momentary, green ring",
+          "items": [
+            {
+              "id": "button-560",
+              "name": "16 mm momentary pushbutton, green LED ring",
+              "qty": 1,
+              "note": "16 mm mounting hole.",
+              "stores": {
+                "adafruit": {"price": 4.95, "url": "https://www.adafruit.com/product/560", "sku": "560"}
+              }
+            }
+          ]
+        },
+        {
+          "id": "latching",
+          "label": "12 mm latching (untested)",
+          "items": [
+            {
+              "id": "button-starelo",
+              "name": "STARELO 12 mm latching LED button",
+              "qty": 1,
+              "note": "Push on, push off: needs the on/off toggle setup, not yet in POWER.md or tested on a board. Its LED is built for 12 V, so it's likely dim on a Pi pin. 12 mm hole.",
+              "stores": {
+                "amazon": {"price": null, "pack": 5, "url": "https://www.amazon.com/dp/B09YTWR467", "note": "Last seen at $14.49 (Mar 2024), so check."}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "title": "Sound",
+      "required": false,
+      "blurb": "For the fireworks show's soundtrack. It must be USB: the Pi's own audio and I2S amps both clash with the matrix. Details in SOUND.md.",
+      "default": "skip",
+      "options": [
+        {"id": "skip", "label": "Skip", "items": []},
+        {
+          "id": "usb",
+          "label": "Plug-in USB speaker (easiest)",
+          "items": [
+            {
+              "id": "usb-speaker",
+              "name": "Mini USB stereo speaker",
+              "qty": 1,
+              "note": "Power and sound over one USB cable.",
+              "stores": {
+                "adafruit": {"price": 12.50, "url": "https://www.adafruit.com/product/3369", "sku": "3369"}
+              }
+            },
+            {
+              "id": "otg-usb",
+              "name": "USB OTG host cable",
+              "qty": 1,
+              "when": {"group": "pi", "option": "zero"},
+              "note": "Pi Zero only: into its USB port, not PWR. A flexible cable, not a rigid adapter.",
+              "stores": {
+                "adafruit": {"price": 2.50, "url": "https://www.adafruit.com/product/1099", "sku": "1099"},
+                "amazon": {"price": null, "url": "https://www.amazon.com/dp/B00N9S9Z0G", "note": "UGREEN micro USB OTG cable. Last seen at $7.91 (Jun 2024), so check."}
+              }
+            }
+          ]
+        },
+        {
+          "id": "builtin",
+          "label": "Speaker built into the case",
+          "items": [
+            {
+              "id": "usb-audio",
+              "name": "USB audio adapter",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 4.95, "url": "https://www.adafruit.com/product/1475", "sku": "1475", "stock": "out of stock"}
+              }
+            },
+            {
+              "id": "amp",
+              "name": "Mono 2.5 W class D amp, PAM8302",
+              "qty": 1,
+              "note": "Powered from the Bonnet's 5V Out terminal.",
+              "stores": {
+                "adafruit": {"price": 3.95, "url": "https://www.adafruit.com/product/2130", "sku": "2130"}
+              }
+            },
+            {
+              "id": "speaker",
+              "name": "36 mm 8 Ω 2 W speaker",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 1.95, "url": "https://www.adafruit.com/product/6486", "sku": "6486", "stock": "out of stock"}
+              }
+            },
+            {
+              "id": "plug-terminal",
+              "name": "3.5 mm stereo plug terminal block",
+              "qty": 1,
+              "stores": {
+                "adafruit": {"price": 2.50, "url": "https://www.adafruit.com/product/2790", "sku": "2790"}
+              }
+            },
+            {
+              "id": "otg-builtin",
+              "name": "USB OTG host cable",
+              "qty": 1,
+              "when": {"group": "pi", "option": "zero"},
+              "note": "Pi Zero only: into its USB port, not PWR. A flexible cable, not a rigid adapter.",
+              "stores": {
+                "adafruit": {"price": 2.50, "url": "https://www.adafruit.com/product/1099", "sku": "1099"},
+                "amazon": {"price": null, "url": "https://www.amazon.com/dp/B00N9S9Z0G", "note": "UGREEN micro USB OTG cable. Last seen at $7.91 (Jun 2024), so check."}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("parts-data").textContent);
+const STORE_IDS = Object.keys(DATA.stores);
+const money = (n) => "$" + n.toFixed(2);
+
+// state: {opt: {groupId: optionId}, store: {itemId: storeId}, have: {itemId: true}, price: {"item.store": number}}
+function freshState() {
+  const opt = {};
+  for (const g of DATA.groups) opt[g.id] = g.default;
+  return { opt, store: {}, have: {}, price: {} };
+}
+
+function priceOf(state, item, storeId) {
+  const custom = state.price[item.id + "." + storeId];
+  if (typeof custom === "number") return custom;
+  const listing = item.stores[storeId];
+  return listing ? listing.price : null;
+}
+
+// What one piece costs: a pack's price (the listing's, or the one typed in) split over its pieces.
+// Totals count one piece, since a board uses one and the rest are spares.
+function unitPrice(state, item, storeId) {
+  const p = priceOf(state, item, storeId);
+  const pack = item.stores[storeId]?.pack || 1;
+  return p === null ? null : Math.round((p / pack) * 100) / 100;
+}
+
+// The cheapest store with a known price; else the first store that sells it.
+function cheapestStore(state, item) {
+  let best = null;
+  for (const s of STORE_IDS) {
+    if (!item.stores[s]) continue;
+    const p = unitPrice(state, item, s);
+    if (p === null) continue;
+    if (best === null || p < unitPrice(state, item, best)) best = s;
+  }
+  return best || STORE_IDS.find((s) => item.stores[s]) || null;
+}
+
+function storeFor(state, item) {
+  const chosen = state.store[item.id];
+  return chosen && item.stores[chosen] ? chosen : cheapestStore(state, item);
+}
+
+function activeItems(state) {
+  const out = [];
+  for (const g of DATA.groups) {
+    const option = g.options.find((o) => o.id === state.opt[g.id]) || g.options[0];
+    for (const item of option.items) {
+      if (item.when && state.opt[item.when.group] !== item.when.option) continue;
+      out.push({ group: g, item });
+    }
+  }
+  return out;
+}
+
+function summarize(state) {
+  const byStore = {};
+  let total = 0, unpriced = 0, have = 0;
+  for (const { item } of activeItems(state)) {
+    if (item.diy) continue;
+    if (state.have[item.id]) { have++; continue; }
+    const s = storeFor(state, item);
+    if (!s) continue;
+    const p = unitPrice(state, item, s);
+    (byStore[s] = byStore[s] || []).push({ item, price: p });
+    if (p === null) unpriced++; else total += p * item.qty;
+  }
+  return { byStore, total, unpriced, have };
+}
+
+// ---- the link: state in the URL hash, so a build can be shared ----
+function encodeState(state) {
+  const parts = [];
+  for (const g of DATA.groups) if (state.opt[g.id] !== g.default) parts.push("o." + g.id + "=" + state.opt[g.id]);
+  for (const [k, v] of Object.entries(state.store)) parts.push("s." + k + "=" + v);
+  for (const k of Object.keys(state.have)) parts.push("h." + k + "=1");
+  for (const [k, v] of Object.entries(state.price)) parts.push("p." + k + "=" + v);
+  return parts.join("&");
+}
+
+function decodeState(hash) {
+  const state = freshState();
+  for (const pair of hash.replace(/^#/, "").split("&")) {
+    const [key, raw] = pair.split("=");
+    if (!key || raw === undefined) continue;
+    const value = decodeURIComponent(raw);
+    const [kind, ...rest] = key.split(".");
+    const id = rest.join(".");
+    if (kind === "o" && DATA.groups.some((g) => g.id === id && g.options.some((o) => o.id === value))) state.opt[id] = value;
+    else if (kind === "s" && STORE_IDS.includes(value)) state.store[id] = value;
+    else if (kind === "h") state.have[id] = true;
+    else if (kind === "p" && Number.isFinite(Number(value)) && Number(value) >= 0) state.price[id] = Number(value);
+  }
+  return state;
+}
+
+let state = decodeState(location.hash);
+
+function save() {
+  const enc = encodeState(state);
+  history.replaceState(null, "", enc ? "#" + enc : location.pathname + location.search);
+}
+
+// ---- drawing ----
+function el(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (v !== false && v !== null && v !== undefined) node.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids) if (kid !== null && kid !== undefined) node.append(kid);
+  return node;
+}
+
+// A listing sold only in packs: its price is the pack's; the card leads with one piece's.
+function packText(pack, packPrice, typedIn) {
+  if (packPrice === null) return pack + "-pack price · one counted";
+  const each = typedIn ? ": " + money(Math.round((packPrice / pack) * 100) / 100) : "";
+  return pack + "-pack for " + money(packPrice) + " · one counted" + each;
+}
+
+function storeCell(item, storeId) {
+  const listing = item.stores[storeId];
+  const name = DATA.stores[storeId];
+  if (!listing) {
+    return el("div", { class: "store na", title: "Not sold at " + name },
+      el("span", { class: "store-name" }, name), el("span", {}, "Not sold here"));
+  }
+  const id = "st-" + item.id + "-" + storeId;
+  const chosen = storeFor(state, item) === storeId;
+  const priceKey = item.id + "." + storeId;
+  const custom = typeof state.price[priceKey] === "number";
+  let priceNode;
+  if (listing.price !== null && !custom) {
+    priceNode = listing.pack
+      ? el("span", { class: "price" }, money(unitPrice(state, item, storeId)), el("small", {}, " each"))
+      : el("span", { class: "price" }, money(listing.price));
+  } else {
+    priceNode = el("span", { class: "price" }, "$", el("input", {
+      type: "number", id: "pr-" + item.id + "-" + storeId, min: "0", step: "0.01", inputmode: "decimal",
+      placeholder: listing.price !== null ? listing.price.toFixed(2) : "price?",
+      value: custom ? String(state.price[priceKey]) : null,
+      "aria-label": "Price of " + item.name + " at " + name,
+      onchange: (e) => {
+        const v = e.target.value.trim();
+        if (v === "" || !(Number(v) >= 0)) delete state.price[priceKey];
+        else state.price[priceKey] = Math.round(Number(v) * 100) / 100;
+        render();
+      }
+    }));
+  }
+  const edit = listing.price !== null && !custom
+    ? el("a", { href: "#", onclick: (e) => { e.preventDefault(); state.price[priceKey] = listing.price; render(); document.getElementById("pr-" + item.id + "-" + storeId)?.focus(); } }, "Edit price")
+    : null;
+  return el("label", { class: "store", for: id },
+    el("input", { type: "radio", id, name: "store-" + item.id, checked: chosen,
+      onchange: () => { state.store[item.id] = storeId; render(); } }),
+    el("span", { class: "store-name" }, name),
+    priceNode,
+    listing.stock ? el("span", { class: "tag" }, listing.stock) : null,
+    listing.pack ? el("span", { class: "each" }, packText(listing.pack, priceOf(state, item, storeId), listing.price === null || custom)) : null,
+    el("span", { class: "links" },
+      el("a", { href: listing.url, target: "_blank", rel: "noopener" }, "View" + (listing.sku ? " #" + listing.sku : "")),
+      edit),
+    listing.note ? el("span", { class: "note" }, listing.note) : null);
+}
+
+function itemRow(item, storeIds) {
+  if (item.diy) {
+    return el("div", { class: "item" }, el("div", { class: "item-name" }, item.name), el("div"), el("div", { class: "diy" }, item.diy));
+  }
+  const have = !!state.have[item.id];
+  return el("div", { class: "item" + (have ? " have" : "") },
+    el("div", { class: "item-name" }, item.name + (item.qty > 1 ? " ×" + item.qty : "")),
+    el("label", { class: "have-box" },
+      el("input", { type: "checkbox", checked: have, onchange: (e) => {
+        if (e.target.checked) state.have[item.id] = true; else delete state.have[item.id];
+        render();
+      } }), " I have this"),
+    item.note ? el("div", { class: "item-note" }, item.note) : null,
+    el("div", { class: "stores", role: "radiogroup", "aria-label": "Store for " + item.name },
+      ...storeIds.map((s) => storeCell(item, s))));
+}
+
+// A row of pill choices (radio buttons): [{key, label, sub?, checked, pick}].
+function choiceRow(name, heading, choices) {
+  return el("div", { class: "options", role: "radiogroup", "aria-label": name },
+    heading ? el("span", { class: "section" }, heading) : null,
+    ...choices.map((c) => el("label", {},
+      el("input", { type: "radio", id: "opt-" + c.key.replace(/[^A-Za-z0-9.-]+/g, "-"), name: "opt-" + name, checked: c.checked, onchange: c.pick }),
+      el("span", {}, c.label, c.sub ? el("small", {}, c.sub) : null))));
+}
+
+function groupBox(g) {
+  const option = g.options.find((o) => o.id === state.opt[g.id]) || g.options[0];
+  const box = el("fieldset", { class: "group" }, el("legend", {}, g.title));
+  box.append(el("p", { class: "blurb" }, g.blurb));
+  if (g.options.some((o) => o.section)) {
+    // Two steps (the panel): the section (its shape), then only that section's options (its size).
+    const sections = [...new Set(g.options.map((o) => o.section))];
+    box.append(choiceRow(g.title + ": shape", "Shape", sections.map((sec) => ({
+      key: "sec-" + sec, label: sec, checked: sec === option.section,
+      pick: () => {
+        const inSection = g.options.filter((o) => o.section === sec);
+        state.opt[g.id] = (inSection.find((o) => o.pick) || inSection[0]).id;
+        render();
+      },
+    }))));
+    box.append(choiceRow(g.title + ": size", "Size", g.options.filter((o) => o.section === option.section).map((o) => ({
+      key: o.id, label: o.label, sub: o.sub, checked: o.id === option.id, pick: () => { state.opt[g.id] = o.id; render(); },
+    }))));
+  } else if (g.options.length > 1) {
+    box.append(choiceRow(g.title, null, g.options.map((o) => ({
+      key: o.id, label: o.label, checked: o.id === option.id, pick: () => { state.opt[g.id] = o.id; render(); },
+    }))));
+  }
+  if (g.id === "psu" && state.opt.panel.startsWith("p64x64") && state.opt.psu === "a4") {
+    box.append(el("p", { class: "hint" }, "A 64x64 panel: 4 A is the minimum. The 10 A supply gives it headroom for bright frames."));
+  }
+  // A store that sells nothing in this group (Micro Center outside the core parts) gets no "not sold here" boxes.
+  const groupStores = STORE_IDS.filter((s) => g.options.some((o) => o.items.some((i) => i.stores[s])));
+  for (const item of option.items) {
+    if (item.when && state.opt[item.when.group] !== item.when.option) continue;
+    box.append(itemRow(item, groupStores));
+  }
+  return box;
+}
+
+function renderSummary() {
+  const sum = summarize(state);
+  document.getElementById("total").textContent = money(sum.total);
+  document.getElementById("mini-total").textContent = money(sum.total);
+  const notes = [];
+  if (sum.unpriced) notes.push(sum.unpriced + (sum.unpriced === 1 ? " part has" : " parts have") + " no price yet: type it in to add it");
+  if (sum.have) notes.push(sum.have + " you already have");
+  notes.push("before tax and shipping");
+  document.getElementById("total-note").textContent = notes.join(" · ");
+  const table = document.getElementById("list");
+  table.replaceChildren();
+  for (const s of STORE_IDS) {
+    const rows = sum.byStore[s];
+    if (!rows) continue;
+    const sub = rows.reduce((t, r) => t + (r.price === null ? 0 : r.price * r.item.qty), 0);
+    table.append(el("tr", { class: "store-head" }, el("td", {}, DATA.stores[s]), el("td", { class: "num" }, money(sub))));
+    for (const r of rows) {
+      table.append(el("tr", {},
+        el("td", {}, el("a", { href: r.item.stores[s].url, target: "_blank", rel: "noopener" }, r.item.name), r.item.qty > 1 ? " ×" + r.item.qty : ""),
+        el("td", { class: "num" + (r.price === null ? " muted" : "") }, r.price === null ? "price?" : money(r.price * r.item.qty))));
+    }
+  }
+}
+
+function render() {
+  const holder = document.getElementById("groups");
+  const scroll = window.scrollY;
+  const focusedId = document.activeElement && document.activeElement.id;
+  holder.replaceChildren();
+  let lastHeading = null;
+  for (const g of DATA.groups) {
+    const heading = g.required ? "What you need" : "Optional";
+    if (heading !== lastHeading) { holder.append(el("h2", {}, heading)); lastHeading = heading; }
+    holder.append(groupBox(g));
+  }
+  renderSummary();
+  drawPanel();
+  save();
+  window.scrollTo(0, scroll);
+  if (focusedId) document.getElementById(focusedId)?.focus();
+}
+
+// ---- the panel preview: the chosen panel drawn to scale, showing a wait time ----
+// 5-row pixel glyphs, as on the board's ride screens.
+const GLYPHS = {
+  A: ["010", "101", "111", "101", "101"], C: ["111", "100", "100", "100", "111"], E: ["111", "100", "110", "100", "111"],
+  I: ["111", "010", "010", "010", "111"], M: ["10001", "11011", "10101", "10001", "10001"], N: ["1001", "1101", "1011", "1001", "1001"],
+  P: ["111", "101", "111", "100", "100"], R: ["110", "101", "110", "101", "101"], S: ["111", "100", "111", "001", "111"],
+  T: ["111", "010", "010", "010", "010"], "0": ["111", "101", "101", "101", "111"], "2": ["111", "001", "111", "100", "111"],
+  "4": ["101", "101", "111", "001", "001"], "5": ["111", "100", "111", "001", "111"], " ": ["00", "00", "00", "00", "00"],
+};
+const LARGEST_MM = 320; // the widest panel (64x32 at 5 mm): it fills the stage, the others shrink to match
+
+function litPixels(cols, rows) {
+  const lines = [["SPACE MTN", "#eef0fb"], ["45 MIN", "#f2b84b"]];
+  if (rows === 64) lines.push(["PIRATES", "#eef0fb"], ["20 MIN", "#f2b84b"]);
+  const lit = new Map();
+  lines.forEach(([text, colour], n) => {
+    const width = [...text].reduce((w, ch) => w + GLYPHS[ch][0].length + 1, -1);
+    let x = Math.floor((cols - width) / 2);
+    const y = 4 + n * (rows === 64 ? 15 : 14);
+    for (const ch of text) {
+      GLYPHS[ch].forEach((row, dy) => [...row].forEach((on, dx) => { if (on === "1") lit.set((x + dx) + "," + (y + dy), colour); }));
+      x += GLYPHS[ch][0].length + 1;
+    }
+  });
+  return lit;
+}
+
+function drawPanel() {
+  const match = /^p(\d+)x(\d+)-([\d.]+)/.exec(state.opt.panel);
+  if (!match) return;
+  const [cols, rows, pitch] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const box = document.getElementById("stage-box");
+  const canvas = document.getElementById("panel");
+  const full = Math.min(box.clientWidth - 16, 560);
+  const width = Math.max(120, Math.round(full * (cols * pitch) / LARGEST_MM));
+  const height = Math.round(width * rows / cols);
+  const ratio = window.devicePixelRatio || 1;
+  canvas.style.width = width + "px";
+  canvas.style.height = height + "px";
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+  const cell = width / cols;
+  const lit = litPixels(cols, rows);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      ctx.fillStyle = lit.get(x + "," + y) || "#151a3f";
+      ctx.beginPath();
+      ctx.arc((x + 0.5) * cell, (y + 0.5) * cell, cell * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const flex = state.opt.panel.endsWith("f") ? ", flexible" : "";
+  document.getElementById("panel-caption").replaceChildren(
+    el("b", {}, cols + "x" + rows), " · " + pitch + " mm pitch · " + cols * pitch + "x" + rows * pitch + " mm" + flex + " · shown to scale");
+}
+
+function shoppingListText() {
+  const sum = summarize(state);
+  const lines = ["Lightning Lane Live LED parts (prices checked " + DATA.checked + ")", ""];
+  for (const s of STORE_IDS) {
+    const rows = sum.byStore[s];
+    if (!rows) continue;
+    lines.push(DATA.stores[s] + ":");
+    for (const r of rows) {
+      const pack = r.item.stores[s].pack;
+      lines.push("- " + r.item.name + (r.item.qty > 1 ? " x" + r.item.qty : "") + (pack ? " (buy a " + pack + "-pack, one counted)" : "") + ": " +
+        (r.price === null ? "price?" : money(r.price * r.item.qty)) + "  " + r.item.stores[s].url);
+    }
+    lines.push("");
+  }
+  lines.push("Total: " + money(sum.total) + (sum.unpriced ? " + " + sum.unpriced + " unpriced" : "") + ", before tax and shipping");
+  return lines.join("\n");
+}
+
+async function copy(text, done) {
+  const status = document.getElementById("status");
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = done;
+  } catch (err) {
+    console.warn("Clipboard unavailable", err);
+    status.textContent = "Couldn't copy here: select the text and copy it yourself.";
+    window.prompt("Copy this:", text);
+  }
+}
+
+document.querySelectorAll("[data-all]").forEach((btn) => btn.addEventListener("click", () => {
+  const target = btn.dataset.all;
+  for (const { item } of activeItems(state)) {
+    if (item.diy) continue;
+    if (target === "cheapest") delete state.store[item.id];
+    else if (item.stores[target]) state.store[item.id] = target;
+  }
+  render();
+}));
+document.getElementById("reset").addEventListener("click", () => { state = freshState(); render(); });
+document.getElementById("copy-list").addEventListener("click", () => copy(shoppingListText(), "Shopping list copied."));
+document.getElementById("copy-link").addEventListener("click", () => { save(); copy(location.href, "Link copied."); });
+document.getElementById("checked-line").textContent =
+  "Prices checked " + DATA.checked + ". Parts a store doesn't sell are greyed out; “Cheapest listed” picks the lowest confirmed price for each part.";
+
+render();
+const stageWatch = new ResizeObserver(() => drawPanel());
+stageWatch.observe(document.getElementById("stage-box"));
+</script>
+</body>
+</html>

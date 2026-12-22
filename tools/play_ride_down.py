@@ -14,6 +14,7 @@ On a board, from the app's folder, with the app stopped (they can't share the pa
 
 The panel's settings come from config.json, as the app's do; any other flag is one of disney.py's.
 """
+
 import argparse
 import os
 import sys
@@ -22,21 +23,26 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 MK, DHS = "Magic Kingdom", "Hollywood Studios"
-DOWN = [({"name": "Space Mountain", "waitTime": 65}, MK),
-        ({"name": "Seven Dwarfs Mine Train", "waitTime": 80}, MK),
-        ({"name": "Star Wars: Rise of the Resistance", "waitTime": 95}, DHS)]
-RUNNING = [{"name": name, "waitTime": wait, "status": "OPERATING"}
-           for name, wait in (("Haunted Mansion", 35), ("Peter Pan's Flight", 50), ("Jungle Cruise", 25))]
+DOWN = [
+    ({"name": "Space Mountain", "waitTime": 65}, MK),
+    ({"name": "Seven Dwarfs Mine Train", "waitTime": 80}, MK),
+    ({"name": "Star Wars: Rise of the Resistance", "waitTime": 95}, DHS),
+]
+RUNNING = [
+    {"name": name, "waitTime": wait, "status": "OPERATING"}
+    for name, wait in (("Haunted Mansion", 35), ("Peter Pan's Flight", 50), ("Jungle Cruise", 25))
+]
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], add_help=False)
-    parser.add_argument("--only", choices=("lights_out", "news_desk", "station_board", "extra_edition",
-                                           "monorail", "news_crawl"))
+    parser.add_argument(
+        "--only", choices=("lights_out", "news_desk", "station_board", "extra_edition", "monorail", "news_crawl")
+    )
     args, panel = parser.parse_known_args(argv)
 
-    import driver
     import disney
+    import driver
     from cli import arguments, led_matrix_options, model_defaults
     from display.display import initialize_fonts
     from utils.config import load_config

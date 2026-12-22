@@ -2,6 +2,7 @@
 Station board: split flaps rattle through random letters and settle, left to right and row by row, into
 the ride, DOWN, the last wait and the park. A long name turns its pages the same way.
 """
+
 import random
 from typing import NamedTuple
 
@@ -39,6 +40,7 @@ def shortened(text, columns):
 
 def station_board_screen(ride, park_name):
     """draw(canvas, t) for show_screen."""
+
     def draw(canvas, t):
         rows, last_change = _rows(canvas, ride, park_name, t)
         y = 2 if canvas.height >= 64 else 0
@@ -61,20 +63,32 @@ def _rows(canvas, ride, park_name, t):
     font = loaded_fonts[name_font]
     lines = [line[:columns] for line in wrap_text(font, name, columns * get_text_width(font, "A"), 0)]
     room = 3 if tall else 2
-    pages = [lines[i:i + room] for i in range(0, len(lines), room)] or [[]]
+    pages = [lines[i : i + room] for i in range(0, len(lines), room)] or [[]]
     page = int(max(0.0, t - START_S) / NAME_PAGE_S) if len(pages) > 1 else 0
     shown = pages[page % len(pages)]
     starts = START_S + page * NAME_PAGE_S
-    rows = [Row(text, name_font, CREAM, 10 if tall else 8, starts + 0.1 * i)
-            for i, text in enumerate(shown + [""] * (room - len(shown)))]
+    rows = [
+        Row(text, name_font, CREAM, 10 if tall else 8, starts + 0.1 * i)
+        for i, text in enumerate(shown + [""] * (room - len(shown)))
+    ]
     minutes = isinstance(wait, int)
     if tall:
-        rows += [Row("DOWN", "ride", WHITE, 12, START_S + 0.4),
-                 Row(shortened(park_name, small), "flap", AMBER, 9, START_S + 0.6),
-                 Row(f"LAST {wait} MIN" if minutes else shortened(wait, small), "flap", AMBER, 9, START_S + 0.8)]
+        rows += [
+            Row("DOWN", "ride", WHITE, 12, START_S + 0.4),
+            Row(shortened(park_name, small), "flap", AMBER, 9, START_S + 0.6),
+            Row(f"LAST {wait} MIN" if minutes else shortened(wait, small), "flap", AMBER, 9, START_S + 0.8),
+        ]
     else:
-        rows += [Row(f"DOWN  LAST {wait}M" if minutes else f"DOWN {shortened(wait, small - 5)}", "flap", WHITE, 8, START_S + 0.4),
-                 Row(shortened(park_name, small), "flap", AMBER, 8, START_S + 0.6)]
+        rows += [
+            Row(
+                f"DOWN  LAST {wait}M" if minutes else f"DOWN {shortened(wait, small - 5)}",
+                "flap",
+                WHITE,
+                8,
+                START_S + 0.4,
+            ),
+            Row(shortened(park_name, small), "flap", AMBER, 8, START_S + 0.6),
+        ]
     settled = max(row.starts for row in rows) + RATTLE_S + small * PER_LETTER_S
     return rows, float("inf") if len(pages) > 1 else settled
 

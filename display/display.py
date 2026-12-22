@@ -24,7 +24,7 @@ def fonts():
             # The ride-down screens: a headline, the station board's flaps (every letter 4 wide), a DOWN stamp.
             "headline": "assets/fonts/patched/7x13B.bdf",
             "flap": "assets/fonts/patched/4x6.bdf",
-            "stamp": "assets/fonts/patched/6x10.bdf"
+            "stamp": "assets/fonts/patched/6x10.bdf",
         },
         64: {
             "park": "assets/fonts/patched/6x13.bdf",
@@ -40,8 +40,8 @@ def fonts():
             # The ride-down screens: a headline, the station board's flaps (every letter 4 wide), a DOWN stamp.
             "headline": "assets/fonts/patched/7x13B.bdf",
             "flap": "assets/fonts/patched/4x6.bdf",
-            "stamp": "assets/fonts/patched/9x15B.bdf"
-        }
+            "stamp": "assets/fonts/patched/9x15B.bdf",
+        },
     }
 
 
@@ -73,6 +73,7 @@ def initialize_fonts(matrix_height):
     debug.info(f"Loaded fonts: {list(loaded_fonts.keys())}")  # Show successfully loaded fonts
     return loaded_fonts  # Return the loaded fonts dictionary
 
+
 DOWN_RGB = (250, 0, 0)
 
 
@@ -84,10 +85,12 @@ def colors():
         "white": graphics.Color(255, 255, 255),
         "down": graphics.Color(*DOWN_RGB),
         "gold": graphics.Color(255, 215, 0),
-        "wait": graphics.Color(90, 210, 255)
+        "wait": graphics.Color(90, 210, 255),
     }
 
+
 color_dict = colors()
+
 
 def get_text_width(font, text, space_px=None):
     """Helper to calculate total width of text in pixels; space_px overrides the font's space width."""
@@ -109,10 +112,20 @@ def draw_text(canvas, font, x, y, color, text, space_px=None):
 
 
 # Typographic characters the board fonts don't have; they'd draw as a wide placeholder box.
-_PLAIN_CHARS = str.maketrans({
-    "‘": "'", "’": "'", "“": '"', "”": '"',
-    "–": "-", "—": "-", "…": "...", "®": None, "™": None, "©": None,
-})
+_PLAIN_CHARS = str.maketrans(
+    {
+        "‘": "'",
+        "’": "'",
+        "“": '"',
+        "”": '"',
+        "–": "-",
+        "—": "-",
+        "…": "...",
+        "®": None,
+        "™": None,
+        "©": None,
+    }
+)
 
 
 def plain_text(text):

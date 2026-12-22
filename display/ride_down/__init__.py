@@ -4,6 +4,7 @@ gets a full screen, picked at random from FULL_SCREENS: name -> (screen, seconds
 gives the draw(canvas, t) show_screen plays, and ride's waitTime is its last wait. Several at once share one of
 STRIPS (strip.py) along the bottom while the ride screens carry on above it.
 """
+
 from display.ride_down import extra_edition, lights_out, news_desk, station_board
 from display.ride_down.monorail import Monorail
 from display.ride_down.news_crawl import NewsCrawl

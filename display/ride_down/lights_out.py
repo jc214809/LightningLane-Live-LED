@@ -3,6 +3,7 @@ Lights out: the screen for a ride that has just gone down. The ride's own screen
 wait, flickers, and shuts off to a line like an old TV; then its name comes back dim, with DOWN pulsing
 red, its park and its last wait.
 """
+
 from display.attractions.attraction_info import draw_attraction_frame, draw_down_bar, pulse_level
 from display.capture import capture_screen
 from display.display import DOWN_RGB, loaded_fonts, plain_text
@@ -35,8 +36,11 @@ def lights_out_screen(ride, park_name):
             draw_attraction_frame(canvas, ride, t)
         elif t < DARK_S:
             if not frozen:
-                frozen.update(capture_screen(lambda shot, at: draw_attraction_frame(shot, ride, at),
-                                             FLICKER_S, canvas.width, canvas.height))
+                frozen.update(
+                    capture_screen(
+                        lambda shot, at: draw_attraction_frame(shot, ride, at), FLICKER_S, canvas.width, canvas.height
+                    )
+                )
             _failing(canvas, frozen, t)
         elif t >= BACK_S:
             _details(canvas, ride, park_name, t - BACK_S)
@@ -52,8 +56,9 @@ def _failing(canvas, picture, t):
         paint(canvas, {at: scaled(rgb, level) for at, rgb in picture.items()}, canvas.width, canvas.height)
         return
     lit = middle * (1 - progress(t, SHUT_OFF_S, LINE_S))
-    paint(canvas, {at: rgb for at, rgb in picture.items() if abs(at[1] + 0.5 - middle) < lit},
-          canvas.width, canvas.height)
+    paint(
+        canvas, {at: rgb for at, rgb in picture.items() if abs(at[1] + 0.5 - middle) < lit}, canvas.width, canvas.height
+    )
     half = round((canvas.width / 2 - 2) * (1 - progress(t, LINE_S, DARK_S)))
     if lit < 2 and half:  # any sooner, it strikes through what's left of the picture
         y, x = canvas.height // 2, canvas.width // 2

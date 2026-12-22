@@ -6,10 +6,13 @@ from tests.display.ride_down.strips import NEWS, Board, run
 def test_a_coach_for_each_fact_about_each_ride(height, monkeypatch, clock):
     words = []
     draw = capture.draw_text
-    monkeypatch.setattr(capture, "draw_text", lambda c, f, x, y, color, text: (words.append(text), draw(c, f, x, y, color, text)))
+    monkeypatch.setattr(
+        capture, "draw_text", lambda c, f, x, y, color, text: (words.append(text), draw(c, f, x, y, color, text))
+    )
     train = Monorail(NEWS, 64, height)
-    assert " ".join(words) == ("Space Mountain DOWN Magic Kingdom Last wait 65 min "
-                               "Test Track DOWN EPCOT Last wait 40 min")
+    assert " ".join(words) == (
+        "Space Mountain DOWN Magic Kingdom Last wait 65 min Test Track DOWN EPCOT Last wait 40 min"
+    )
     assert sum(DOWN_COACH in column.values() for column in train.columns) > 30
 
 

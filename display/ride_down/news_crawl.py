@@ -1,6 +1,7 @@
 """
 News crawl: a red strip rises along the bottom, flashes BREAKING NEWS, then each ride's story scrolls through once.
 """
+
 from display.attractions.attraction_info import SPACE_PX
 from display.capture import Capture
 from display.display import get_text_width, loaded_fonts, plain_text

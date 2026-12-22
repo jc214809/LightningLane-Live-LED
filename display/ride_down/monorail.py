@@ -2,6 +2,7 @@
 Monorail: a train glides along the bottom of the board, a coach each for the ride, DOWN, its park and its
 last wait, for every ride that went down.
 """
+
 from display.attractions.attraction_info import SPACE_PX
 from display.capture import Capture
 from display.display import get_text_width, loaded_fonts, plain_text
@@ -34,8 +35,12 @@ def _train(news, tall):
     font = loaded_fonts["ride"]
     coaches = []
     for ride, park_name in news:
-        coaches += [(plain_text(ride["name"]), False), ("DOWN", True), (plain_text(park_name), False),
-                    (last_wait_text(ride["waitTime"]), False)]
+        coaches += [
+            (plain_text(ride["name"]), False),
+            ("DOWN", True),
+            (plain_text(park_name), False),
+            (last_wait_text(ride["waitTime"]), False),
+        ]
     widths = [get_text_width(font, text, SPACE_PX) + 2 * PAD_PX for text, _ in coaches]
     train = Capture(2 * NOSE_PX + sum(widths) + COUPLING_PX * (len(coaches) - 1), tall)
 

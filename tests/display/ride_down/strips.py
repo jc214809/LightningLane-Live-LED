@@ -1,11 +1,14 @@
 """Two rides' news and a board that keeps what a strip draws, for the strips' tests."""
 
-NEWS = [({"name": "Space Mountain", "waitTime": 65}, "Magic Kingdom"),
-        ({"name": "Test Track", "waitTime": 40}, "EPCOT")]
+NEWS = [
+    ({"name": "Space Mountain", "waitTime": 65}, "Magic Kingdom"),
+    ({"name": "Test Track", "waitTime": 40}, "EPCOT"),
+]
 
 
 class Board:
     """Keeps every pixel set, black ones too, unlike Capture."""
+
     def __init__(self, height):
         self.width, self.height, self.px = 64, height, {}
 

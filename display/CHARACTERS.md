@@ -18,9 +18,14 @@ circle with PIL at ~10px per LED, tile a few timesteps into one sheet, and open 
 
 ```python
 class C:
-    def __init__(s, w, h): s.width, s.height, s.px = w, h, {}
-    def SetPixel(s, x, y, r, g, b): s.px[(int(x), int(y))] = (r, g, b)
-    def Clear(s): s.px = {}
+    def __init__(s, w, h):
+        s.width, s.height, s.px = w, h, {}
+
+    def SetPixel(s, x, y, r, g, b):
+        s.px[(int(x), int(y))] = (r, g, b)
+
+    def Clear(s):
+        s.px = {}
 ```
 
 Always put a non-black stand-in "screen" behind the character too, or you won't notice
@@ -199,7 +204,8 @@ fine to a test and wrong to a person:
 def distance(a, b):
     return sum(abs(x - y) for x, y in zip(colors[a], colors[b]))
 
-assert distance("P", "T") > 200   # eye against the muzzle it sits on
+
+assert distance("P", "T") > 200  # eye against the muzzle it sits on
 ```
 
 None of this replaces looking at it. It stops a feature you already fixed from
@@ -447,6 +453,17 @@ sells the character, then size him to hold it.
 - **64x32 has no room above a full-height piece.** The heart that floats up from the kiss stops
   at the top edge there instead of leaving the board.
 
+The Christmas version (`jack_sally_christmas`, 2026-11-22) dresses them for the party's meet:
+- **Dress a chart, don't redraw it.** No Sandy Claws or Santa-hat Zero chart exists, so the
+  Halloween charts were copied and only Christmas was added (hat, beard, red suit, holly); a test
+  holds that every changed cell is one of those. A subclass swaps the art and reuses the motion.
+- **White on white needs another white.** The beard in the skull's white merged with his face;
+  ivory (`F`) reads as a beard on the board and stays white enough to be Santa's.
+- **A hat on a full-height piece goes over the head, not above it.** On 64x32 Jack's hat is his
+  skull's top rows; on 64x64, which has rows above, the same pair gets a rounded crown
+  (`PAIR_ART_64`) and the mistletoe hangs from the top. Zero's hat makes him too tall for 64x32,
+  so his tail's tip goes off the bottom instead of the hat.
+
 ## Landmarks and scenes: what worked
 
 Notes from the Tower of Terror redraw and the Halloween party work (the two jack-o'-lanterns
@@ -631,6 +648,23 @@ posing. What was new:
   not the white block beside the cab: ask what a shape is before animating it. 64x32 has no waves yet.
 - **Keep mock code out of /tmp's reach.** A cleanup deleted the first train mock's art mid-design; the
   parts had to be recovered from a pickled render.
+
+### Jollywood Nights (`JollywoodTowerLandmark`)
+
+The Tower of Terror decked out, in place of the plain tower on party nights: chasing bulbs, red and green
+windows, a cupola bow, two wreaths, a pink neon "JOLLYWOOD" sign, tonight's hours in green neon in the
+top-corner clouds, red and green lightning, two searchlights, snow, and a gift for the elevator car that
+bursts into confetti. Picked from five animated mocks (a marquee and a clapperboard + tree were the others).
+
+- **Dress up a landmark by subclassing it.** It inherits the tower's story, beats, tilt and screen times,
+  and decorates in `animate()` after the tower's own. The one change to the tower was a hook
+  (`draw_car`, `CAR_FLOOR`) so the gift replaces the car instead of being painted over it.
+- **Put the hours where both boards can see them.** On the building, in the side sky and in the grass were
+  all rejected; the top-corner storm clouds work, and 64x32 shows them after its tilt.
+- **64x32 lands the gift under the sign** (`CAR_FLOOR` 28) so its burst is in view; the signs wait for the
+  tilt. Keep the burst flash off the lettering (a test holds it).
+- **Precompute anything per-pixel.** The mock's searchlights tested all 4096 pixels per beam per frame; the
+  landmark keeps each beam's sky sorted by angle and looks up only the slice it points at.
 
 ### Before redoing Spaceship Earth
 
