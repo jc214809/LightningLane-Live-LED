@@ -194,3 +194,9 @@ def test_signed_in_the_top_bar_has_sign_out_but_not_on_the_hotspot():
     assert 'action="/signout"' in settings_page({}, [])
     assert 'action="/signout"' not in settings_page({}, [], hotspot="Disneypi-setup")
     assert 'action="/signout"' not in pin_page() and "Signed out." in pin_page(signed_out=True)
+
+
+def test_the_ride_down_alerts_switch_is_on_unless_config_turns_it_off():
+    for config, on in (({}, True), ({"ride_down_alerts": False}, False)):
+        switch = re.search(r'<input[^>]*id="ride_down_alerts"[^>]*>', settings_page(config, [])).group(0)
+        assert (" checked" in switch) is on

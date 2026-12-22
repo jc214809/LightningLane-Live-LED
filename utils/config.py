@@ -112,6 +112,15 @@ def websocket_protocol(config):
     return protocol
 
 
+def ride_down_alerts(config):
+    """config.json's "ride_down_alerts": whether a ride going down gets a screen of its own. On unless false."""
+    enabled = config.get("ride_down_alerts", True)
+    if not isinstance(enabled, bool):
+        debug.warning(f'config.json "ride_down_alerts" should be true or false, not {enabled!r}; using true.')
+        return True
+    return enabled
+
+
 SHOW_VERSIONS = ("default", "v1", "v2")
 
 

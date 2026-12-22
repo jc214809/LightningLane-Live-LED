@@ -920,3 +920,33 @@ def test_a_forced_show_without_a_score_plays_its_themed_fireworks_in_full(firewo
     finally:
         disney.set_forced_show(None)
     assert fireworks_played == [(disney.FIREWORKS_SHOW_S, False, "halloween")]
+
+
+# ---- Ride-down alerts ----
+
+def _ride_news(monkeypatch, *names):
+    waiting = [({"name": name, "waitTime": 65}, "Magic Kingdom") for name in names]
+    monkeypatch.setattr(disney, "next_ride_down", lambda parks: waiting.pop(0) if waiting else None)
+    monkeypatch.setattr(disney, "lights_out_screen", lambda ride, park: lambda canvas, t: (ride["name"], park))
+    return waiting
+
+
+def test_the_ride_loop_announces_each_ride_down_before_the_next_ride(monkeypatch, screens):
+    _ride_news(monkeypatch, "Space Mountain", "Big Thunder")
+    checks = []
+    monkeypatch.setattr(disney, "play_fireworks_show_if_due", lambda matrix, parks: checks.append(len(screens)))
+    monkeypatch.setattr(disney, "draw_attraction_frame", lambda canvas, ride, t, expected: ride["name"])
+    monkeypatch.setattr(disney.random, "random", lambda: 1.0)
+    park = {"name": "MK", "attractions": [{"name": "Haunted Mansion", "waitTime": 10, "status": "OPERATING"}]}
+    disney.loop_through_attractions(FakeMatrix(), park, [park])
+    assert [s["animating"] for s in screens] == [
+        ("Space Mountain", "Magic Kingdom"), ("Big Thunder", "Magic Kingdom"), "Haunted Mansion"]
+    assert screens[0]["hold"] == disney.LIGHTS_OUT_S
+    assert checks == [0, 1, 2], "a fireworks show can still cut in between two announcements"
+
+
+def test_ride_down_alerts_can_be_turned_off(monkeypatch, screens):
+    waiting = _ride_news(monkeypatch, "Space Mountain")
+    monkeypatch.setattr(disney, "ride_alerts", False)
+    disney.announce_rides_down(FakeMatrix(), [])
+    assert screens == [] and len(waiting) == 1

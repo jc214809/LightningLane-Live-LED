@@ -328,3 +328,8 @@ def test_the_volume_buttons_read_the_forms_volume_and_speaker():
     assert chosen_device({"sound_device": ["plughw:CARD=Device,DEV=0"]}) == "plughw:CARD=Device,DEV=0"
     assert chosen_device({"sound_device": ["custom"], "sound_device_custom": [" hw:2,0 "]}) == "hw:2,0"
     assert chosen_device({"sound_device": [""]}) is None and chosen_device({}) is None
+
+
+def test_the_ride_down_alerts_switch_is_saved_either_way():
+    assert apply_form(CONFIG, form_for(CONFIG, ride_down_alerts="on"))[0]["ride_down_alerts"] is True
+    assert apply_form(CONFIG, form_for(CONFIG))[0]["ride_down_alerts"] is False

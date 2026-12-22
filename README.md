@@ -307,6 +307,11 @@ By default the app shows all four Walt Disney World theme parks. You can configu
 
 Leave the list empty to default to all Walt Disney World parks.
 
+### Ride-Down Alerts
+When a ride goes down, the board says so between two screens: the ride's own screen comes up with its last wait, flickers and shuts off, then its name comes back dim with a pulsing **DOWN**, its park and its last wait. With the WebSocket on that's usually within a screen of it happening; without it, up to 5 minutes later.
+
+Only rides that were running with a posted wait count, in parks that are open. News over 10 minutes old is dropped, and a ride that keeps going up and down is announced at most every 30 minutes. To turn the alerts off, set `"ride_down_alerts": false` in `config.json`, or use the switch in the settings page's **Parks** card.
+
 ### Weather
 The current weather at each park comes from OpenWeatherMap, which requires an API key, so you will need to take a quick minute to sign up for an account and copy your own API key into your `config.json`.
 

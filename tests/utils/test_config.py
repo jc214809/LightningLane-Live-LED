@@ -4,6 +4,7 @@ import pytest
 
 from datetime import time
 
+from utils import config
 from utils.config import (ShowSettings, forced_show_name, SoundSettings, show_settings, debug_enabled, has_api_key, load_config, pushover_keys, sound_settings,
                           weather_api_key, websocket_protocol, websocket_settings)
 
@@ -187,8 +188,8 @@ def test_brightness_schedule_is_read_as_peloton_leds():
 def test_a_bad_brightness_schedule_is_warned_about_and_ignored(monkeypatch, section, problem):
     import utils.config as config_module
     warnings = []
-    monkeypatch.setattr(config_module.debug, "warning", warnings.append)
-    assert config_module.brightness_schedule({"brightness_schedule": section}) is None
+    monkeypatch.setattr(config.debug, "warning", warnings.append)
+    assert config.brightness_schedule({"brightness_schedule": section}) is None
     assert len(warnings) == 1 and problem in warnings[0]
 
 
@@ -201,6 +202,18 @@ def test_sound_volume_defaults_to_80(volume, expected):
 def test_a_bad_sound_volume_is_80_with_a_warning(monkeypatch, volume):
     from utils import config as config_module
     warnings = []
-    monkeypatch.setattr(config_module.debug, "warning", warnings.append)
+    monkeypatch.setattr(config.debug, "warning", warnings.append)
     assert sound_settings({"sound": {"volume": volume}}).volume == 80
     assert "sound.volume" in warnings[0]
+
+
+# --- ride_down_alerts ---
+
+def test_ride_down_alerts_are_on_unless_turned_off(monkeypatch):
+    warnings = []
+    monkeypatch.setattr(config.debug, "warning", warnings.append)
+    assert config.ride_down_alerts({}) is True
+    assert config.ride_down_alerts({"ride_down_alerts": False}) is False
+    assert warnings == []
+    assert config.ride_down_alerts({"ride_down_alerts": "no"}) is True
+    assert len(warnings) == 1

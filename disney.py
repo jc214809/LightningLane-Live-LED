@@ -21,7 +21,9 @@ from display.animation import TRANSITIONS, forget_screen, show_screen
 from display.landmarks import landmark_for, landmark_screen
 from utils.special_events import NIGHTLY_FIREWORKS, SPECIAL_EVENTS, active_party, dated_landmark, fireworks_show
 from display.attractions.attraction_info import draw_attraction_frame
+from display.attractions.lights_out import SCREEN_S as LIGHTS_OUT_S, lights_out_screen
 from updater.data_updater import live_data_updater
+from updater.ride_news import next_ride_down
 from updater.websocket_updater import websocket_live_updater
 from display.countdown.countdown import render_countdown_to_disney
 from display.wifi_setup import render_settings_address, render_wifi_setup
@@ -31,7 +33,7 @@ from utils.wifi_setup import hotspot_name
 from utils import debug
 from utils import brightness
 from utils.config import (ShowSettings, SoundSettings, brightness_schedule, debug_enabled, forced_show_name, load_config,
-                          show_settings, sound_settings, websocket_protocol, websocket_settings)
+                          ride_down_alerts, show_settings, sound_settings, websocket_protocol, websocket_settings)
 from utils.sound import clip_name, playing, show_clips, watch as watch_sound
 
 # Configure logging
@@ -112,6 +114,8 @@ forced_surprise = None
 forced_show = None
 # config.json "sound", read once at start-up.
 sound = SoundSettings()
+# config.json "ride_down_alerts", read once at start-up.
+ride_alerts = True
 # config.json "shows", read once at start-up: {clip name: ShowSettings}; a show not in it is enabled and
 # default. See show_setting().
 show_settings_by_clip = {}
@@ -169,7 +173,8 @@ def main():
         debug.info(f"Brightness schedule: {schedule.day} from {schedule.day_start:%H:%M}, "
                    f"{schedule.night} from {schedule.night_start:%H:%M}.")
     set_forced_show(forced_show_name(config))
-    global sound, show_settings_by_clip
+    global sound, show_settings_by_clip, ride_alerts
+    ride_alerts = ride_down_alerts(config)
     sound = sound_settings(config)
     show_settings_by_clip = {clip_name(name): setting for name, setting in show_settings(config).items()}
     # Only a show played in full, with a synced score, is meant to have music; the others play the
@@ -222,6 +227,7 @@ def main():
                         logging.info(f"Skipping {park['name']} because no attractions are operating.")
                         continue
                     play_fireworks_show_if_due(matrix, parks_data)
+                    announce_rides_down(matrix, parks_data)
                     initialize_park_information_screen(matrix, park)
                     loop_through_attractions(matrix, park, parks_data)
             else:
@@ -343,6 +349,17 @@ def play_fireworks_show_if_due(matrix, parks, now=None):
         return True
     return False
 
+def announce_rides_down(matrix, parks):
+    """Play the Lights out screen for each ride that has gone down since the last check (updater/ride_news.py),
+    unless config.json's "ride_down_alerts" is false. A due fireworks show still cuts in between two of them."""
+    if not ride_alerts:
+        return
+    while (news := next_ride_down(parks)) is not None:
+        ride, park_name = news
+        debug.info(f"Announcing a ride going down: {ride['name']} ({park_name}), last wait {ride['waitTime']}.")
+        show_screen(matrix, lights_out_screen(ride, park_name), LIGHTS_OUT_S)
+        play_fireworks_show_if_due(matrix, parks)
+
 def play_show(matrix, show, theme, start, now):
     """Play show, which started at start: its whole synced show if its version isn't "default" and it has a score,
     else the castle fireworks in theme until FIREWORKS_SHOW_S after start; with its sound if config.json
@@ -413,6 +430,7 @@ def loop_through_attractions(matrix, park, parks=()):
     for attraction_info in park.get("attractions", []):
         # Checked between screens, so the fireworks cut in at most one screen late.
         play_fireworks_show_if_due(matrix, parks)
+        announce_rides_down(matrix, parks)
         if (attraction_info.get("status") not in ["CLOSED", "REFURBISHMENT"]
                 and attraction_info.get("waitTime") not in [None, '']):
             # Snapshot the dict: the updater threads mutate it in place mid-animation.

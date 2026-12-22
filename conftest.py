@@ -35,6 +35,15 @@ def _network_ok():
 
 
 @pytest.fixture(autouse=True)
+def _no_ride_news():
+    # The queue of rides that went down is process-wide: one test's would play in another's ride loop.
+    from updater.ride_news import forget_ride_news
+    forget_ride_news()
+    yield
+    forget_ride_news()
+
+
+@pytest.fixture(autouse=True)
 def _no_brightness_schedule():
     # main() sets the schedule process-wide; the next test's canvases would follow it.
     import utils.brightness as brightness

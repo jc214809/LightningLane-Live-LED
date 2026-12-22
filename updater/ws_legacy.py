@@ -15,6 +15,7 @@ import certifi
 from api.disney_api import fetch_park_live_data, get_down_time, parse_forecast, parse_queue_wait, parse_showtimes
 from parks.operating import update_parks_operating_status
 from updater.data_updater import merge_live_data
+from updater.ride_news import note_status_change
 from updater.shared import note_network_result, parks_data_lock
 from updater.ws_common import (WS_ENTITY_TYPES, WS_URL, _RECONNECT_DELAY_INITIAL, _WS_CLOSE_TIMEOUT_SECS, _WsStats,
                                _next_delay, _watchdog)
@@ -61,7 +62,7 @@ def _apply_live_update(data, parks_data):
                 if attr.get("id") != entity_id:
                     continue
 
-                prev_status = attr.get("status")
+                prev_status, prev_wait = attr.get("status"), attr.get("waitTime")
                 attr["status"] = status
                 attr["lastUpdatedTs"] = last_updated
                 attr["updateSource"] = "websocket"  # only "livedata" events get here
@@ -76,6 +77,7 @@ def _apply_live_update(data, parks_data):
                         debug.info(f"DOWN (WS): {attr['name']} ({park['name']}) — down_since set to {last_updated}")
                     down_time = get_down_time(attr["down_since"])
                     attr["waitTime"] = f"Down {down_time}" if down_time is not None else "Down"
+                    note_status_change(attr, prev_status, prev_wait)
                 elif status in ("CLOSED", "REFURBISHMENT"):
                     attr["down_since"] = ""
                 else:

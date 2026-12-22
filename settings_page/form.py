@@ -201,6 +201,7 @@ def apply_form(config, form, park_names=()):
     if not parks:
         problems.append("Pick at least one park.")
     new["parks"] = parks
+    new["ride_down_alerts"] = checked("ride_down_alerts")
 
     # Trip countdown
     countdown = section("trip_countdown")
