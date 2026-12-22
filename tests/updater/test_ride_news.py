@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from updater.data_updater import merge_live_data
-from updater.ride_news import NEWS_MAX_AGE, RIDE_COOLDOWN, next_ride_down
+from updater.ride_news import NEWS_MAX_AGE, RIDE_COOLDOWN, next_ride_down, rides_down
 from updater.ws_legacy import _apply_live_update
 from updater.ws_preview import _PreviewFeed
 
@@ -119,3 +119,12 @@ def test_rides_are_announced_in_the_order_they_went_down():
     merge_live_data(parks[0]["attractions"], [{"id": "big", "status": "DOWN", "lastUpdatedTs": stamp()}])
     goes(parks, "DOWN")
     assert [next_ride_down(parks, NOW)[0]["name"] for _ in range(2)] == ["Big Thunder", "Space Mountain"]
+
+
+def test_rides_down_gives_every_one_waiting_and_empties_the_queue():
+    parks = parks_with()
+    parks[0]["attractions"].append({"id": "big", "name": "Big Thunder", "status": "OPERATING", "waitTime": 40})
+    merge_live_data(parks[0]["attractions"], [{"id": "big", "status": "DOWN", "lastUpdatedTs": stamp()}])
+    goes(parks, "DOWN")
+    assert [ride["name"] for ride, _ in rides_down(parks, NOW)] == ["Big Thunder", "Space Mountain"]
+    assert rides_down(parks, NOW) == []

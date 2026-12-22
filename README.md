@@ -308,7 +308,15 @@ By default the app shows all four Walt Disney World theme parks. You can configu
 Leave the list empty to default to all Walt Disney World parks.
 
 ### Ride-Down Alerts
-When a ride goes down, the board says so between two screens: the ride's own screen comes up with its last wait, flickers and shuts off, then its name comes back dim with a pulsing **DOWN**, its park and its last wait. With the WebSocket on that's usually within a screen of it happening; without it, up to 5 minutes later.
+When a ride goes down, the board says so between two ride screens, with its name, its park and its last wait. One ride gets a full screen, picked at random:
+
+- **Lights out:** the ride's own screen flickers and shuts off, then its name comes back dim with a pulsing **DOWN**.
+- **News desk:** red doors slam shut on BREAKING NEWS, then the ride over a ticker.
+- **Station board:** split flaps rattle and settle into the details.
+
+If two or more are waiting at once, they share a **monorail** along the bottom while the ride screens carry on above it. To see them all without waiting for a ride to go down, stop the app and run `sudo venv/bin/python3 tools/play_ride_down.py`.
+
+With the WebSocket on, the alert usually comes within a screen of it happening; without it, up to 5 minutes later.
 
 Only rides that were running with a posted wait count, in parks that are open. News over 10 minutes old is dropped, and a ride that keeps going up and down is announced at most every 30 minutes. To turn the alerts off, set `"ride_down_alerts": false` in `config.json`, or use the switch in the settings page's **Parks** card.
 

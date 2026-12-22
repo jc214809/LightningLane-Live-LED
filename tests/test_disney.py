@@ -924,29 +924,97 @@ def test_a_forced_show_without_a_score_plays_its_themed_fireworks_in_full(firewo
 
 # ---- Ride-down alerts ----
 
-def _ride_news(monkeypatch, *names):
-    waiting = [({"name": name, "waitTime": 65}, "Magic Kingdom") for name in names]
-    monkeypatch.setattr(disney, "next_ride_down", lambda parks: waiting.pop(0) if waiting else None)
-    monkeypatch.setattr(disney, "lights_out_screen", lambda ride, park: lambda canvas, t: (ride["name"], park))
+def _ride_news(monkeypatch, *batches):
+    """Each check for news gets the next batch of ride names."""
+    waiting = [[({"name": name, "waitTime": 65}, "Magic Kingdom") for name in names] for names in batches]
+    monkeypatch.setattr(disney, "rides_down", lambda parks: waiting.pop(0) if waiting else [])
+    monkeypatch.setattr(disney, "FULL_SCREENS", {"test": (lambda ride, park: lambda canvas, t: (ride["name"], park), 11)})
+    monkeypatch.setattr(disney, "draw_attraction_frame", lambda canvas, ride, t, expected: ride["name"])
     return waiting
 
 
-def test_the_ride_loop_announces_each_ride_down_before_the_next_ride(monkeypatch, screens):
-    _ride_news(monkeypatch, "Space Mountain", "Big Thunder")
+def _park(*names):
+    return {"name": "MK", "attractions": [{"name": n, "waitTime": 10, "status": "OPERATING"} for n in names]}
+
+
+class FakeMonorail:
+    """Runs for two ride screens."""
+    made = []
+
+    def __init__(self, news, width, height):
+        self.names, self.left = [ride["name"] for ride, _ in news], 2
+        FakeMonorail.made.append(self)
+
+    @property
+    def running(self):
+        return self.left > 0
+
+    def above(self, screen):
+        def draw(canvas, t):
+            self.left -= 1
+            return "under the train", screen(canvas, t)
+        return draw
+
+
+@pytest.fixture
+def monorail(monkeypatch):
+    FakeMonorail.made = []
+    monkeypatch.setattr(disney, "Monorail", FakeMonorail)
+    monkeypatch.setattr(disney.random, "random", lambda: 1.0)
+    return FakeMonorail.made
+
+
+def test_one_ride_down_gets_a_full_screen_before_the_next_ride(monkeypatch, screens, monorail):
+    _ride_news(monkeypatch, ["Space Mountain"], ["Big Thunder"])
     checks = []
     monkeypatch.setattr(disney, "play_fireworks_show_if_due", lambda matrix, parks: checks.append(len(screens)))
-    monkeypatch.setattr(disney, "draw_attraction_frame", lambda canvas, ride, t, expected: ride["name"])
-    monkeypatch.setattr(disney.random, "random", lambda: 1.0)
-    park = {"name": "MK", "attractions": [{"name": "Haunted Mansion", "waitTime": 10, "status": "OPERATING"}]}
-    disney.loop_through_attractions(FakeMatrix(), park, [park])
+    disney.loop_through_attractions(FakeMatrix(), _park("Haunted Mansion"))
     assert [s["animating"] for s in screens] == [
         ("Space Mountain", "Magic Kingdom"), ("Big Thunder", "Magic Kingdom"), "Haunted Mansion"]
-    assert screens[0]["hold"] == disney.LIGHTS_OUT_S
+    assert screens[0]["hold"] == 11 and monorail == []
     assert checks == [0, 1, 2], "a fireworks show can still cut in between two announcements"
 
 
-def test_ride_down_alerts_can_be_turned_off(monkeypatch, screens):
-    waiting = _ride_news(monkeypatch, "Space Mountain")
-    monkeypatch.setattr(disney, "ride_alerts", False)
+def test_several_at_once_share_a_monorail_under_the_ride_screens(monkeypatch, screens, monorail):
+    waiting = _ride_news(monkeypatch, ["Space Mountain", "Big Thunder"], ["Test Track"])
+    disney.set_forced_surprise("genie")
+    try:
+        disney.loop_through_attractions(FakeMatrix(), _park("A", "B", "C"))
+    finally:
+        disney.set_forced_surprise(None)
+    assert [train.names for train in monorail] == [["Space Mountain", "Big Thunder"]]
+    assert [s["animating"] for s in screens] == [("under the train", "A"), ("under the train", "B"),
+                                                 ("Test Track", "Magic Kingdom"), "C"], "later news waits for the train"
+    assert [s["transition"] for s in screens] == ["wipe", "wipe", "wipe", "genie"], "no visitors on the track"
+    assert waiting == []
+
+
+def test_a_train_still_passing_after_the_last_ride_finishes_over_the_first(monkeypatch, screens, monorail):
+    _ride_news(monkeypatch, ["Space Mountain", "Big Thunder"])
+    disney.loop_through_attractions(FakeMatrix(), _park("A"))
+    assert [s["animating"][1] for s in screens] == ["A", "A"]
+
+
+def test_a_train_in_a_park_with_no_rides_to_show_still_passes(monkeypatch, screens, monorail):
+    _ride_news(monkeypatch, ["Space Mountain", "Big Thunder"])
+    park = _park("A")
+    park["attractions"][0]["status"] = "CLOSED"
+    disney.loop_through_attractions(FakeMatrix(), park)
+    assert [s["animating"] for s in screens] == [("under the train", False)] * 2
+
+
+def test_every_full_screen_can_be_picked(monkeypatch, screens):
+    picked = []
+    monkeypatch.setattr(disney.random, "choice", lambda names: picked.append(names) or names[0])
+    _ride_news(monkeypatch, ["Space Mountain"])
     disney.announce_rides_down(FakeMatrix(), [])
+    assert picked == [["test"]]
+    from display.ride_down import FULL_SCREENS
+    assert set(FULL_SCREENS) == {"lights_out", "news_desk", "station_board"}
+
+
+def test_ride_down_alerts_can_be_turned_off(monkeypatch, screens):
+    waiting = _ride_news(monkeypatch, ["Space Mountain"])
+    monkeypatch.setattr(disney, "ride_alerts", False)
+    assert disney.announce_rides_down(FakeMatrix(), []) is None
     assert screens == [] and len(waiting) == 1

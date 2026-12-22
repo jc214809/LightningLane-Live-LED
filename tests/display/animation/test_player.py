@@ -243,3 +243,21 @@ def test_a_reveal_longer_than_the_screen_keeps_the_screen_up_after_it(monkeypatc
     assert holds[-1] >= train.duration + train.hold_after_s
     animation.show_screen(FakeMatrix(), fill((1, 2, 3)), 8, transition="mater")
     assert holds[-1] == 8, "a reveal that doesn't ask keeps the usual hold"
+
+
+def test_a_strip_is_drawn_over_every_frame_only_inside_its_block(clock):
+    import display.animation as animation
+    from tests.display.animation.support import FakeMatrix
+
+    class Strip:
+        def draw(self, canvas):
+            canvas.SetPixel(3, 31, 1, 2, 3)
+
+    matrix = FakeMatrix()
+    with animation.strip_over(Strip()):
+        animation.show_screen(matrix, lambda canvas, t: True, 1)
+    under = len(matrix.frames)
+    assert under and all(frame[(3, 31)] == (1, 2, 3) for frame in matrix.frames)
+    animation.forget_screen(matrix)
+    animation.show_screen(matrix, lambda canvas, t: False, 1)
+    assert matrix.frames[-1].get((3, 31)) != (1, 2, 3)

@@ -1,7 +1,7 @@
 """
-Rides that have just gone down, waiting for the board to announce them (display/attractions/lights_out.py).
+Rides that have just gone down, waiting for the board to announce them (display/ride_down).
 The updater threads add one as they write a ride's new status (note_status_change); the display
-thread takes them one at a time between screens (next_ride_down).
+thread takes them all between two screens (rides_down).
 """
 import threading
 from datetime import datetime, timedelta, timezone
@@ -50,6 +50,14 @@ def next_ride_down(parks, now=None):
             continue
         _announced[ride_id] = now
         return {**ride, "waitTime": last_wait}, park["name"]
+
+
+def rides_down(parks, now=None):
+    """Every ride waiting to be announced, as next_ride_down gives them, in the order they went down."""
+    news = []
+    while (found := next_ride_down(parks, now)) is not None:
+        news.append(found)
+    return news
 
 
 def _find(parks, ride_id):

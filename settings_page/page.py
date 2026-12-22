@@ -641,7 +641,8 @@ def settings_page(config, sound_cards, hotspot=None, problems=(), saved=None, bo
                  "The list of parks hasn't loaded yet (the board needs the internet for it): type the name "
                  "exactly as ThemeParks.wiki has it.")
         + _switch("ride_down_alerts", "Ride-down alerts", config.get("ride_down_alerts", True) is not False,
-                  "When a ride goes down, a screen of its own says so, between two others.")
+                  "When a ride goes down, the board says so between two rides. Several at once share a monorail "
+                  "along the bottom.")
     ), "pin")
 
     rows = trip_rows(config)

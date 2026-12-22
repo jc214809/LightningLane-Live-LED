@@ -17,13 +17,13 @@ from display.fireworks.score import SHOWS_DIR, load_score
 from cli import arguments, describe, led_matrix_options, model_defaults
 from api.disney_api import fetch_list_of_disney_world_parks, resolve_parks_from_config
 from parks.live import forecast_wait_now, show_start_due
-from display.animation import TRANSITIONS, forget_screen, show_screen
+from display.animation import TRANSITIONS, forget_screen, show_screen, strip_over
 from display.landmarks import landmark_for, landmark_screen
 from utils.special_events import NIGHTLY_FIREWORKS, SPECIAL_EVENTS, active_party, dated_landmark, fireworks_show
 from display.attractions.attraction_info import draw_attraction_frame
-from display.attractions.lights_out import SCREEN_S as LIGHTS_OUT_S, lights_out_screen
+from display.ride_down import FULL_SCREENS, Monorail
 from updater.data_updater import live_data_updater
-from updater.ride_news import next_ride_down
+from updater.ride_news import rides_down
 from updater.websocket_updater import websocket_live_updater
 from display.countdown.countdown import render_countdown_to_disney
 from display.wifi_setup import render_settings_address, render_wifi_setup
@@ -227,7 +227,6 @@ def main():
                         logging.info(f"Skipping {park['name']} because no attractions are operating.")
                         continue
                     play_fireworks_show_if_due(matrix, parks_data)
-                    announce_rides_down(matrix, parks_data)
                     initialize_park_information_screen(matrix, park)
                     loop_through_attractions(matrix, park, parks_data)
             else:
@@ -350,15 +349,20 @@ def play_fireworks_show_if_due(matrix, parks, now=None):
     return False
 
 def announce_rides_down(matrix, parks):
-    """Play the Lights out screen for each ride that has gone down since the last check (updater/ride_news.py),
-    unless config.json's "ride_down_alerts" is false. A due fireworks show still cuts in between two of them."""
-    if not ride_alerts:
-        return
-    while (news := next_ride_down(parks)) is not None:
-        ride, park_name = news
-        debug.info(f"Announcing a ride going down: {ride['name']} ({park_name}), last wait {ride['waitTime']}.")
-        show_screen(matrix, lights_out_screen(ride, park_name), LIGHTS_OUT_S)
+    """Announce the rides that have gone down since the last check (updater/ride_news.py), unless config.json's
+    "ride_down_alerts" is false. One gets a full screen, picked at random; for two or more at once, returns the
+    Monorail for the ride screens to run along their bottom rows, else None."""
+    while ride_alerts and (news := rides_down(parks)):
+        for ride, park_name in news:
+            debug.info(f"Announcing a ride going down: {ride['name']} ({park_name}), last wait {ride['waitTime']}.")
+        if len(news) > 1:
+            return Monorail(news, matrix.width, matrix.height)
+        name = random.choice(list(FULL_SCREENS))
+        debug.info(f"Ride-down screen: {name}.")
+        screen, hold_s = FULL_SCREENS[name]
+        show_screen(matrix, screen(*news[0]), hold_s)
         play_fireworks_show_if_due(matrix, parks)
+    return None
 
 def play_show(matrix, show, theme, start, now):
     """Play show, which started at start: its whole synced show if its version isn't "default" and it has a score,
@@ -427,26 +431,53 @@ def set_forced_surprise(name):
     debug.warning(f"force_surprise is set: {name} plays on every ride screen. Remove it from config.json when done testing.")
 
 def loop_through_attractions(matrix, park, parks=()):
+    monorail = None
     for attraction_info in park.get("attractions", []):
         # Checked between screens, so the fireworks cut in at most one screen late.
         play_fireworks_show_if_due(matrix, parks)
-        announce_rides_down(matrix, parks)
-        if (attraction_info.get("status") not in ["CLOSED", "REFURBISHMENT"]
-                and attraction_info.get("waitTime") not in [None, '']):
-            # Snapshot the dict: the updater threads mutate it in place mid-animation.
-            ride = dict(attraction_info)
-            expected = forecast_wait_now(ride.get("forecast"))
-            debug.info(
-                f"Displaying ride: {ride['name']} (Park: {park['name']}) | "
-                f"Wait Time: {ride['waitTime']} min | Forecast: {expected} | Status: {ride['status']} | "
-                f"From: {ride.get('updateSource') or 'none yet'}")
-            surprise = (forced_surprise or _ride_visitor(ride.get("name", ""), ride.get("waitTime"))
-                        or _surprise(random.random()))
-            if surprise in TALL_ONLY and matrix.height < 64:
-                surprise = "wipe"
-            if surprise != "wipe":
-                debug.info(f"{surprise.capitalize()} is visiting {ride['name']}.")
-            show_screen(matrix, _attraction_screen(ride, expected), 8, transition=surprise)
+        if not (monorail and monorail.running):  # one train at a time: more news waits for the next
+            monorail = announce_rides_down(matrix, parks)
+        if _has_a_wait(attraction_info):
+            show_ride(matrix, park, attraction_info, monorail)
+    # A train still passing after the park's last ride finishes over its first ones.
+    while monorail and monorail.running:
+        for attraction_info in [a for a in park.get("attractions", []) if _has_a_wait(a)] or [None]:
+            play_fireworks_show_if_due(matrix, parks)
+            show_ride(matrix, park, attraction_info, monorail)
+            if not monorail.running:
+                break
+
+def _has_a_wait(attraction_info):
+    return (attraction_info.get("status") not in ["CLOSED", "REFURBISHMENT"]
+            and attraction_info.get("waitTime") not in [None, ''])
+
+def show_ride(matrix, park, attraction_info, monorail=None):
+    """One ride's screen, with the monorail along the bottom while it's running (over nothing, if the park has
+    no ride to show: attraction_info None)."""
+    running = monorail is not None and monorail.running
+    if attraction_info is None:
+        screen, surprise = (lambda canvas, t: False), "wipe"
+    else:
+        # Snapshot the dict: the updater threads mutate it in place mid-animation.
+        ride = dict(attraction_info)
+        expected = forecast_wait_now(ride.get("forecast"))
+        debug.info(
+            f"Displaying ride: {ride['name']} (Park: {park['name']}) | "
+            f"Wait Time: {ride['waitTime']} min | Forecast: {expected} | Status: {ride['status']} | "
+            f"From: {ride.get('updateSource') or 'none yet'}")
+        # No visitors while the train passes: it would run over their feet.
+        surprise = "wipe" if running else (
+            forced_surprise or _ride_visitor(ride.get("name", ""), ride.get("waitTime")) or _surprise(random.random()))
+        if surprise in TALL_ONLY and matrix.height < 64:
+            surprise = "wipe"
+        if surprise != "wipe":
+            debug.info(f"{surprise.capitalize()} is visiting {ride['name']}.")
+        screen = _attraction_screen(ride, expected)
+    if not running:
+        show_screen(matrix, screen, 8, transition=surprise)
+        return
+    with strip_over(monorail):
+        show_screen(matrix, monorail.above(screen), 8, transition="wipe")
 
 def _ride_visitor(ride_name, wait=None):
     """A visitor who belongs to this ride, if one rolls in; None otherwise (and no roll is spent)."""

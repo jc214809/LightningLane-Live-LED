@@ -1039,15 +1039,11 @@ Test board: TinyPi, including a deliberately broken commit to watch the auto-rol
 Order, one PR each: releases (done) → updater and heartbeat (CLI, mocked git/systemctl) → boot
 recovery and `lll-rollback` in `board-setup.sh` → the Updates card → TinyPi before merging.
 
-## 18. More ride-down alerts
+## 18. ~~Ride-down alerts~~ Built (2026-12-22, untested on a Pi)
 
-Built: the detection (`updater/ride_news.py`), the off switch, and the first screen, Lights out
-(`display/attractions/lights_out.py`). Still to build, from the mock-ups picked on 2026-12-21:
-
-- **News desk** (red doors slam shut, BREAKING NEWS, then the ride over a ticker) and **Station board**
-  (split flaps rattle and settle into the details): full screen, one of the three picked at random each time.
-- **Monorail:** when two or more rides are waiting to be announced at once, one train along the bottom
-  carries them all, a coach per fact, while the ride screens carry on above it. Until then each gets
-  Lights out in turn.
+`updater/ride_news.py` and `display/ride_down/`: Lights out, News desk and Station board, one at random
+for a ride going down; a Monorail along the bottom for several at once. To check on a board with
+`tools/play_ride_down.py`: the frame rate on a Pi Zero, above all the monorail's (its strip and the ride
+screens above it are drawn in Python), and that News desk's red board doesn't under-volt the Pi.
 
 Maybe later: a news crawl along the bottom, a spinning newspaper, and a "back up" alert.

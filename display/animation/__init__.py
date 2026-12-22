@@ -46,6 +46,7 @@ from display.animation.player import (  # noqa: F401
     present,
     run_frames,
     show_screen,
+    strip_over,
 )
 
 from display.animation.characters import (  # noqa: F401

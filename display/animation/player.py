@@ -3,6 +3,7 @@ Playing a screen: the shared canvas, the frame loop, and show_screen, which swee
 previous screen away and reveals the next with a transition from TRANSITIONS.
 """
 
+import contextlib
 import time
 
 from display.network import draw_if_offline
@@ -18,6 +19,8 @@ from display.animation.motion import COVER_S, FPS, ease_out
 
 _canvases = {}
 _last_screen = {}
+# Drawn over the bottom of every frame while it's set: the ride-down monorail (see strip_over).
+_strip = None
 # How often a screen holding still checks whether the settings PIN came or went.
 PIN_CHECK_S = 1.0
 
@@ -42,11 +45,25 @@ def _brightened(canvas):
 def present(matrix, canvas):
     """Show canvas and keep the returned back buffer for the next frame."""
     # Every frame on the board passes through here, so the badges sit on top of all of them.
+    if _strip is not None:
+        _strip.draw(canvas)
     draw_if_offline(canvas)
     draw_if_sound_problem(canvas)
     draw_if_pin_shown(canvas)
     _canvases[id(matrix)] = matrix.SwapOnVSync(canvas)
     return _brightened(_canvases[id(matrix)])
+
+
+@contextlib.contextmanager
+def strip_over(strip):
+    """Draw strip (its draw(canvas)) over every frame shown inside the block, sweeps between screens included;
+    None draws nothing. The screens under it must keep returning True, or run_frames stops drawing."""
+    global _strip
+    _strip = strip
+    try:
+        yield
+    finally:
+        _strip = None
 
 
 def forget_screen(matrix):
