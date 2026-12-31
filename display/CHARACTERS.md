@@ -229,6 +229,8 @@ What worked and what didn't, so we don't repeat it:
   outline bronze.
 - **Sorcerer Mickey** — the materialize effect is the best mechanic here, but his
   face reads as a flat mask.
+
+  ![Sorcerer Mickey on a mountain](<../docs/references/Sorcerer Mickey on mountain.png>)
 - **Dumbo** — ears and flap are great; he's missing his back half entirely.
 - **Slinky Dog** — redrawn from scratch around one pose: rear planted on the left
   edge, front half walking out until his nose touches the right edge, spring pulled
@@ -818,3 +820,80 @@ show's clock, not by frames, and share the board with fireworks and the castle.
 - **No room for a face? Add rows, don't shrink the features.** Her face was four rows of skin. Copying
   the face's own row three times pushed her hair and bow up and made room for brows, two eyes with a
   glint, a nose between pink cheeks, and a mouth a skin row below the nose.
+
+## Toy Story collection sheet
+
+Small chibis of the whole cast, for building more Toy Story characters. All 27 fit both boards
+(2x on 64x64); sizes and crop boxes are in [docs/references/](../docs/references/README.md). The
+brown shaggy toy and the green one with glasses aren't identified for sure.
+
+![Toy Story collection sheet](../docs/references/toy_story_collection_sheet.png)
+
+## Bluey friends bead sheet
+
+27 small bead figures of Bluey, Bingo and their friends, all about the same size (roughly 11 x 14),
+so they'd stand well together as a crowd. Sizes and crop boxes are in
+[docs/references/](../docs/references/README.md). It's a photo, so check a copy cell by cell. Several
+dogs are listed by their colours because their names aren't certain.
+
+![Bluey friends bead sheet](../docs/references/bluey_friends_beads.png)
+
+## More patterns to draw from
+
+Sizes and how to read each are in [docs/references/](../docs/references/README.md).
+
+### Toy Story
+
+![Hamm](../docs/references/Hamm.jpg)
+
+![Buzz standing](../docs/references/buzz_standing_chart.png)
+
+### Star Wars
+
+![Grogu](../docs/references/Baby_Yoda.jpg)
+
+![Grogu in his pod](../docs/references/baby_yoda_pod.png)
+
+![R2-D2](../docs/references/r2d2_beads.png)
+
+![BB-8](../docs/references/bb8.png)
+
+![X-wing](../docs/references/starfighter.png)
+
+![Lightsabers](../docs/references/lightsabers.png)
+
+![Star Wars logo](../docs/references/star_wars_logo.png)
+
+### Mickey and friends
+
+![Donald on red](../docs/references/donald_face_on_red.png)
+
+![Donald](../docs/references/donald_face.png)
+
+![Minnie](../docs/references/minnie_face.png)
+
+### Under the sea
+
+![Nemo](../docs/references/Nemo.jpg)
+
+![Flounder](../docs/references/Flounder.jpg)
+
+### Sheets and posters
+
+![Inside Out](../docs/references/inside_out.jpg)
+
+![Disney 100](../docs/references/disney_100_poster.png)
+
+### Pinocchio
+
+![Pinocchio](../docs/references/pinocchio.png)
+
+### Scrooge McDuck
+
+![Scrooge McDuck](../docs/references/scrooge_mcduck.png)
+
+### DuckTales sprites
+
+Louie and two poses of Scrooge, small enough for a walk or a pogo bounce on both boards.
+
+![DuckTales sprites](../docs/references/ducktales_nes_sprites.png)
