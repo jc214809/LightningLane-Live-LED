@@ -1,6 +1,7 @@
 """
 Station board: split flaps rattle through random letters and settle, left to right and row by row, into
-the ride, DOWN, the last wait and the park. A long name turns its pages the same way.
+the ride and DOWN, then on 64x64 the park and the last wait (64x32 has room only for the name, on up to three
+rows, and DOWN). A long name turns its pages the same way.
 """
 
 import random
@@ -62,7 +63,7 @@ def _rows(canvas, ride, park_name, t):
         name_font, columns = "flap", small  # a word too long for the big flaps
     font = loaded_fonts[name_font]
     lines = [line[:columns] for line in wrap_text(font, name, columns * get_text_width(font, "A"), 0)]
-    room = 3 if tall else 2
+    room = 3
     pages = [lines[i : i + room] for i in range(0, len(lines), room)] or [[]]
     page = int(max(0.0, t - START_S) / NAME_PAGE_S) if len(pages) > 1 else 0
     shown = pages[page % len(pages)]
@@ -79,16 +80,7 @@ def _rows(canvas, ride, park_name, t):
             Row(f"LAST {wait} MIN" if minutes else shortened(wait, small), "flap", AMBER, 9, START_S + 0.8),
         ]
     else:
-        rows += [
-            Row(
-                f"DOWN  LAST {wait}M" if minutes else f"DOWN {shortened(wait, small - 5)}",
-                "flap",
-                WHITE,
-                8,
-                START_S + 0.4,
-            ),
-            Row(shortened(park_name, small), "flap", AMBER, 8, START_S + 0.6),
-        ]
+        rows.append(Row("DOWN", "flap", WHITE, 8, START_S + 0.4))
     settled = max(row.starts for row in rows) + RATTLE_S + small * PER_LETTER_S
     return rows, float("inf") if len(pages) > 1 else settled
 

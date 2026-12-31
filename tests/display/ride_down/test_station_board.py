@@ -24,9 +24,24 @@ def test_blank_flaps_rattle_then_settle_and_stop(height, texts):
     moving, lines, px = shown(height, 4, texts)
     assert not moving, "a settled board isn't redrawn"
     said = "".join(lines)
-    assert "SPACE" in said and "MOUNTAIN" in said and "MAGICKINGDOM" in said
-    assert "DOWN" in said and "LAST65M" in said
+    assert "SPACE" in said and "MOUNTAIN" in said
+    assert "DOWN" in said
     assert DOWN_FLAP_RGB in px.values()
+
+
+def test_64x64_adds_the_park_and_last_wait(height, texts):
+    if height != 64:
+        pytest.skip("64x64 only")
+    _, lines, _ = shown(64, 4, texts)
+    assert lines[-2:] == ["MAGICKINGDOM", "LAST65MIN"]
+
+
+def test_64x32_shows_the_whole_name_on_three_rows_then_only_down(height, texts):
+    if height != 32:
+        pytest.skip("64x32 only")
+    moving, lines, _ = shown(32, 4, texts, "Star Wars: Rise of the Resistance", wait=95, park="Hollywood Studios")
+    assert not moving, "three rows hold it: no page turning"
+    assert lines == ["STARWARS:RISE", "OFTHE", "RESISTANCE", "DOWN"]
 
 
 def test_a_long_name_turns_pages(height, texts):
