@@ -196,6 +196,11 @@ def _options(name, options, chosen, extra=""):
     return f'<select id="{name}" name="{name}"{extra}>{opts}</select>'
 
 
+# The save bar's words, and its buttons' attributes, while an update or rollback runs (the server refuses a save then).
+SAVE_WAITS = "An update is running: save once it's done"
+SAVE_LOCKED = " disabled data-updating"
+
+
 def _switch_input(name, on, extra=""):
     return f'<input type="checkbox" class="switch" role="switch" id="{name}" name="{name}"{" checked" if on else ""}{extra}>'
 
