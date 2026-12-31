@@ -174,6 +174,31 @@ def test_trips_are_saved_as_the_app_reads_them_and_blank_or_removed_rows_dropped
     assert len(parse_trips(new)) == 2
 
 
+@pytest.mark.parametrize("typed, saved", [("3", 3), (" 0 ", 0), ("30", 30)])
+def test_the_days_of_welcome_home_are_saved(typed, saved):
+    new, problems = apply_form(CONFIG, form_for(CONFIG, welcome_home_days=typed))
+    assert problems == [] and new["trip_countdown"]["welcome_home_days"] == saved
+
+
+def test_the_days_of_welcome_home_left_at_the_default_blank_or_not_posted():
+    saved = copy.deepcopy(CONFIG)
+    saved["trip_countdown"]["welcome_home_days"] = 4
+
+    def after(config, **fields):
+        return apply_form(config, form_for(config, **fields))[0]["trip_countdown"].get("welcome_home_days")
+
+    assert after(CONFIG, welcome_home_days="1") is None, "the default isn't written unasked"
+    assert after(saved, welcome_home_days="1") == 1
+    assert after(saved, welcome_home_days="") is None
+    assert after(saved) == 4
+
+
+@pytest.mark.parametrize("typed", ["-1", "31", "1.5", "soon"])
+def test_bad_days_of_welcome_home_are_refused(typed):
+    _, problems = apply_form(CONFIG, form_for(CONFIG, welcome_home_days=typed))
+    assert problems == [f"Days of Welcome Home should be 0 to 30, not {typed!r}."]
+
+
 def test_the_old_single_trip_date_is_moved_into_the_list():
     config = copy.deepcopy(CONFIG)
     config["trip_countdown"] = {"enabled": True, "trip_date": "2027-01-02T00:00:00"}

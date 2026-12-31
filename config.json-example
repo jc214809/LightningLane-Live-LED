@@ -8,6 +8,7 @@
   },
   "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
       {"start": "2027-03-14", "end": "2027-03-19", "name": "Spring Break"},
       "2027-06-01"

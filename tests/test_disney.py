@@ -247,6 +247,19 @@ def test_play_trip_countdown_skipped_when_disabled_or_no_trip(monkeypatch):
     assert disney.play_trip_countdown(FakeMatrix(), {}) is None
 
 
+def test_play_trip_countdown_keeps_welcome_home_up_as_long_as_config_says(monkeypatch):
+    shown = []
+    monkeypatch.setattr(disney, "show_trip_countdown", lambda matrix, trip: shown.append(trip))
+    ago = date.today() - timedelta(days=3)
+    config = _trip_config(True, {"start": ago.isoformat(), "end": ago.isoformat()})
+
+    disney.play_trip_countdown(FakeMatrix(), config)
+    config["trip_countdown"]["welcome_home_days"] = 3
+    disney.play_trip_countdown(FakeMatrix(), config)
+
+    assert shown == [Trip(ago, ago)]
+
+
 def test_log_configured_trips(infos):
     disney.log_configured_trips(
         _trip_config(True, "2026-11-10", {"start": "2027-03-14", "end": "2027-03-19", "name": "Spring"})

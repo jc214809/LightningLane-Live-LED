@@ -3,8 +3,15 @@
 from html import escape
 
 from settings_page.form import trip_rows
-from settings_page.markup import _attr, _input, _section, _switch, icon, sub_dict
-from utils.trips import active_trip, countdown_message, parse_trips
+from settings_page.markup import _attr, _field, _input, _section, _switch, icon, sub_dict
+from utils.trips import (
+    DEFAULT_WELCOME_HOME_DAYS,
+    MAX_WELCOME_HOME_DAYS,
+    active_trip,
+    countdown_message,
+    parse_trips,
+    welcome_home_days,
+)
 
 
 def _trip(index, start="", end="", name="", on_board=False):
@@ -28,7 +35,7 @@ def _trip(index, start="", end="", name="", on_board=False):
 def _countdown_preview(config, enabled, today=None):
     """(the LED-style preview of what the countdown shows today, the Trip it's counting to or None),
     in utils.trips' own words."""
-    trip = active_trip(parse_trips(config), today)
+    trip = active_trip(parse_trips(config), today, welcome_home_days(config))
     if not enabled:
         return '<p class="hint countdown">Off: the board goes straight from park to park.</p>', None
     if trip is None:
@@ -68,6 +75,17 @@ def trips_card(config, today=None):
         (
             preview
             + _switch("trips_enabled", "Show the countdown", countdown.get("enabled", False))
+            + _field(
+                "welcome_home_days",
+                "Days of Welcome Home",
+                _input(
+                    "welcome_home_days",
+                    str(welcome_home_days(config)),
+                    "number",
+                    extra=f' min="0" max="{MAX_WELCOME_HOME_DAYS}" step="1"',
+                ),
+                f"How long it stays up after a trip with an end date. 0 skips it; blank means {DEFAULT_WELCOME_HOME_DAYS}.",
+            )
             + '<div class="trips" id="trip-list">'
             + "".join(_trip(i, *row, on_board=_same_trip(row, counting_to)) for i, row in enumerate(rows))
             + ("" if rows else _trip(0))

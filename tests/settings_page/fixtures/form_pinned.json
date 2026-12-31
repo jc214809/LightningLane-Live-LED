@@ -14,6 +14,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-02-01",
@@ -115,6 +116,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-02-01",
@@ -217,6 +219,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -291,6 +294,7 @@
    },
    "trip_countdown": {
     "enabled": false,
+    "welcome_home_days": 1,
     "trip_dates": []
    },
    "sound": {
@@ -358,6 +362,7 @@
    },
    "trip_countdown": {
     "enabled": false,
+    "welcome_home_days": 1,
     "trip_dates": []
    },
    "sound": {
@@ -481,6 +486,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -562,6 +568,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -641,6 +648,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -722,6 +730,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -801,6 +810,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -882,6 +892,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -957,6 +968,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -1038,6 +1050,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -1117,6 +1130,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -1196,6 +1210,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -1273,6 +1288,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -1349,6 +1365,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -1425,6 +1442,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -1507,6 +1525,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -1588,6 +1607,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      "2027-06-01"
     ]
@@ -1664,6 +1684,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      "2027-06-01"
     ]
@@ -1740,6 +1761,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      "2027-06-01"
     ]
@@ -1816,6 +1838,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      "2027-06-01"
     ]
@@ -1892,6 +1915,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      "2027-06-01"
     ]
@@ -1968,6 +1992,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      "2027-06-01"
     ]
@@ -2044,6 +2069,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": []
    },
    "sound": {
@@ -2188,6 +2214,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -2267,6 +2294,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -2348,6 +2376,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -2429,6 +2458,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -2507,6 +2537,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -2586,6 +2617,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -2665,6 +2697,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -2740,6 +2773,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -2821,6 +2855,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -2902,6 +2937,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -2988,6 +3024,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -3081,6 +3118,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -3169,6 +3207,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -3261,6 +3300,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -3345,6 +3385,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -3424,6 +3465,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -3502,6 +3544,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -3583,6 +3626,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -3662,6 +3706,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -3743,6 +3788,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -3822,6 +3868,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -3903,6 +3950,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -3967,6 +4015,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4048,6 +4097,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4129,6 +4179,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4208,6 +4259,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4267,6 +4319,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4348,6 +4401,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4429,6 +4483,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4511,6 +4566,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4590,6 +4646,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4651,6 +4708,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4735,6 +4793,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4821,6 +4880,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4900,6 +4960,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -4981,6 +5042,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -5060,6 +5122,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -5139,6 +5202,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -5220,6 +5284,7 @@
    },
    "trip_countdown": {
     "enabled": true,
+    "welcome_home_days": 1,
     "trip_dates": [
      {
       "start": "2027-03-14",
@@ -5296,6 +5361,7 @@
    },
    "trip_countdown": {
     "enabled": false,
+    "welcome_home_days": 1,
     "trip_dates": []
    },
    "sound": {

@@ -406,7 +406,7 @@ The countdown plays after the castle intro. List your trips in `config.json`:
 - Each trip is either `{"start", "end", "name"}` (`end` and `name` optional) or just a start date. Dates are `YYYY-MM-DD`.
 - The board shows one trip at a time: the trip under way, otherwise the next one. A later trip doesn't appear until the one before it has finished.
 - Before a trip: `N DAYS TO <name>`, then `DISNEY TOMORROW` the day before and `IT'S DISNEY DAY!` on the first day. A name too wide for the board shows as `DISNEY`.
-- **With an end date:** `DAY 2 OF 6` and so on through the last day, then `WELCOME HOME!` for 2 days, then the next trip.
+- **With an end date:** `DAY 2 OF 6` and so on through the last day, then `WELCOME HOME!` for 1 day, then the next trip. Change the number of days on the settings page or with `trip_countdown.welcome_home_days` (0 to 30; 0 skips it).
 - **With only a start date:** `HAVE A MAGICAL TRIP!` for 7 days after the start, then the next trip. Give a trip an end date to have the board count its days and move on when it's over.
 - A trip the board can't read (a bad date, an end before the start) is skipped, with a warning in the log. The startup log lists the trips it read (`Configured trips: ...`).
 

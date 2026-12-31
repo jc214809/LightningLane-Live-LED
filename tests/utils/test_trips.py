@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from utils.trips import Trip, active_trip, parse_date, parse_trips
+from utils.trips import Trip, active_trip, parse_date, parse_trips, welcome_home_days
 
 TODAY = date(2026, 9, 26)
 
@@ -93,10 +93,24 @@ def test_trip_under_way_beats_the_next_one():
 
 
 def test_finished_trip_holds_the_screen_for_welcome_home_then_moves_on():
-    finished = Trip(day(-6), day(-2))
+    finished = Trip(day(-6), day(-1))
     nxt = Trip(day(60))
-    assert active_trip([finished, nxt], TODAY) == finished, "2 days after it ends"
-    assert active_trip([Trip(day(-7), day(-3)), nxt], TODAY) == nxt, "3 days after"
+    assert active_trip([finished, nxt], TODAY) == finished, "1 day after it ends"
+    assert active_trip([Trip(day(-7), day(-2)), nxt], TODAY) == nxt, "2 days after"
+
+
+@pytest.mark.parametrize("days", [0, 3, 30])
+def test_welcome_home_lasts_as_many_days_as_asked(days):
+    nxt = Trip(day(60))
+    last = Trip(day(-40), day(-days))
+    assert active_trip([last, nxt], TODAY, days) == last
+    assert active_trip([Trip(day(-40), day(-days - 1)), nxt], TODAY, days) == nxt
+
+
+@pytest.mark.parametrize("saved, days", [(None, 1), (0, 0), (5, 5), (-1, 1), (31, 1), ("3", 1), (2.5, 1), (True, 1)])
+def test_welcome_home_days_from_config(saved, days):
+    assert welcome_home_days({"trip_countdown": {"welcome_home_days": saved}}) == days
+    assert welcome_home_days({}) == 1
 
 
 def test_open_ended_trip_holds_the_screen_for_a_week():

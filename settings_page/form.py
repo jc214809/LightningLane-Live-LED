@@ -38,7 +38,12 @@ from utils.config import (
     pushover_keys,
 )
 from utils.special_events import NIGHTLY_FIREWORKS, SPECIAL_EVENTS
-from utils.trips import parse_date
+from utils.trips import (
+    DEFAULT_WELCOME_HOME_DAYS,
+    MAX_WELCOME_HOME_DAYS,
+    parse_date,
+    valid_welcome_home_days,
+)
 
 WDW_PARKS = ("Magic Kingdom", "EPCOT", "Hollywood Studios", "Animal Kingdom")
 # Up front on the page; the rest of "matrix" is under Advanced.
@@ -278,6 +283,26 @@ def _apply_trips(new, form, problems):
     # Soonest first, so config.json reads in order as the page does (every start here is a date).
     countdown["trip_dates"] = sorted(trips, key=lambda t: parse_date(t["start"] if isinstance(t, dict) else t))
     countdown.pop("trip_date", None)  # the old single date; trip_dates replaces it
+    _apply_welcome_home(countdown, form, problems)
+
+
+def _apply_welcome_home(countdown, form, problems):
+    """Days of Welcome Home: a field that isn't posted keeps what's saved, a blank one goes back to the default."""
+    if "welcome_home_days" not in form:
+        return
+    typed = _one(form, "welcome_home_days").strip()
+    if not typed:
+        countdown.pop("welcome_home_days", None)
+        return
+    try:
+        days = int(typed)
+    except ValueError:
+        days = None
+    if not valid_welcome_home_days(days):
+        problems.append(f"Days of Welcome Home should be 0 to {MAX_WELCOME_HOME_DAYS}, not {typed!r}.")
+    # The default isn't written where nothing was saved, so an untouched form changes nothing.
+    elif days != DEFAULT_WELCOME_HOME_DAYS or "welcome_home_days" in countdown:
+        countdown["welcome_home_days"] = days
 
 
 def _trip_from_form(form, index, problems):
