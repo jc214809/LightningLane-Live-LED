@@ -31,6 +31,8 @@ from settings_page.surprise_form import (  # noqa: F401
 from utils.config import (
     DEFAULT_VOLUME,
     DEFAULT_WS_PROTOCOL,
+    RIDE_DOWN_FULL_SCREENS,
+    RIDE_DOWN_STRIPS,
     SHOW_VERSIONS,
     WS_PROTOCOLS,
     has_api_key,
@@ -269,6 +271,18 @@ def _apply_parks(new, form, problems, park_names):
         problems.append("Pick at least one park.")
     new["parks"] = parks
     new["ride_down_alerts"] = _checked(form, "ride_down_alerts")
+    _apply_ride_screens(new, form)
+
+
+def _apply_ride_screens(new, form):
+    """Which ride-down screens play. The page says it drew their switches: an unticked one isn't posted at all."""
+    if "ride_screens_shown" not in form:
+        return
+    chosen = {name: _checked(form, f"ride_screen_{name}") for name in {**RIDE_DOWN_FULL_SCREENS, **RIDE_DOWN_STRIPS}}
+    # Nothing is written while every one is on and none was saved, so an untouched form changes nothing.
+    if not all(chosen.values()) or "ride_down_screens" in new:
+        saved = new.get("ride_down_screens")
+        new["ride_down_screens"] = {**(saved if isinstance(saved, dict) else {}), **chosen}
 
 
 def _apply_trips(new, form, problems):

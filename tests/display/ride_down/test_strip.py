@@ -85,3 +85,15 @@ def test_the_ride_screen_is_its_own_again_once_the_strip_has_gone(strip, height)
     moving, px = shown(strip, draw, 1.0, strip.duration)
     assert moving is False
     assert px[(20, height - 6)] == (9, 9, 9)
+
+
+@pytest.mark.parametrize("name", sorted(STRIPS))
+def test_a_strip_carries_a_single_ride_when_no_full_screen_is_on(name, height, clock):
+    strip = STRIPS[name](NEWS[:1], 64, height)
+    drawn = set()
+    while strip.t < strip.duration:
+        clock[0] += MAX_STEP_S
+        board = Board(height)
+        strip.draw(board)
+        drawn |= set(board.px)
+    assert drawn and min(y for _, y in drawn) >= strip.top

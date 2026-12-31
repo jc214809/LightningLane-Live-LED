@@ -816,3 +816,15 @@ def test_trips_are_saved_soonest_first_so_config_json_reads_in_order():
 def test_the_ride_down_alerts_switch_is_saved_either_way():
     assert apply_form(CONFIG, form_for(CONFIG, ride_down_alerts="on"))[0]["ride_down_alerts"] is True
     assert apply_form(CONFIG, form_for(CONFIG))[0]["ride_down_alerts"] is False
+
+
+def test_ride_down_screens_are_saved_once_one_is_switched_off():
+    names = ["lights_out", "news_desk", "station_board", "extra_edition", "monorail", "news_crawl"]
+    every = {f"ride_screen_{n}": "on" for n in names}
+    new, problems = apply_form(CONFIG, form_for(CONFIG, ride_screens_shown="1", **every))
+    assert problems == [] and "ride_down_screens" not in new
+
+    del every["ride_screen_monorail"]
+    new, _ = apply_form(CONFIG, form_for(CONFIG, ride_screens_shown="1", **every))
+    assert new["ride_down_screens"] == {n: n != "monorail" for n in names}
+    assert apply_form(new, form_for(CONFIG))[0]["ride_down_screens"] == new["ride_down_screens"], "not drawn: kept"

@@ -34,7 +34,7 @@ from utils.config import (
     forced_show_name,
     load_config,
     load_surprises,
-    ride_down_alerts,
+    ride_down_screens,
     show_settings,
     sound_settings,
     surprise_settings,
@@ -70,8 +70,8 @@ surprises = SurpriseSettings()
 forced_show = None
 # config.json "sound", read once at start-up.
 sound = SoundSettings()
-# config.json "ride_down_alerts", read once at start-up.
-ride_alerts = True
+# The ride-down screens config.json leaves on (none with its alerts off), read once at start-up.
+ride_alerts = frozenset({*FULL_SCREENS, *STRIPS})
 # config.json "shows", read once at start-up: {clip name: ShowSettings}; a show not in it is enabled and
 # default. See show_setting().
 show_settings_by_clip = {}
@@ -175,7 +175,7 @@ def _apply_brightness_schedule(config):
 def _apply_show_and_sound_settings(config):
     set_forced_show(forced_show_name(config))
     global sound, show_settings_by_clip, ride_alerts
-    ride_alerts = ride_down_alerts(config)
+    ride_alerts = ride_down_screens(config)
     sound = sound_settings(config)
     show_settings_by_clip = {clip_name(name): setting for name, setting in show_settings(config).items()}
     # Only a show played in full, with a synced score, is meant to have music; the others play the
@@ -347,21 +347,22 @@ def play_fireworks_show_if_due(matrix, parks, now=None):
 
 
 def announce_rides_down(matrix, parks):
-    """Announce the rides that have gone down since the last check (updater/ride_news.py), unless config.json's
-    "ride_down_alerts" is false. One gets a full screen, picked at random; for two or more at once, returns
-    the strip (display/ride_down STRIPS, picked at random) to run along the bottom of the ride screens, else None."""
+    """Announce newly down rides (updater/ride_news.py) on the screens left on: a full screen each, or, for two or
+    more (or with no full screen on), returns a strip (STRIPS) to run along the ride screens, else None."""
     while ride_alerts and (news := rides_down(parks)):
         for ride, park_name in news:
             debug.info(f"Announcing a ride going down: {ride['name']} ({park_name}), last wait {ride['waitTime']}.")
-        if len(news) > 1:
-            name = random.choice(list(STRIPS))
+        full, strips = ([name for name in kind if name in ride_alerts] for kind in (FULL_SCREENS, STRIPS))
+        if strips and (len(news) > 1 or not full):
+            name = random.choice(strips)
             debug.info(f"Ride-down strip: {name}.")
             return STRIPS[name](news, matrix.width, matrix.height)
-        name = random.choice(list(FULL_SCREENS))
-        debug.info(f"Ride-down screen: {name}.")
-        screen, hold_s = FULL_SCREENS[name]
-        show_screen(matrix, screen(*news[0]), hold_s)
-        play_fireworks_show_if_due(matrix, parks)
+        for ride, park_name in news:
+            name = random.choice(full)
+            debug.info(f"Ride-down screen: {name}.")
+            screen, hold_s = FULL_SCREENS[name]
+            show_screen(matrix, screen(ride, park_name), hold_s)
+            play_fireworks_show_if_due(matrix, parks)
     return None
 
 
