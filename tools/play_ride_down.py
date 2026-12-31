@@ -66,7 +66,7 @@ def play(disney, matrix, only=None):
     for name, strip_class in disney.STRIPS.items():
         if only not in (None, name):
             continue
-        strip = strip_class(DOWN[:2], matrix.width, matrix.height)
+        strip = strip_class(DOWN, matrix.width, matrix.height)
         while strip.running:
             for ride in RUNNING:
                 if strip.running:

@@ -377,7 +377,7 @@ When a ride goes down, the board says so between two ride screens, with its name
 - **Station board:** split flaps rattle and settle into the ride and DOWN, plus the park and last wait on 64x64.
 - **Extra edition:** a newspaper spins in and gets a red DOWN stamp, then turns a page to the park and last wait.
 
-If two or more are waiting at once, they share a strip along the bottom while the ride screens carry on above it: a **monorail** with a coach for each fact, or a **news crawl**, picked at random. To see them all without waiting for a ride to go down, stop the app and run `sudo venv/bin/python3 tools/play_ride_down.py`.
+If two or more are waiting at once, they share a strip along the bottom while the ride screens carry on behind it, picked at random: a **monorail** train for each ride, driving along the top of the wait bar, or a **news ticker** with a section in each park's colour. The wait bar stays put; a ride's text moves up only if the strip would cover it. To see them all without waiting for a ride to go down, stop the app and run `sudo venv/bin/python3 tools/play_ride_down.py`.
 
 With the WebSocket on, the alert usually comes within a screen of it happening; without it, up to 5 minutes later.
 
