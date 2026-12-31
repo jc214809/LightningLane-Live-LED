@@ -1,6 +1,10 @@
 {
   "parks": ["Magic Kingdom", "EPCOT", "Hollywood Studios", "Animal Kingdom"],
   "ride_down_alerts": true,
+  "ride_down_screens": {
+    "lights_out": true, "news_desk": true, "station_board": true, "extra_edition": true,
+    "monorail": true, "news_crawl": true
+  },
   "websocket": {
     "enabled": true,
     "api_key": "<THEMEPARKS_API_KEY_HERE>",

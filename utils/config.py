@@ -130,6 +130,29 @@ def websocket_protocol(config):
     return protocol
 
 
+# The ride-down screens by config.json name, as the settings page calls them (display/ride_down draws them).
+RIDE_DOWN_FULL_SCREENS = {
+    "lights_out": "Lights out",
+    "news_desk": "News desk",
+    "station_board": "Station board",
+    "extra_edition": "Extra edition",
+}
+RIDE_DOWN_STRIPS = {"monorail": "Monorail", "news_crawl": "Ticker"}
+
+
+def ride_down_screens(config):
+    """The ride-down screens to play: every one config.json's "ride_down_screens" doesn't set to false
+    ({"monorail": false}), so none when "ride_down_alerts" is false."""
+    if not ride_down_alerts(config):
+        return frozenset()
+    every = frozenset({**RIDE_DOWN_FULL_SCREENS, **RIDE_DOWN_STRIPS})
+    saved = config.get("ride_down_screens", {})
+    if not isinstance(saved, dict):
+        debug.warning(f'config.json "ride_down_screens" should be {{"name": true or false}}, not {saved!r}; using all.')
+        return every
+    return every - {name for name, on in saved.items() if on is False}
+
+
 def ride_down_alerts(config):
     """config.json's "ride_down_alerts": whether a ride going down gets a screen of its own. On unless false."""
     enabled = config.get("ride_down_alerts", True)

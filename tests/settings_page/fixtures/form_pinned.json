@@ -7,6 +7,14 @@
     "Hollywood Studios"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-new-5555",
@@ -109,6 +117,14 @@
     "hollywood studios"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-new-5555",
@@ -212,6 +228,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -287,6 +311,14 @@
   "config": {
    "parks": [],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": false,
     "api_key": "tp-secret-1234",
@@ -355,6 +387,14 @@
     "EPCOT"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": false,
     "api_key": "tp-secret-1234",
@@ -479,6 +519,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -561,6 +609,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -641,6 +697,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "<THEMEPARKS_API_KEY_HERE>",
@@ -723,6 +787,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": false,
     "api_key": "tp-secret-1234",
@@ -803,6 +875,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -885,6 +965,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -961,6 +1049,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1043,6 +1139,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1123,6 +1227,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1203,6 +1315,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1281,6 +1401,14 @@
     "Narnia"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1358,6 +1486,14 @@
   "config": {
    "parks": [],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1435,6 +1571,14 @@
   "config": {
    "parks": [],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1518,6 +1662,14 @@
     "Narnia"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1600,6 +1752,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1677,6 +1837,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1754,6 +1922,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1831,6 +2007,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1908,6 +2092,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -1985,6 +2177,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -2062,6 +2262,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -2135,6 +2343,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -2207,6 +2423,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -2287,6 +2511,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -2369,6 +2601,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -2451,6 +2691,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -2530,6 +2778,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -2610,6 +2866,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -2690,6 +2954,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -2766,6 +3038,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -2848,6 +3128,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -2930,6 +3218,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -3017,6 +3313,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -3111,6 +3415,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -3200,6 +3512,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -3293,6 +3613,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -3378,6 +3706,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -3458,6 +3794,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -3537,6 +3881,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -3619,6 +3971,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -3699,6 +4059,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -3781,6 +4149,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -3861,6 +4237,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -3943,6 +4327,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4008,6 +4400,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4090,6 +4490,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4172,6 +4580,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4252,6 +4668,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4312,6 +4736,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4394,6 +4826,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4476,6 +4916,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4559,6 +5007,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4639,6 +5095,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4701,6 +5165,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4786,6 +5258,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4873,6 +5353,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -4953,6 +5441,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -5035,6 +5531,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -5115,6 +5619,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -5195,6 +5707,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -5277,6 +5797,14 @@
     "Animal Kingdom"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",
@@ -5354,6 +5882,14 @@
     "Narnia"
    ],
    "ride_down_alerts": false,
+   "ride_down_screens": {
+    "lights_out": true,
+    "news_desk": true,
+    "station_board": true,
+    "extra_edition": true,
+    "monorail": true,
+    "news_crawl": true
+   },
    "websocket": {
     "enabled": true,
     "api_key": "tp-secret-1234",

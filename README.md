@@ -381,7 +381,7 @@ If two or more are waiting at once, they share a strip along the bottom while th
 
 With the WebSocket on, the alert usually comes within a screen of it happening; without it, up to 5 minutes later.
 
-Only rides that were running with a posted wait count, in parks that are open. News over 10 minutes old is dropped, and a ride that keeps going up and down is announced at most every 30 minutes. To turn the alerts off, set `"ride_down_alerts": false` in `config.json`, or use the switch in the settings page's **Parks** card.
+Only rides that were running with a posted wait count, in parks that are open. News over 10 minutes old is dropped, and a ride that keeps going up and down is announced at most every 30 minutes. To turn the alerts off, set `"ride_down_alerts": false` in `config.json`, or use the switch in the settings page's **Parks** card. Under it, each of the four full screens, the monorail and the ticker has its own switch (`ride_down_screens` in `config.json`). With no strip on, several rides down get a full screen each; with no full screen on, one ride gets a strip.
 
 ### Weather
 The current weather at each park comes from OpenWeatherMap, which requires an API key, so you will need to take a quick minute to sign up for an account and copy your own API key into your `config.json`.

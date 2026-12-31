@@ -510,3 +510,12 @@ def test_ride_down_alerts_are_on_unless_turned_off(monkeypatch):
     assert warnings == []
     assert config.ride_down_alerts({"ride_down_alerts": "no"}) is True
     assert len(warnings) == 1
+
+
+def test_ride_down_screens_are_all_on_unless_switched_off():
+    from utils.config import ride_down_screens
+
+    every = ride_down_screens({})
+    assert len(every) == 6 and ride_down_screens({"ride_down_screens": []}) == every
+    assert ride_down_screens({"ride_down_screens": {"monorail": False, "lights_out": "no"}}) == every - {"monorail"}
+    assert ride_down_screens({"ride_down_alerts": False}) == frozenset()

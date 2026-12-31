@@ -1263,6 +1263,7 @@ def _ride_news(monkeypatch, *batches):
         disney, "FULL_SCREENS", {"test": (lambda ride, park: lambda canvas, t: (ride["name"], park), 11)}
     )
     monkeypatch.setattr(disney, "draw_attraction_frame", lambda canvas, ride, t, expected: ride["name"])
+    monkeypatch.setattr(disney, "ride_alerts", frozenset({"test"}))  # the fakes' name, full screen and strip
     return waiting
 
 
@@ -1355,6 +1356,27 @@ def test_every_full_screen_can_be_picked(monkeypatch, screens):
 
     assert set(FULL_SCREENS) == {"lights_out", "news_desk", "station_board", "extra_edition"}
     assert set(STRIPS) == {"monorail", "news_crawl"}
+
+
+def test_with_no_strip_on_each_ride_down_gets_its_own_full_screen(monkeypatch, screens, monorail):
+    waiting = _ride_news(monkeypatch, ["Space Mountain", "Big Thunder"])
+    monkeypatch.setattr(disney, "STRIPS", {"off": None})
+    assert disney.announce_rides_down(FakeMatrix(), []) is None
+    assert len(screens) == 2 and waiting == []
+
+
+def test_with_no_full_screen_on_one_ride_down_gets_a_strip(monkeypatch, screens, monorail):
+    _ride_news(monkeypatch, ["Space Mountain"])
+    monkeypatch.setattr(disney, "FULL_SCREENS", {"off": None})
+    assert disney.announce_rides_down(FakeMatrix(), []) is not None
+    assert screens == []
+
+
+def test_the_screens_config_can_name_are_the_ones_there_are():
+    from display.ride_down import FULL_SCREENS, STRIPS
+    from utils.config import RIDE_DOWN_FULL_SCREENS, RIDE_DOWN_STRIPS
+
+    assert list(RIDE_DOWN_FULL_SCREENS) == list(FULL_SCREENS) and list(RIDE_DOWN_STRIPS) == list(STRIPS)
 
 
 def test_ride_down_alerts_can_be_turned_off(monkeypatch, screens):

@@ -13,7 +13,9 @@ from settings_page.markup import (
     icon,
     landmark_src,
     landmarks,
+    sub_dict,
 )
+from utils.config import RIDE_DOWN_FULL_SCREENS, RIDE_DOWN_STRIPS
 
 
 def _park_chip(name, unknown=False):
@@ -33,6 +35,20 @@ def _park_chip(name, unknown=False):
         f'<button type="button" class="chip-btn js-only" hidden aria-label="Move earlier: {label}">{icon("left")}</button>'
         f'<label class="chip-x" title="Remove"><input type="checkbox" name="park_remove" value="{label}" '
         f'aria-label="Remove {label}">{icon("x")}</label></li>'
+    )
+
+
+def _ride_screen_switches(config):
+    """A switch for each ride-down screen, all on unless config.json says otherwise."""
+    saved = sub_dict(config, "ride_down_screens")
+    groups = (
+        (RIDE_DOWN_FULL_SCREENS, "Full screen between two rides, one picked at random from those on."),
+        (RIDE_DOWN_STRIPS, "A strip along the bottom, for several rides down at once."),
+    )
+    return '<input type="hidden" name="ride_screens_shown" value="1">' + "".join(
+        _switch(f"ride_screen_{name}", label, saved.get(name) is not False, hint if i == 0 else "")
+        for screens, hint in groups
+        for i, (name, label) in enumerate(screens.items())
     )
 
 
@@ -77,6 +93,7 @@ def parks_card(config, park_names):
                 "When a ride goes down, the board says so between two rides. Several at once share a strip "
                 "along the bottom.",
             )
+            + _ride_screen_switches(config)
         ),
         "pin",
     )
