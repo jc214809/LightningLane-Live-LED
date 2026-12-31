@@ -1,5 +1,6 @@
 {
   "parks": ["Magic Kingdom", "EPCOT", "Hollywood Studios", "Animal Kingdom"],
+  "ride_down_alerts": true,
   "websocket": {
     "enabled": true,
     "api_key": "<THEMEPARKS_API_KEY_HERE>",

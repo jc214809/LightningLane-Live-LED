@@ -1135,3 +1135,12 @@ boards down. Not investigated yet; everything below is a hypothesis to check, re
   measure speed.
 - **Open questions for the owner:** which boards slow down (Pi Zero vs Pi 4, 64x32 vs 64x64)? The whole show, or
   only while the sleigh crosses or a tree/snowflake burst is up? Stutter or slow motion?
+
+## 20. ~~Ride-down alerts~~ Built (2026-12-22, untested on a Pi)
+
+`updater/ride_news.py` and `display/ride_down/`: Lights out, News desk, Station board and Extra
+edition, one at random for a ride going down; a Monorail or a News crawl along the bottom for several at once. To check on a board with
+`tools/play_ride_down.py`: the frame rate on a Pi Zero, above all the strips' (the strip and the ride
+screens above it are drawn in Python), and that News desk's red board doesn't under-volt the Pi.
+
+Maybe later: a "back up" alert.

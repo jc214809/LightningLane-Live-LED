@@ -25,6 +25,7 @@ keep the one where the size holds steady.
 
 | Reference | Character | Size (cells, w x h) | 64x32 as is | 64x64 as is | On the board |
 |---|---|---|---|---|---|
+| [Sorcerer Mickey on mountain.png](<Sorcerer Mickey on mountain.png>) | Sorcerer Mickey on a mountain | 51 x 48 | No (16 rows over) | Yes | Reference image for `Sorcerer Mickey` ([CHARACTERS.md](../../display/CHARACTERS.md#scorecard)) |
 | [sitting_stitch.jpg](sitting_stitch.jpg) | Stitch, sitting | 26 x 25 | Yes | Yes (2x too) | `stitch_surf` on 64x32 ([CHARACTERS.md](../../display/CHARACTERS.md#scorecard)) |
 | [stitch.jpg](stitch.jpg) | Stitch, standing | 35 x 41 | No | Yes | `stitch_surf` on 64x64 ([CHARACTERS.md](../../display/CHARACTERS.md#scorecard)) |
 | [princesses_and_Princes.jpg](princesses_and_Princes.jpg) | Snow White (one of 24 on a sheet of princess and prince pairs) | 18 x 22 | Yes | Yes (2x too) | Pattern mode: box 64,68,192,228 |
@@ -401,3 +402,73 @@ keep the one where the size holds steady.
 | [Baby Mickey and friends Christmas.jpg](<Baby Mickey and friends Christmas.jpg>) | Baby Pluto in a Santa hat | about 29 x 42 | No (10 rows over) | Yes | Pattern mode: box 318,205,465,420; Calibrate to 5.07 px cells |
 | [Chip and Dale Christmas.jpg](<Chip and Dale Christmas.jpg>) | Chip in a Santa hat, its tail trailing left (one of two on a cross-stitch chart, over a branch hung with ornaments) | 64 x 38 | No (6 rows over) | Yes | Pattern mode: box 12,24,528,330 |
 | [Chip and Dale Christmas.jpg](<Chip and Dale Christmas.jpg>) | Dale in a Santa hat, its tail trailing right | 76 x 38 | No (12 columns too wide) | No (12 columns too wide) | Pattern mode: box 576,24,1188,330 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Woody (one of 27 on a Toy Story chibi sheet by 李大哈, 2022, about 7 px a cell) | about 15 x 18 | Yes | Yes (2x too) | Pattern mode: box 12,165,126,300; Calibrate to 7.1 px cells |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Buzz Lightyear | about 13 x 16 | Yes | Yes (2x too) | Pattern mode: box 128,178,228,300 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Jessie | about 16 x 18 | Yes | Yes (2x too) | Pattern mode: box 232,168,352,300 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Bo Peep with her crook | about 15 x 18 | Yes | Yes (2x too) | Pattern mode: box 360,165,472,300; Calibrate to 7.1 px cells |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Billy, Goat and Gruff, Bo Peep's three sheep | about 16 x 10 | Yes | Yes (2x too) | Pattern mode: box 472,218,592,300; Calibrate to 7.1 px cells |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Slinky Dog | about 17 x 15 | Yes | Yes (2x too) | Pattern mode: box 600,185,728,300 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Rex | about 21 x 19 | Yes | Yes (2x too) | Pattern mode: box 25,322,172,450 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Bullseye | about 22 x 18 | Yes | Yes (2x too) | Pattern mode: box 158,325,305,450 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Mr. Potato Head | about 15 x 16 | Yes | Yes (2x too) | Pattern mode: box 325,330,438,450 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Mrs. Potato Head | about 15 x 16 | Yes | Yes (2x too) | Pattern mode: box 455,330,566,450 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | An Alien | about 18 x 19 | Yes | Yes (2x too) | Pattern mode: box 585,318,708,450 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Hamm | about 13 x 15 | Yes | Yes (2x too) | Pattern mode: box 30,502,128,615 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Forky | about 19 x 19 | Yes | Yes (2x too) | Pattern mode: box 148,485,285,615 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Karen Beverly (the other spork) | about 18 x 21 | Yes | Yes (2x too) | Pattern mode: box 302,475,425,615 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | A Green Army Man | about 15 x 18 | Yes | Yes (2x too) | Pattern mode: box 450,485,565,615 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Lotso | about 17 x 17 | Yes | Yes (2x too) | Pattern mode: box 585,488,712,615 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | The cymbal-banging Monkey | about 17 x 19 | Yes | Yes (2x too) | Pattern mode: box 20,635,140,765 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | A shaggy brown toy with blue eyes (not sure who) | about 18 x 12 | Yes | Yes (2x too) | Pattern mode: box 148,660,278,765; Calibrate to 7.1 px cells |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | A green toy with glasses and a white bib (maybe Twitch or Bookworm) | about 13 x 16 | Yes | Yes (2x too) | Pattern mode: box 285,655,385,765 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Big Baby | about 14 x 17 | Yes | Yes (2x too) | Pattern mode: box 390,640,495,765 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Ken | about 14 x 16 | Yes | Yes (2x too) | Pattern mode: box 510,645,610,765; Calibrate to 7.1 px cells |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Barbie | about 14 x 19 | Yes | Yes (2x too) | Pattern mode: box 615,632,720,765 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Buttercup the unicorn | about 20 x 17 | Yes | Yes (2x too) | Pattern mode: box 10,785,162,912 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | A clown with blue tufts of hair (probably Chuckles) | about 19 x 16 | Yes | Yes (2x too) | Pattern mode: box 165,790,305,912 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Dolly | about 20 x 16 | Yes | Yes (2x too) | Pattern mode: box 308,790,452,912; Calibrate to 7.1 px cells |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Mr. Pricklepants | about 18 x 17 | Yes | Yes (2x too) | Pattern mode: box 455,785,592,912 |
+| [toy_story_collection_sheet.png](toy_story_collection_sheet.png) | Chatter Telephone | about 18 x 12 | Yes | Yes (2x too) | Pattern mode: box 595,822,725,912; Calibrate to 7.1 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | Bluey (one of 27 Bluey characters in fused beads, a photo, about 9.5 px a bead) | about 14 x 15 | Yes | Yes (2x too) | Pattern mode: box 55,25,195,170; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | Bingo | about 12 x 12 | Yes | Yes (2x too) | Pattern mode: box 200,42,325,170; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | Chloe (dalmatian) | about 11 x 14 | Yes | Yes (2x too) | Pattern mode: box 330,28,448,172; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | Coco (pink poodle) | about 11 x 14 | Yes | Yes (2x too) | Pattern mode: box 458,28,572,170; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | Honey | about 11 x 15 | Yes | Yes (2x too) | Pattern mode: box 588,30,702,172; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | Indy | about 11 x 14 | Yes | Yes (2x too) | Pattern mode: box 58,180,175,325; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A cream and tan dog with a blue bow | about 11 x 14 | Yes | Yes (2x too) | Pattern mode: box 188,180,302,322; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | An all-blue dog | about 11 x 14 | Yes | Yes (2x too) | Pattern mode: box 325,182,440,325; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A yellow dog with a bag, probably Lucky | about 12 x 14 | Yes | Yes (2x too) | Pattern mode: box 455,182,575,325; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A brown dog with a blue shield and a sword | about 13 x 15 | Yes | Yes (2x too) | Pattern mode: box 585,182,718,330; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | Mackenzie (border collie) | about 12 x 14 | Yes | Yes (2x too) | Pattern mode: box 55,328,172,475; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A brown and grey German shepherd | about 12 x 14 | Yes | Yes (2x too) | Pattern mode: box 178,332,298,475; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | Rusty | about 12 x 14 | Yes | Yes (2x too) | Pattern mode: box 312,332,435,478; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A dark brown dog with yellow hair | about 10 x 14 | Yes | Yes (2x too) | Pattern mode: box 458,340,558,482; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | Jack | about 11 x 14 | Yes | Yes (2x too) | Pattern mode: box 578,340,695,485; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A Terrier with sword and shield, dark grey | about 11 x 14 | Yes | Yes (2x too) | Pattern mode: box 172,485,298,635; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A Terrier, mid grey | about 11 x 14 | Yes | Yes (2x too) | Pattern mode: box 308,485,422,635; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A Terrier, light grey | about 12 x 13 | Yes | Yes (2x too) | Pattern mode: box 428,485,548,635; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | Muffin | about 13 x 14 | Yes | Yes (2x too) | Pattern mode: box 22,638,148,768; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | Socks | about 12 x 13 | Yes | Yes (2x too) | Pattern mode: box 152,640,275,768; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A brown and white dog with curly ears | about 13 x 11 | Yes | Yes (2x too) | Pattern mode: box 272,650,396,772; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A pale yellow dog with a grey mask | about 10 x 11 | Yes | Yes (2x too) | Pattern mode: box 395,652,498,775; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A purple dog | about 11 x 12 | Yes | Yes (2x too) | Pattern mode: box 502,648,615,778; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A tan dog in black with blue earrings | about 11 x 12 | Yes | Yes (2x too) | Pattern mode: box 615,655,722,785; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A brown and white dog with a white blaze | about 11 x 13 | Yes | Yes (2x too) | Pattern mode: box 185,780,295,912; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A white fluffy dog | about 10 x 12 | Yes | Yes (2x too) | Pattern mode: box 312,788,418,912; Calibrate to 9.5 px cells |
+| [bluey_friends_beads.png](bluey_friends_beads.png) | A white dog with red-brown ears | about 10 x 13 | Yes | Yes (2x too) | Pattern mode: box 445,788,545,915; Calibrate to 9.5 px cells |
+| [baby_yoda_pod.png](baby_yoda_pod.png) | Grogu in his floating pod (a bead chart) | 38 x 41 | No (9 rows over) | Yes | Pattern mode reads it |
+| [r2d2_beads.png](r2d2_beads.png) | R2-D2 (a single bead chart) | 25 x 29 | Yes | Yes (2x too) | Pattern mode reads it |
+| [star_wars_logo.png](star_wars_logo.png) | The Star Wars logo, yellow letters on black | 50 x 29 | Yes | Yes | Pattern mode reads it |
+| [lightsabers.png](lightsabers.png) | Four upright lightsabers: blue, red, green, purple (each one; white-cored blades) | 5 x 29 | Yes | Yes (2x too) | Pattern mode: box 30,28,152,712 for the blue one |
+| [starfighter.png](starfighter.png) | A Star Wars X-wing seen from above, nose down, white with red stripes | 28 x 28 | Yes | Yes (2x too) | Pattern mode reads it; the blue behind it is background |
+| [bb8.png](bb8.png) | BB-8 | 19 x 28 | Yes | Yes (2x too) | Pattern mode reads it |
+| [donald_face_on_red.png](donald_face_on_red.png) | Donald Duck's face in his sailor cap, on a red background | 20 x 21 | Yes | Yes (2x too) | Pattern mode reads it; drop the red |
+| [donald_face.png](donald_face.png) | Donald Duck's face in his sailor cap (a single chart) | 22 x 32 | Tight | Yes (2x too) | Pattern mode reads it; drop the light grey shadow round him |
+| [minnie_face.png](minnie_face.png) | Minnie Mouse's face with her polka-dot bow (a bead chart) | 27 x 30 | Tight | Yes (2x too) | Pattern mode reads it |
+| [buzz_standing_chart.png](buzz_standing_chart.png) | Buzz Lightyear standing, arms at his sides (a friendship-bracelet chart) | 29 x 47 | No (15 rows over) | Yes | Pattern mode reads it |
+| [disney_100_poster.png](disney_100_poster.png) | The Disney 100 poster: about 100 characters, painted, not pixel art, each only about 50 px tall |  | Needs tracing | Needs tracing | For poses and colours only; too small to trace closely |
+| [pinocchio.png](pinocchio.png) | Pinocchio standing in his feathered hat, three-quarters left (a bead chart) | 21 x 40 | No (8 rows over) | Yes | Pattern mode reads it |
+| [scrooge_mcduck.png](scrooge_mcduck.png) | Scrooge McDuck in his top hat, leaning on his cane, facing left (a chart; his cane and feet run to the edges) | 28 x 44 | No (12 rows over) | Yes | Pattern mode reads it |
+| [ducktales_nes_sprites.png](ducktales_nes_sprites.png) | Louie in green (one of three sprites on a DuckTales NES-style chart) | 16 x 21 | Yes | Yes (2x too) | Pattern mode: box 85,15,240,210 |
+| [ducktales_nes_sprites.png](ducktales_nes_sprites.png) | Scrooge McDuck running with his cane, facing left | 24 x 27 | Yes | Yes (2x too) | Pattern mode: box 35,230,265,480 |
+| [ducktales_nes_sprites.png](ducktales_nes_sprites.png) | Scrooge McDuck bouncing on his cane, pogo style, facing right | 24 x 29 | Yes | Yes (2x too) | Pattern mode: box 300,210,525,480 |

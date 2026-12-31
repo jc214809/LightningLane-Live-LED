@@ -6,6 +6,7 @@ from api.disney_api import fetch_park_live_data, fetch_parks_and_attractions, ge
 from api.weather import fetch_weather_data
 from api.weather_icons import fetch_icon
 from parks.operating import update_parks_operating_status
+from updater.ride_news import note_status_change
 from updater.shared import live_feed_healthy, note_network_result, parks_data_lock, wait_for_live_feed, weather_icons
 from utils import debug
 
@@ -41,6 +42,7 @@ def merge_live_data(existing_attractions, new_live_data):
                 # A replayed WS update, or a REST poll that landed after a newer WS one.
                 debug.log(f"Skipping older live data for {existing.get('name')}")
                 continue
+            old_status, old_wait = existing.get("status"), existing.get("waitTime")
             # Merge only the fields present in the update; a CLOSED/REFURBISHMENT
             # update omits waitTime so the last known value is preserved.
             existing.update(
@@ -61,6 +63,7 @@ def merge_live_data(existing_attractions, new_live_data):
                     debug.info(f"DOWN (REST): {existing.get('name')} — down_since set to {existing['down_since']}")
                 down_time = get_down_time(existing.get("down_since"))
                 existing["waitTime"] = f"Down {down_time}" if down_time is not None else "Down"
+                note_status_change(existing, old_status, old_wait)
         else:
             # Unknown ids are skipped: live updates carry no name/entityType, and
             # roster changes are handled by refresh_park_attractions.

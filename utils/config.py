@@ -130,6 +130,15 @@ def websocket_protocol(config):
     return protocol
 
 
+def ride_down_alerts(config):
+    """config.json's "ride_down_alerts": whether a ride going down gets a screen of its own. On unless false."""
+    enabled = config.get("ride_down_alerts", True)
+    if not isinstance(enabled, bool):
+        debug.warning(f'config.json "ride_down_alerts" should be true or false, not {enabled!r}; using true.')
+        return True
+    return enabled
+
+
 # Surprise characters with more than one look (or their own ride's version): turning the character
 # off, under its key here (the one in disney.SURPRISES), turns all of its looks off too.
 SURPRISE_LOOKS = {

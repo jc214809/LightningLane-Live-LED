@@ -786,3 +786,8 @@ def test_trips_are_saved_soonest_first_so_config_json_reads_in_order():
         "2027-06-01",
         "2027-12-20",
     ]
+
+
+def test_the_ride_down_alerts_switch_is_saved_either_way():
+    assert apply_form(CONFIG, form_for(CONFIG, ride_down_alerts="on"))[0]["ride_down_alerts"] is True
+    assert apply_form(CONFIG, form_for(CONFIG))[0]["ride_down_alerts"] is False

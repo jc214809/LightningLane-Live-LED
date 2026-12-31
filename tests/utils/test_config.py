@@ -3,6 +3,7 @@ from datetime import time
 
 import pytest
 
+from utils import config
 from utils.config import (
     ShowSettings,
     SoundSettings,
@@ -496,3 +497,16 @@ def test_with_nothing_to_copy_a_new_file_is_600_and_nothing_is_chowned(tmp_path,
         == "0o600"
     )
     assert owned == []
+
+
+# --- ride_down_alerts ---
+
+
+def test_ride_down_alerts_are_on_unless_turned_off(monkeypatch):
+    warnings = []
+    monkeypatch.setattr(config.debug, "warning", warnings.append)
+    assert config.ride_down_alerts({}) is True
+    assert config.ride_down_alerts({"ride_down_alerts": False}) is False
+    assert warnings == []
+    assert config.ride_down_alerts({"ride_down_alerts": "no"}) is True
+    assert len(warnings) == 1

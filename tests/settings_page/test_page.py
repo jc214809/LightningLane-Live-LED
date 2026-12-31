@@ -862,3 +862,9 @@ def test_what_a_check_found_sits_a_little_below_the_channel_picker_and_check_but
     from settings_page.page import STYLE
 
     assert "#update-check { margin-top: 14px; }" in STYLE
+
+
+def test_the_ride_down_alerts_switch_is_on_unless_config_turns_it_off():
+    for config, on in (({}, True), ({"ride_down_alerts": False}, False)):
+        switch = re.search(r'<input[^>]*id="ride_down_alerts"[^>]*>', settings_page(config, [])).group(0)
+        assert (" checked" in switch) is on

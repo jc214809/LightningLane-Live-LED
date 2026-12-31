@@ -16,6 +16,7 @@ import certifi
 from api.disney_api import fetch_park_live_data, get_down_time, parse_forecast, parse_queue_wait, parse_showtimes
 from parks.operating import update_parks_operating_status
 from updater.data_updater import merge_live_data
+from updater.ride_news import note_status_change
 from updater.shared import note_network_result, parks_data_lock
 from updater.ws_common import (
     _RECONNECT_DELAY_INITIAL,
@@ -77,7 +78,7 @@ def _apply_livedata(data, parks_data):
 
 
 def _update_attraction(attr, park, live, status, last_updated):
-    prev_status = attr.get("status")
+    prev_status, prev_wait = attr.get("status"), attr.get("waitTime")
     attr["status"] = status
     attr["lastUpdatedTs"] = last_updated
     attr["updateSource"] = "websocket"  # only "livedata" events get here
@@ -87,6 +88,7 @@ def _update_attraction(attr, park, live, status, last_updated):
         attr["showtimes"] = parse_showtimes(live["showtimes"])
 
     _set_wait_for_status(attr, park, live, status, last_updated)
+    note_status_change(attr, prev_status, prev_wait)
 
     if prev_status != status:
         debug.info(f"WS update: {attr['name']} ({park['name']}) {prev_status} → {status}, wait={attr.get('waitTime')}")

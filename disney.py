@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 import driver
 from api.disney_api import resolve_parks_from_config
 from cli import arguments, describe, led_matrix_options, model_defaults
-from display.animation import TRANSITIONS, forget_screen, show_screen
+from display.animation import TRANSITIONS, forget_screen, show_screen, strip_over
 from display.attractions.attraction_info import draw_attraction_frame
 from display.countdown.countdown import render_countdown_to_disney
 from display.display import initialize_fonts
@@ -18,9 +18,11 @@ from display.fireworks.music_show import render_music_show
 from display.fireworks.score import SHOWS_DIR, load_score
 from display.landmarks import landmark_for, landmark_screen
 from display.park.park_details import render_park_information_screen
+from display.ride_down import FULL_SCREENS, STRIPS
 from display.wifi_setup import render_settings_address, render_wifi_setup
 from parks.live import forecast_wait_now, show_start_due
 from updater.data_updater import live_data_updater
+from updater.ride_news import rides_down
 from updater.websocket_updater import websocket_live_updater
 from utils import brightness, debug, heartbeat
 from utils.config import (
@@ -32,6 +34,7 @@ from utils.config import (
     forced_show_name,
     load_config,
     load_surprises,
+    ride_down_alerts,
     show_settings,
     sound_settings,
     surprise_settings,
@@ -67,6 +70,8 @@ surprises = SurpriseSettings()
 forced_show = None
 # config.json "sound", read once at start-up.
 sound = SoundSettings()
+# config.json "ride_down_alerts", read once at start-up.
+ride_alerts = True
 # config.json "shows", read once at start-up: {clip name: ShowSettings}; a show not in it is enabled and
 # default. See show_setting().
 show_settings_by_clip = {}
@@ -169,7 +174,8 @@ def _apply_brightness_schedule(config):
 
 def _apply_show_and_sound_settings(config):
     set_forced_show(forced_show_name(config))
-    global sound, show_settings_by_clip
+    global sound, show_settings_by_clip, ride_alerts
+    ride_alerts = ride_down_alerts(config)
     sound = sound_settings(config)
     show_settings_by_clip = {clip_name(name): setting for name, setting in show_settings(config).items()}
     # Only a show played in full, with a synced score, is meant to have music; the others play the
@@ -340,6 +346,25 @@ def play_fireworks_show_if_due(matrix, parks, now=None):
     return False
 
 
+def announce_rides_down(matrix, parks):
+    """Announce the rides that have gone down since the last check (updater/ride_news.py), unless config.json's
+    "ride_down_alerts" is false. One gets a full screen, picked at random; for two or more at once, returns
+    the strip (display/ride_down STRIPS, picked at random) to run along the bottom of the ride screens, else None."""
+    while ride_alerts and (news := rides_down(parks)):
+        for ride, park_name in news:
+            debug.info(f"Announcing a ride going down: {ride['name']} ({park_name}), last wait {ride['waitTime']}.")
+        if len(news) > 1:
+            name = random.choice(list(STRIPS))
+            debug.info(f"Ride-down strip: {name}.")
+            return STRIPS[name](news, matrix.width, matrix.height)
+        name = random.choice(list(FULL_SCREENS))
+        debug.info(f"Ride-down screen: {name}.")
+        screen, hold_s = FULL_SCREENS[name]
+        show_screen(matrix, screen(*news[0]), hold_s)
+        play_fireworks_show_if_due(matrix, parks)
+    return None
+
+
 def play_show(matrix, show, theme, start, now):
     """Play show, which started at start: its whole synced show if its version isn't "default" and it has a score,
     else the castle fireworks in theme until FIREWORKS_SHOW_S after start; with its sound if config.json
@@ -419,34 +444,68 @@ def set_forced_surprise(name):
 
 
 def loop_through_attractions(matrix, park, parks=()):
+    strip = None
     for attraction_info in park.get("attractions", []):
         # Checked between screens, so the fireworks cut in at most one screen late.
         play_fireworks_show_if_due(matrix, parks)
-        if attraction_info.get("status") not in ["CLOSED", "REFURBISHMENT"] and attraction_info.get("waitTime") not in [
-            None,
-            "",
-        ]:
-            # Snapshot the dict: the updater threads mutate it in place mid-animation.
-            ride = dict(attraction_info)
-            expected = forecast_wait_now(ride.get("forecast"))
-            debug.info(
-                f"Displaying ride: {ride['name']} (Park: {park['name']}) | "
-                f"Wait Time: {ride['waitTime']} min | Forecast: {expected} | Status: {ride['status']} | "
-                f"From: {ride.get('updateSource') or 'none yet'}"
-            )
-            surprise = (
+        if not (strip and strip.running):  # one at a time: more news waits for the next
+            strip = announce_rides_down(matrix, parks)
+        if _has_a_wait(attraction_info):
+            show_ride(matrix, park, attraction_info, strip)
+    # A strip still running after the park's last ride finishes over its first ones.
+    while strip and strip.running:
+        for attraction_info in [a for a in park.get("attractions", []) if _has_a_wait(a)] or [None]:
+            play_fireworks_show_if_due(matrix, parks)
+            show_ride(matrix, park, attraction_info, strip)
+            if not strip.running:
+                break
+
+
+def _has_a_wait(attraction_info):
+    return attraction_info.get("status") not in ["CLOSED", "REFURBISHMENT"] and attraction_info.get("waitTime") not in [
+        None,
+        "",
+    ]
+
+
+def show_ride(matrix, park, attraction_info, strip=None):
+    """One ride's screen, with the ride-down strip along the bottom while it's running (over nothing, if the park has
+    no ride to show: attraction_info None)."""
+    running = strip is not None and strip.running
+    if attraction_info is None:
+        screen, surprise = (lambda canvas, t: False), "wipe"
+    else:
+        # Snapshot the dict: the updater threads mutate it in place mid-animation.
+        ride = dict(attraction_info)
+        expected = forecast_wait_now(ride.get("forecast"))
+        debug.info(
+            f"Displaying ride: {ride['name']} (Park: {park['name']}) | "
+            f"Wait Time: {ride['waitTime']} min | Forecast: {expected} | Status: {ride['status']} | "
+            f"From: {ride.get('updateSource') or 'none yet'}"
+        )
+        # No visitors while the strip is up: it would cover their feet.
+        surprise = (
+            "wipe"
+            if running
+            else (
                 forced_surprise
                 or _ride_visitor(ride.get("name", ""), ride.get("waitTime"))
                 or _surprise(random.random())
             )
-            if not forced_surprise and not surprises.allows(surprise):
-                surprise = "wipe"
-            if surprise in TALL_ONLY and matrix.height < 64:
-                surprise = "wipe"
-            if surprise != "wipe":
-                debug.info(f"{surprise.capitalize()} is visiting {ride['name']}.")
-            show_screen(matrix, _attraction_screen(ride, expected), 8, transition=surprise)
-            heartbeat.beat()
+        )
+        if not forced_surprise and not surprises.allows(surprise):
+            surprise = "wipe"
+        if surprise in TALL_ONLY and matrix.height < 64:
+            surprise = "wipe"
+        if surprise != "wipe":
+            debug.info(f"{surprise.capitalize()} is visiting {ride['name']}.")
+        screen = _attraction_screen(ride, expected)
+    if running:
+        with strip_over(strip):
+            show_screen(matrix, strip.above(screen), 8, transition="wipe")
+    else:
+        show_screen(matrix, screen, 8, transition=surprise)
+    heartbeat.beat()
 
 
 def _park_reveal():

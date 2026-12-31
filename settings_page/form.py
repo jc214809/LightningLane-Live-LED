@@ -263,6 +263,7 @@ def _apply_parks(new, form, problems, park_names):
     if not parks:
         problems.append("Pick at least one park.")
     new["parks"] = parks
+    new["ride_down_alerts"] = _checked(form, "ride_down_alerts")
 
 
 def _apply_trips(new, form, problems):

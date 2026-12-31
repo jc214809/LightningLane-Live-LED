@@ -3,7 +3,17 @@
 from html import escape
 
 from settings_page.form import WDW_PARKS
-from settings_page.markup import _attr, _field, _input, _json_for_script, _section, icon, landmark_src, landmarks
+from settings_page.markup import (
+    _attr,
+    _field,
+    _input,
+    _json_for_script,
+    _section,
+    _switch,
+    icon,
+    landmark_src,
+    landmarks,
+)
 
 
 def _park_chip(name, unknown=False):
@@ -59,6 +69,13 @@ def parks_card(config, park_names):
                 if park_names
                 else "The list of parks hasn't loaded yet (the board needs the internet for it): type the name "
                 "exactly as ThemeParks.wiki has it.",
+            )
+            + _switch(
+                "ride_down_alerts",
+                "Ride-down alerts",
+                config.get("ride_down_alerts", True) is not False,
+                "When a ride goes down, the board says so between two rides. Several at once share a strip "
+                "along the bottom.",
             )
         ),
         "pin",
