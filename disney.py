@@ -45,7 +45,7 @@ from utils.sound import clip_name, playing, show_clips
 from utils.sound import watch as watch_sound
 from utils.special_events import NIGHTLY_FIREWORKS, SPECIAL_EVENTS, active_party, dated_landmark, fireworks_show
 from utils.surprises import DEFAULT_RIDE_CHANCE, PARK_REVEALS, RIDE_VISITORS, SURPRISES, TALL_ONLY
-from utils.trips import active_trip, parse_trips
+from utils.trips import active_trip, parse_trips, welcome_home_days
 from utils.wifi_setup import hotspot_name
 
 # Configure logging
@@ -274,7 +274,7 @@ def play_trip_countdown(matrix, config, last_shown=None):
     if not config.get("trip_countdown", {}).get("enabled"):
         logging.info("Trip countdown is not enabled.")
         return last_shown
-    trip = active_trip(parse_trips(config))
+    trip = active_trip(parse_trips(config), welcome_home=welcome_home_days(config))
     if trip is None:
         logging.info("No upcoming trips; countdown hidden.")
         return last_shown

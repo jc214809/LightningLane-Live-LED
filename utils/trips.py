@@ -6,8 +6,10 @@ from utils import debug
 
 # A trip with no end date shows "Have a Magical Trip!" this long after it starts.
 OPEN_ENDED_TRIP_DAYS = 7
-# A trip with an end date says "Welcome Home" this long after it ends.
-WELCOME_HOME_DAYS = 2
+# A trip with an end date says "Welcome Home" this long after it ends, unless config.json's
+# trip_countdown.welcome_home_days says otherwise (0: not at all).
+DEFAULT_WELCOME_HOME_DAYS = 1
+MAX_WELCOME_HOME_DAYS = 30
 
 
 @dataclass(frozen=True)
@@ -16,10 +18,10 @@ class Trip:
     end: date | None = None
     name: str | None = None
 
-    def shown_until(self):
+    def shown_until(self, welcome_home=DEFAULT_WELCOME_HOME_DAYS):
         """Last day this trip still owns the countdown screen."""
         if self.end:
-            return self.end + timedelta(days=WELCOME_HOME_DAYS)
+            return self.end + timedelta(days=welcome_home)
         return self.start + timedelta(days=OPEN_ENDED_TRIP_DAYS)
 
 
@@ -61,13 +63,31 @@ def parse_trips(config):
     return trips
 
 
-def active_trip(trips: Iterable[Trip], today: date | None = None) -> Trip | None:
+def valid_welcome_home_days(value):
+    """Whether value is a whole number of days the countdown accepts."""
+    return type(value) is int and 0 <= value <= MAX_WELCOME_HOME_DAYS
+
+
+def welcome_home_days(config):
+    """config.json's trip_countdown.welcome_home_days; the default when unset or (warned about) unusable."""
+    value = config.get("trip_countdown", {}).get("welcome_home_days")
+    if value is None:
+        return DEFAULT_WELCOME_HOME_DAYS
+    if valid_welcome_home_days(value):
+        return value
+    debug.warning(f"Ignoring welcome_home_days {value!r}: use 0 to {MAX_WELCOME_HOME_DAYS}.")
+    return DEFAULT_WELCOME_HOME_DAYS
+
+
+def active_trip(
+    trips: Iterable[Trip], today: date | None = None, welcome_home: int = DEFAULT_WELCOME_HOME_DAYS
+) -> Trip | None:
     """
     The one trip the countdown shows: a trip under way (or just finished) wins,
     the latest-starting one if several are; otherwise the nearest upcoming trip.
     """
     today = today or date.today()
-    current = [t for t in trips if t.start <= today <= t.shown_until()]
+    current = [t for t in trips if t.start <= today <= t.shown_until(welcome_home)]
     if current:
         return max(current, key=lambda t: t.start)
     upcoming = [t for t in trips if t.start > today]
