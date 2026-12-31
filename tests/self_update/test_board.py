@@ -1,3 +1,4 @@
+import os
 import subprocess
 from types import SimpleNamespace
 
@@ -116,13 +117,14 @@ def test_what_changed_lists_the_pull_requests_merged_but_not_release_merges(chec
         "p1 p2\x1fMerge pull request #197 from jc214809/develop-beta\x1fRelease v2.0.0\x1e\n"
         "p1 p2\x1fMerge pull request #200 from jc214809/feature/update-recovery\x1f\nRoll back at boot\n\nMore words\x1e\n"
     )
-    board, run = _board(checkout, {("git", "log", "--merges"): log})
+    board, run = _board(checkout, {("git", "log", "--merges"): log, ("git", "merge-base"): (1, "")})
     assert board.what_changed("a", "b") == [
         (201, "Show what an update brings", None),
         (200, "Roll back at boot", None),
     ], "merges from before release notes"
     assert run.calls[0][0] == ["git", "log", "--merges", "--format=%P%x1f%s%x1f%b%x1e", "a..b"]
-    assert len(run.calls) == 1, "the old subjects name the branch: no need to look inside"
+    logs = [a for a in run.args() if a[1] == "log"]
+    assert len(logs) == 1, "the old subjects name the branch: no need to look inside"
 
 
 def test_with_no_pull_requests_what_changed_lists_the_commits(checkout):
@@ -140,12 +142,14 @@ def test_what_changed_reads_pr_titled_merges_with_their_release_notes(checkout):
         "m3 b3\x1fRelease v2.1.0 (#210)\x1f\x1e\n"
         "m4 f4\x1fNo notes yet (#203)\x1f## Summary\nx\x1e\n"
     )
-    inside = {"a..b": log, "m3..b3": "Faster CI (#204)\nMerge branch 'main'\n"}
+    inside = {"a..b": log, "m3..b3": "m2 f2\x1fFaster CI (#204)\nm b\x1fMerge branch 'main'\n"}
 
     class ByRange(Run):
         def __call__(self, args, **kwargs):
             self.calls.append((args, kwargs))
-            out = inside.get(args[-1], "Merge branch 'develop-beta' into feature/x\n")
+            if args[1] == "merge-base":
+                return subprocess.CompletedProcess(args, 1, "", "")
+            out = inside.get(args[-1], "p1 p2\x1fMerge branch 'develop-beta' into feature/x\n")
             return subprocess.CompletedProcess(args, 0, out, "")
 
     run = ByRange()
@@ -155,7 +159,68 @@ def test_what_changed_reads_pr_titled_merges_with_their_release_notes(checkout):
         (204, "Faster CI", []),
         (203, "No notes yet", None),
     ]
-    assert ["git", "log", "--merges", "--format=%s", "m3..b3"] in run.args(), "a release: it brings in PR merges"
+    assert ["git", "log", "--merges", "--format=%P%x1f%s", "m3..b3"] in run.args(), "a release: it brings in PR merges"
+
+
+def _repo(path):
+    """A real repository and a git command in it, apart from the user's own git config."""
+    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
+    env.update({f"GIT_{who}_{what}": "t@t" for who in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")})
+
+    def git(*args):
+        done = subprocess.run(["git", *args], cwd=path, env=env, capture_output=True, text=True, check=True)
+        return done.stdout.strip()
+
+    git("init", "--quiet", "--initial-branch=main")
+    git("commit", "--quiet", "--allow-empty", "-m", "Start")
+    return git
+
+
+def _merge(git, into, branch, subject):
+    git("switch", "--quiet", into)
+    git("merge", "--quiet", "--no-ff", "-m", subject, branch)
+    return git("rev-parse", "HEAD")
+
+
+def _branch(git, name, start):
+    git("switch", "--quiet", "-c", name, start)
+    git("commit", "--quiet", "--allow-empty", "-m", f"Work on {name}")
+
+
+def test_what_changed_lists_a_pull_request_whose_branch_carries_mains_old_merges(tmp_path):
+    """#261: started from main, so it brought in release merges develop-beta didn't have."""
+    git = _repo(tmp_path)
+    git("branch", "develop-beta")
+    # Releases from before PR-titled merges, one from a feature branch, none merged back
+    _branch(git, "feature/websocket", "develop-beta")
+    _merge(git, "develop-beta", "feature/websocket", "Merge pull request #71 from o/feature/websocket")
+    _merge(git, "main", "feature/websocket", "Merge pull request #72 from o/feature/websocket")
+    _merge(git, "main", "develop-beta", "Merge pull request #197 from o/develop-beta")
+    # And a PR-titled release
+    _branch(git, "feature/a", "develop-beta")
+    _merge(git, "develop-beta", "feature/a", "Parts list (#258)")
+    old = git("rev-parse", "develop-beta")
+    _merge(git, "main", "develop-beta", "Release v2.1.0 (#259)")
+
+    _branch(git, "feature/alerts", "main")
+    _merge(git, "feature/alerts", "develop-beta", "Merge develop-beta into the alerts branch")
+    new = _merge(git, "develop-beta", "feature/alerts", "Ride-down alerts (#261)")
+
+    board = Board(str(tmp_path), euid=lambda: 1000)
+    assert board.what_changed(old, new) == [(261, "Ride-down alerts", None)]
+
+
+def test_what_changed_lists_a_releases_pull_requests_instead_of_the_release(tmp_path):
+    git = _repo(tmp_path)
+    git("branch", "develop-beta")
+    old = git("rev-parse", "main")
+    for name, subject in (("feature/a", "First (#1)"), ("feature/b", "Second (#2)")):
+        _branch(git, name, "develop-beta")
+        _merge(git, "develop-beta", name, subject)
+    new = _merge(git, "main", "develop-beta", "Release v2.1.0 (#3)")
+
+    board = Board(str(tmp_path), euid=lambda: 1000)
+    assert sorted(number for number, _, _ in board.what_changed(old, new)) == [1, 2]
 
 
 def test_checkout_detaches_unless_going_back_to_a_branch(checkout):
