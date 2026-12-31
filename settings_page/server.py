@@ -354,9 +354,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _surprises_page(self, problems=(), saved=None, data=None, imported=None):
         data = data if data is not None else load_surprises(self.settings.surprises_path)
-        return surprises_page.surprises_page(
-            data, problems, saved, board_name(), self._in_setup(), self.settings.rides(), imported
-        )
+        rides, busy, hotspot = self.settings.rides(), self.settings.updates.running(), self._in_setup()
+        return surprises_page.surprises_page(data, problems, saved, board_name(), hotspot, rides, imported, busy)
 
     # --- routes
 

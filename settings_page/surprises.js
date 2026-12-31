@@ -216,3 +216,21 @@ document.querySelectorAll('button.add-rides').forEach(button => {
     });
   });
 });
+
+// An update is running: the save button stays off until it's done. It's switched back on in place rather than by
+// reloading, so unsaved edits stay. The settings page restarts during an update, so a failed ask just tries again.
+const locked = document.querySelector('#save[data-updating]');
+if (locked) {
+  const follow = async () => {
+    try {
+      const reply = await fetch('/update/status', {headers: {Accept: 'application/json'}});
+      if (!(await reply.json()).running) {
+        locked.disabled = false;
+        locked.closest('.savebar').querySelector('.status span:last-child').textContent = 'The update is done';
+        return;
+      }
+    } catch {}
+    setTimeout(follow, 5000);
+  };
+  setTimeout(follow, 5000);
+}
