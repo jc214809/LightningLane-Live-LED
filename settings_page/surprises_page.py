@@ -6,6 +6,8 @@ from html import escape
 
 from settings_page.form import character_label, default_rides, percent_text, surprise_rows
 from settings_page.page import (
+    SAVE_LOCKED,
+    SAVE_WAITS,
     _attr,
     _json_for_script,
     _notice,
@@ -113,11 +115,12 @@ def _share_bar():
     )
 
 
-def surprises_page(data, problems=(), saved=None, board=None, hotspot=None, rides=None, imported=None):
+def surprises_page(data, problems=(), saved=None, board=None, hotspot=None, rides=None, imported=None, updating=False):  # noqa: PLR0913
     """The page, filled from surprises.json (data). hotspot: the setup hotspot's name when this browser is on it.
     rides: {park: [ride names]} for the ride pickers, from ride_names.RideNames; None or {} before it has loaded.
     imported: None for an ordinary page; a list of the names an Import left out when the page is filled from pasted
-    settings (not yet saved); False when an Import was refused (the page is shown as it was)."""
+    settings (not yet saved); False when an Import was refused (the page is shown as it was). updating: an update or
+    rollback is running, so Save and restart is off until it's done."""
     settings = surprise_settings(data)
     characters = data.get("characters") if isinstance(data.get("characters"), dict) else {}
     loaded = any((rides or {}).values())
@@ -181,6 +184,8 @@ def surprises_page(data, problems=(), saved=None, board=None, hotspot=None, ride
         "sparkle",
     )
     mode = ("warn", "Setup mode") if hotspot else ("good", "Signed in")
+    locked = SAVE_LOCKED if updating else ""
+    note_by_save = SAVE_WAITS if updating else "Blank chances use the defaults"
     body = (
         _topbar(board, mode, sign_out=not hotspot) + '<div class="shell"><nav class="toc" aria-label="Sections">'
         f'<a href="/">{icon("chevron")}Back to settings</a></nav><main>'
@@ -190,8 +195,8 @@ def surprises_page(data, problems=(), saved=None, board=None, hotspot=None, ride
         + _share_bar()
         + f'<form method="post" action="/surprises" id="settings"><div class="stack">{card}</div>'
         + '<div class="savebar"><div class="savebar-in"><div class="status"><span class="dot"></span>'
-        "<span>Blank chances use the defaults</span></div>"
-        f'<button type="submit" class="primary" id="save">{icon("save")}<span>Save and restart</span></button>'
+        f"<span>{escape(note_by_save)}</span></div>"
+        f'<button type="submit" class="primary" id="save"{locked}>{icon("save")}<span>Save and restart</span></button>'
         "</div></div></form>"
         + f'<script type="application/json" id="ride-list">{_json_for_script(rides or {})}</script></main></div>'
     )

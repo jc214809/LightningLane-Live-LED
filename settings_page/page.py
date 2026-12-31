@@ -51,6 +51,8 @@ from settings_page.markup import (  # noqa: F401  (re-exported)
     ICON_512,
     ICONS,
     LANDMARK_INDEX,
+    SAVE_LOCKED,
+    SAVE_WAITS,
     SAVED,
     SENT,
     STATIC_DIR,
@@ -175,6 +177,9 @@ def settings_page(  # noqa: PLR0913
     starting an update or rollback went, one of updates.STARTS. now: board_status.BoardNow, for the
     "On the board now" card (None leaves it off). today: the date the countdown preview counts from."""
     mode = ("warn", "Setup mode") if hotspot else ("good", "Signed in")
+    updating = bool(updates and updates["running"])
+    locked = SAVE_LOCKED if updating else ""
+    note_by_save = SAVE_WAITS if updating else "Saved keys stay as they are unless you replace them"
     body = (
         _topbar(board, mode, sign_out=not hotspot)  # on the hotspot there's no PIN session to end
         + f'<div class="shell"><nav class="toc" aria-label="Sections">{_toc()}</nav><main>'
@@ -185,11 +190,11 @@ def settings_page(  # noqa: PLR0913
         + f'<form method="post" action="/save" id="settings"><div class="stack">'
         f"{_cards(config, sound_cards, park_names, panel, today)}</div>"
         + '<div class="savebar"><div class="savebar-in"><div class="status" id="save-status"><span class="dot"></span>'
-        "<span>Saved keys stay as they are unless you replace them</span></div>"
+        f"<span>{escape(note_by_save)}</span></div>"
         # Save and restart comes first, so Enter in a field presses it; the stylesheet shows it on the right.
-        f'<div class="save-buttons"><button type="submit" class="primary" name="restart" value="1" id="save">'
+        f'<div class="save-buttons"><button type="submit" class="primary" name="restart" value="1" id="save"{locked}>'
         f"{icon('save')}<span>Save and restart</span></button>"
-        '<button type="submit" class="secondary" name="restart" value="0" id="save-only"><span>Save</span></button>'
+        f'<button type="submit" class="secondary" name="restart" value="0" id="save-only"{locked}><span>Save</span></button>'
         "</div>"
         "</div></div></form></main></div>"
     )

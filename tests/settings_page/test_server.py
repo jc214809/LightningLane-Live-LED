@@ -423,6 +423,22 @@ def test_surprise_problems_are_shown_and_nothing_is_saved(board):
     assert not (board.config.parent / "surprises.json").exists()
 
 
+def _save_buttons(html):
+    return re.findall(r'<button type="submit"[^>]*id="save(?:-only)?"[^>]*>', html)
+
+
+@pytest.mark.parametrize("path, count", [("/", 2), ("/surprises", 1)])
+def test_the_save_buttons_are_off_only_while_an_update_runs(board, path, count):
+    board.sign_in()
+    for running in (False, True):
+        board.settings.updates.is_running = running
+        _, _, html = board.request(path)
+        buttons = _save_buttons(html)
+        assert len(buttons) == count
+        assert [" disabled" in b for b in buttons] == [running] * count
+        assert ("<span>An update is running: save once" in html) is running
+
+
 def test_a_surprise_save_waits_for_a_running_update(board):
     board.sign_in()
     board.settings.updates.is_running = True
