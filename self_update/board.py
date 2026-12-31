@@ -106,15 +106,18 @@ class Board:
 
     def what_changed(self, old, new):
         """What's in commit new that isn't in old, newest first: [(PR number, title, notes)] for each
-        pull request merged, or [(None, subject, None)] per commit when there are none (commits made
-        straight on the branch). notes: release_notes() of the merge's body (None without any, as in
-        merges from before them; [] for "None")."""
+        pull request merged (not one whose branch old already had, as with main's merge commits), or
+        [(None, subject, None)] per commit when there are none (commits made straight on the branch).
+        notes: release_notes() of the merge's body (None without any, as in merges from before them; []
+        for "None")."""
         merges = self.git("log", "--merges", "--format=%P%x1f%s%x1f%b%x1e", f"{old}..{new}").stdout
         found = []
         for entry in merges.split("\x1e"):
             parents, _, rest = entry.strip().partition("\x1f")
             subject, _, body = rest.partition("\x1f")
             merge, titled = PR_MERGE.match(subject), PR_TITLED.match(subject)
+            if not (merge or titled) or self._already_had(parents.split(), old):
+                continue
             if merge and merge.group(2) not in RELEASE_BRANCHES:
                 found.append((int(merge.group(1)), first_line(body) or merge.group(2), release_notes(body)))
             elif titled and not merge and not self._carries_pull_requests(parents.split()):
@@ -124,12 +127,26 @@ class Board:
         commits = self.git("log", "--no-merges", "--format=%s", f"{old}..{new}").stdout
         return [(None, line.strip(), None) for line in commits.splitlines() if line.strip()]
 
+    def _already_had(self, parents, base):
+        """Whether the branch a merge brought in was already in commit base, so the merge added nothing to it."""
+        return (
+            len(parents) > 1 and self.git("merge-base", "--is-ancestor", parents[1], base, check=False).returncode == 0
+        )
+
     def _carries_pull_requests(self, parents):
-        """Whether a merge brings in other pull requests' merges: a release, not a pull request of its own."""
+        """Whether a merge brings in other pull requests' work: a release, not a pull request of its own.
+        Merge commits the target lacks but whose work it has don't count: a branch started from main
+        carries main's release merges."""
         if len(parents) < 2:
             return False
-        merged = self.git("log", "--merges", "--format=%s", f"{parents[0]}..{parents[1]}").stdout.splitlines()
-        return any(PR_MERGE.match(line) or PR_TITLED.match(line) for line in merged)
+        inside = self.git("log", "--merges", "--format=%P%x1f%s", f"{parents[0]}..{parents[1]}").stdout.splitlines()
+        for line in inside:
+            carried, _, subject = line.partition("\x1f")
+            if (PR_MERGE.match(subject) or PR_TITLED.match(subject)) and not self._already_had(
+                carried.split(), parents[0]
+            ):
+                return True
+        return False
 
     def checkout(self, ref, detach=True):
         self._drop_installer_shebang()
