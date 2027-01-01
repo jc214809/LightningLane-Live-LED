@@ -43,7 +43,9 @@ def test_every_page_saved_to_an_iphone_home_screen_is_named_after_the_board():
         settings_page({}, [], board="Disneypi"),
         pin_page(board="Disneypi"),
         surprises_page({}, board="Disneypi"),
-        results_page({"runners": [], "results": {}, "days": 7, "notify": False}, board="Disneypi"),
+        results_page(
+            {"runners": [], "results": {}, "days": 7, "notify": False, "auto": True, "checked": ""}, board="Disneypi"
+        ),
     ]
     for html in pages:
         assert '<meta name="apple-mobile-web-app-title" content="Disneypi">' in html

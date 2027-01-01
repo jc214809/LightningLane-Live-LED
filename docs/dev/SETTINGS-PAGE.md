@@ -37,6 +37,6 @@ Edit is a hidden checkbox (no script needed) that swaps in the name, weekends,
 races and bibs; Done saves the page.
 
 Race day is the board's job (`updater/race_watcher.py`, a thread of `disney.py`): from 6 AM to midnight, every 15
-minutes, today's ticked races with no saved time are looked up and saved. With the "Pushover alerts" switch (a submit button, `role="switch"`) on and
+minutes, today's ticked races with no saved time are looked up and saved. The "Search for times" switch (`auto`) turns that off; each look is recorded (`checked`), and the page's status line (`utils/race_results.py:search_status`) says whether it's searching, done or when it looks next, as of when the page loaded. With the "Pushover alerts" switch (a submit button, `role="switch"`) on and
 Pushover set up, each time found sends a message, and a race with several matches sends one (remembered in
 `notified`).

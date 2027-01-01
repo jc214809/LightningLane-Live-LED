@@ -10,6 +10,7 @@ from settings_page.results_form import apply_results
 from settings_page.results_page import results_page
 from updater import race_watcher
 from utils import race_results
+from utils.race_results import WEEKENDS, clean, search_status
 
 RACE_DAY = datetime(2027, 1, 8, 9, 0)
 KEY = "some runner|wdw-2027|10k"
@@ -102,3 +103,47 @@ def test_a_failing_check_does_not_end_the_thread(monkeypatch):
     with pytest.raises(SystemExit):
         race_watcher.watch(wait)
     assert calls == [900, 900]
+
+
+def test_the_search_can_be_switched_off(board, monkeypatch):
+    path = Path(board.replace("config.json", "race_results.json"))
+    path.write_text(json.dumps(json.loads(path.read_text()) | {"auto": False}))
+    monkeypatch.setattr(race_watcher, "fetch_results", lambda *a: pytest.fail("looked anyway"))
+    race_watcher.check(board, datetime(2027, 1, 8, 9, 0))
+
+
+def test_the_switch_saves_the_search_setting():
+    data = clean({})
+    assert data["auto"] is True
+    off, _ = apply_results(data, {"action": ["auto_off"]})
+    assert off["auto"] is False
+    assert apply_results(off, {"action": ["auto_on"]})[0]["auto"] is True
+    assert apply_results(off, {"action": ["save"]})[0]["auto"] is False
+
+
+@pytest.mark.parametrize(
+    "now, results, kind, said",
+    [
+        (datetime(2027, 1, 6, 9), {}, "idle", "Next search: Fri Jan 8 from 6 AM (Marathon Weekend 2027 10K)."),
+        (datetime(2027, 1, 8, 5), {}, "idle", "Searching starts at 6 AM today."),
+        (datetime(2027, 1, 8, 9), {}, "searching", "Searching: 0 of 1 found today. Last checked 8:45 AM."),
+        (datetime(2027, 1, 8, 9), {"10k"}, "done", "All of today's times are found."),
+        (datetime(2027, 1, 9, 9), {}, "idle", "1 time is still missing. Press Fetch times to look."),
+        (datetime(2027, 1, 9, 9), {"10k"}, "done", "All races found."),
+    ],
+)
+def test_the_page_says_what_the_search_is_doing(now, results, kind, said):
+    data = clean(
+        {
+            "runners": [{"name": "Some Runner", "weekends": {"wdw-2027": {"races": ["10k"]}}}],
+            "results": {f"some runner|wdw-2027|{race}": {"time": "51:15"} for race in results},
+            "checked": "2027-01-08T08:45",
+        }
+    )
+    assert search_status(data, WEEKENDS, now) == (kind, said)
+
+
+def test_a_look_that_finds_nothing_is_still_recorded(board, monkeypatch):
+    monkeypatch.setattr(race_watcher, "fetch_results", _fetch())
+    race_watcher.check(board, RACE_DAY)
+    assert _saved(board)["checked"] == "2027-01-08T09:00"

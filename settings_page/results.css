@@ -158,7 +158,13 @@
 .card-body .notify h3 { margin: 0 0 8px; }
 .notify-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .notify p { color: var(--text-2); font-size: 14px; margin: 2px 0 0; max-width: 52ch; }
-.notify .hint { display: block; margin-top: 6px; }
+.search-status { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.notify p.search-status { margin: 10px 0 14px; color: var(--text); }
+.search-status::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--text-3); }
+.search-status.done::before { background: var(--c-overall); }
+.search-status.searching::before { background: var(--c-time); animation: searching 1.2s ease-in-out infinite; }
+@keyframes searching { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .search-status.searching::before { animation: none; } }
 /* The switch is a button, so it saves without the script: undo the button's size, and show on from aria-checked. */
 .notify button.switch { height: 24px; padding: 0; border: 0; }
 .notify button.switch[aria-checked=true] { background: var(--accent); }

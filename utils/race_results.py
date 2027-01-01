@@ -10,7 +10,7 @@ so the settings service and the board can both read it; the lookup itself is api
 """
 
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from utils import debug
 
@@ -18,6 +18,8 @@ RESULTS_FILE = "race_results.json"
 WEEKENDS_FILE = "race_weekends.json"  # Track Shack's list, as api/trackshack.py last downloaded it
 DEFAULT_DAYS = 7
 MAX_DAYS = 365
+CHECK_S = 900  # race day: how often the board looks for today's times
+FROM_HOUR = 6  # nothing is posted before the first race starts
 
 # The weekends to offer until Track Shack's list has been downloaded (load_weekends). Nothing needs adding here: the
 # downloaded list replaces it. "code" and "year" are Track Shack's; a race is matched there by its date.
@@ -70,6 +72,53 @@ def recent_results(data, weekends, today):
     return sorted(shown, key=lambda item: item["day"])
 
 
+def _ticked(data, weekends):
+    """(the race's day, its weekend's name, its label, whether its time is saved) for every runner's ticked race."""
+    for runner in data["runners"]:
+        for weekend in weekends:
+            entry = runner["weekends"].get(weekend["key"])
+            for race_key, label, day in weekend["races"] if entry else ():
+                if race_key in entry["races"]:
+                    saved = result_key(runner["name"], weekend["key"], race_key) in data["results"]
+                    yield day, weekend["name"], label, saved
+
+
+def _checked_at(data, today):
+    """ " Last checked 9:15 AM." for a check made today, else ""."""
+    try:
+        when = datetime.fromisoformat(data["checked"])
+    except ValueError:
+        return ""
+    return f" Last checked {when:%I:%M %p}.".replace(" 0", " ") if when.date() == today else ""
+
+
+def search_status(data, weekends, now):
+    """(kind, sentence) saying what the race-day search is doing: kind is "searching", "done" or "idle"."""
+    if not data["auto"]:
+        return "idle", "Automatic search is off. Press Fetch times to look."
+    races = list(_ticked(data, weekends))
+    if not races:
+        return "idle", "Tick a runner's race to have the board look for it."
+    today = now.date()
+    todays = [saved for day, _, _, saved in races if day == today]
+    if todays and all(todays):
+        return "done", "All of today's times are found."
+    if todays:
+        found = f"{sum(todays)} of {len(todays)} found today"
+        if now.hour < FROM_HOUR:
+            return "idle", f"Searching starts at {FROM_HOUR} AM today."
+        return "searching", f"Searching: {found}.{_checked_at(data, today)}"
+    upcoming = sorted((day, weekend, label) for day, weekend, label, saved in races if day > today and not saved)
+    if upcoming:
+        day, weekend, label = upcoming[0]
+        return "idle", f"Next search: {day:%a %b} {day.day} from {FROM_HOUR} AM ({weekend} {label})."
+    missing = sum(not saved for day, _, _, saved in races if day < today)
+    if missing:
+        word = "time is" if missing == 1 else "times are"
+        return "idle", f"{missing} {word} still missing. Press Fetch times to look."
+    return "done", "All races found."
+
+
 def clean(data):
     """data as the file's keys, with anything malformed left out."""
     data = data if isinstance(data, dict) else {}
@@ -97,6 +146,8 @@ def clean(data):
         "results": results,
         "notify": data.get("notify") is True,  # Pushover on race day, when several runners have a name
         "notified": [k for k in notified if isinstance(k, str)],  # the races already told about
+        "auto": data.get("auto") is not False,  # the race-day search, on unless switched off
+        "checked": data["checked"] if isinstance(data.get("checked"), str) else "",  # its last look
     }
 
 
