@@ -10,7 +10,7 @@ so the settings service and the board can both read it; the lookup itself is api
 """
 
 import json
-from datetime import date
+from datetime import date, timedelta
 
 from utils import debug
 
@@ -50,6 +50,24 @@ WEEKENDS = (
 
 def result_key(name, weekend_key, race_key):
     return f"{name.casefold()}|{weekend_key}|{race_key}"
+
+
+def recent_results(data, weekends, today):
+    """The saved results to put on the board: ticked races run in the last data["days"] days, oldest first, each as
+    {"name", "weekend" (Track Shack's code), "race", "label", "day", "result"}."""
+    oldest = today - timedelta(days=data["days"])
+    shown = []
+    for weekend in weekends:
+        for race_key, label, day in weekend["races"]:
+            if not oldest <= day <= today:
+                continue
+            for runner in data["runners"]:
+                entry = runner["weekends"].get(weekend["key"])
+                result = data["results"].get(result_key(runner["name"], weekend["key"], race_key))
+                if result and entry and race_key in entry["races"]:
+                    item = {"name": runner["name"], "weekend": weekend["code"], "race": race_key, "label": label}
+                    shown.append(item | {"day": day, "result": result})
+    return sorted(shown, key=lambda item: item["day"])
 
 
 def clean(data):

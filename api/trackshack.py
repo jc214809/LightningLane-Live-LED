@@ -134,9 +134,9 @@ def _finishers(race_id, known, division=""):
     return known[race_id, division]
 
 
-def _counts(race_id, result, known):
-    """How many the two places are out of."""
-    division = result["division"]
+def _counts(race_id, division, known):
+    """How many the two places are out of. division is the site's own spelling: its award divisions are
+    wrapped in asterisks, and it counts nobody without them."""
     return {
         "finishers": _finishers(race_id, known),
         "division_finishers": _finishers(race_id, known, division) if division else None,
@@ -157,7 +157,7 @@ def _people(rows):
     ]
 
 
-def _look_up(race_id, name, bib, what):
+def _look_up(race_id, name, bib, what, known):
     """(the runner's result or None, the message when there isn't one, who to pick from when several match)."""
     try:
         matches = _matches(get("/api/results/" + urllib.parse.quote(race_id), q=bib or name, page=1)["rows"], name, bib)
@@ -170,7 +170,8 @@ def _look_up(race_id, name, bib, what):
     if not matches or not matches[0].get("net"):
         return None, f"{what}: no time found.", []
     row = matches[0]
-    return _result(row), None, []
+    counts = _counts(race_id, str(row.get("division") or "").strip(), known)
+    return _result(row) | counts, None, []
 
 
 def fetch_results(data, today, weekends=WEEKENDS, choices=None):
@@ -197,11 +198,11 @@ def fetch_results(data, today, weekends=WEEKENDS, choices=None):
             if day not in ids:
                 messages.append(f"{what}: no results posted yet.")
                 continue
-            result, message, people = _look_up(ids[day], name, bib, what)
+            result, message, people = _look_up(ids[day], name, bib, what, finishers)
             if people and choices is not None:
                 choices[key] = people
             if result:
-                found[key] = result | _counts(ids[day], result, finishers)
+                found[key] = result
             else:
                 messages.append(message)
     return found, messages

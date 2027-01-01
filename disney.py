@@ -18,6 +18,7 @@ from display.fireworks.music_show import render_music_show
 from display.fireworks.score import SHOWS_DIR, load_score
 from display.landmarks import landmark_for, landmark_screen
 from display.park.park_details import render_park_information_screen
+from display.race_results import play_race_results
 from display.ride_down import FULL_SCREENS, STRIPS
 from display.wifi_setup import render_settings_address, render_wifi_setup
 from parks.live import forecast_wait_now, show_start_due
@@ -215,6 +216,7 @@ def _run_display_loop(matrix, config, parks_data):
             render_logo(matrix)
             heartbeat.beat()  # the updater's health check: alive, even with every park closed
             last_trip_shown = play_trip_countdown(matrix, config, last_trip_shown)
+            play_race_results(matrix, lambda: play_fireworks_show_if_due(matrix, parks_data))
             if parks_data:
                 for park in parks_data:
                     if not park.get("operating"):

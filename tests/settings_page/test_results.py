@@ -276,3 +276,21 @@ def test_a_bib_with_numbers_missing_has_no_graph_and_says_unknown():
     html = results_view._found_bib(("5k", "5K", date(2026, 10, 23)), {"time": "30:00", "place": 5, "finishers": None})
     assert "Faster than" not in html and "<small>Overall</small><b>5</b></span>" in html
     assert f"<small>Division</small><b>{results_view.NONE}</b></span>" in html
+
+
+def test_an_award_divisions_finishers_are_counted_by_the_sites_own_spelling(monkeypatch):
+    # Track Shack wraps award divisions in asterisks and counts nobody in them without.
+    asked = []
+    row = {"name": "Some Runner", "net": "30:00", "bib": "7", "place": 1, "division": "****MEN -- OPEN****"}
+
+    def get(path, **query):
+        if path == "/api/directory":
+            return [{"weekendCode": "wd", "weekendYear": 2026, "id": "r1", "date": "2026-10-23"}]
+        asked.append(query.get("division"))
+        return {"rows": [row], "total": 3}
+
+    monkeypatch.setattr(trackshack, "get", get)
+    found, _ = trackshack.fetch_results(_data(runner0_name="Some Runner", runner0_wd_2026=["5k"]), date(2026, 10, 23))
+    (result,) = found.values()
+    assert "****MEN -- OPEN****" in asked
+    assert result["division"] == "MEN -- OPEN" and result["division_finishers"] == 3
