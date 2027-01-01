@@ -35,3 +35,8 @@ distance, with the bib number as its title, the race and date above the time, th
 under "Splits". A weekend not started is one countdown bib). With the script, a tab per runner shows one card at a time.
 Edit is a hidden checkbox (no script needed) that swaps in the name, weekends,
 races and bibs; Done saves the page.
+
+Race day is the board's job (`updater/race_watcher.py`, a thread of `disney.py`): from 6 AM to midnight, every 15
+minutes, today's ticked races with no saved time are looked up and saved. With "Enable race notifications" on and
+Pushover set up, each time found sends a message, and a race with several matches sends one (remembered in
+`notified`).

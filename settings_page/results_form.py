@@ -64,4 +64,5 @@ def apply_results(data, form, weekends=WEEKENDS):
         dropped |= changed
         runners.append({"name": name, "weekends": entries})
     results = {k: v for k, v in data["results"].items() if k.split("|")[0] in seen and k not in dropped}
-    return {"days": days, "runners": runners, "results": results}, problems
+    notify = {"notify_on": True, "notify_off": False}.get(_one(form, "action"), data["notify"])
+    return data | {"days": days, "runners": runners, "results": results, "notify": notify}, problems

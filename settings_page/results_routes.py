@@ -8,7 +8,7 @@ from api.trackshack import fetch_results, fetch_weekends
 from settings_page import results_page
 from settings_page.results_form import apply_results
 from utils import debug
-from utils.config import save_config
+from utils.config import load_config, pushover_keys, save_config
 from utils.race_results import RESULTS_FILE, WEEKENDS_FILE, load_results, load_weekends, weekends_to_json
 
 
@@ -36,6 +36,12 @@ def current_weekends(path, config_path, now):
 
 
 class ResultsRoutes:
+    def _pushover_ready(self):
+        try:
+            return pushover_keys(load_config(self.settings.config_path)) is not None
+        except (OSError, ValueError, AttributeError):
+            return False
+
     def _weekends(self):
         path = os.path.join(os.path.dirname(self.settings.results_path), WEEKENDS_FILE)
         return current_weekends(path, self.settings.config_path, time.time())
@@ -53,7 +59,15 @@ class ResultsRoutes:
     def _results_page(self, data=None, problems=(), messages=(), saved=False, choices=None):
         data = data if data is not None else load_results(self.settings.results_path)
         return results_page.results_page(
-            data, problems, messages, saved, self._board_name(), self._in_setup(), self._weekends(), choices=choices
+            data,
+            problems,
+            messages,
+            saved,
+            self._board_name(),
+            self._in_setup(),
+            self._weekends(),
+            choices=choices,
+            pushover=self._pushover_ready(),
         )
 
     def _save_results(self, form):

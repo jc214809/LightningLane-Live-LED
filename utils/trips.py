@@ -115,3 +115,9 @@ def countdown_message(trip, today=None):
     if today <= trip.end:
         return f"DAY {1 - days}", (f"OF {(trip.end - trip.start).days + 1}",)
     return None, ("WELCOME", "HOME!")
+
+
+def describe_trip(trip):
+    """A trip for the log: "Name (2027-01-07 to 2027-01-10)"."""
+    span = trip.start.isoformat() + (f" to {trip.end.isoformat()}" if trip.end else "")
+    return f"{trip.name} ({span})" if trip.name else span
