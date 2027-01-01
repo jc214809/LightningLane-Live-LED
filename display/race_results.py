@@ -287,23 +287,35 @@ def race_screens(item, height):
     return [_screen(scene, item) for _, scene in scenes(item, height)]
 
 
-_turn = 0  # which recent result is next: one a loop, taking turns
+_turn = 0  # which recent race is next: one a loop, taking turns
+
+
+def _by_race(items):
+    """items grouped into races, each a list of the runners who ran it, in the order they come."""
+    races: dict = {}
+    for item in items:
+        races.setdefault((item["day"], item["weekend"], item["race"]), []).append(item)
+    return list(races.values())
 
 
 def play_race_results(matrix, between, today=None, config_path=CONFIG_FILE):
-    """Show one recent race result, the next in turn, calling between() before each screen. Returns True if one
-    was shown. The file is read each time, so a result just found or fetched needs no restart."""
+    """Show one recent race, the next in turn, with every runner who ran it, calling between() before each screen.
+    Returns True if one was shown. The file is read each time, so a result just found or fetched needs no restart."""
     global _turn
     folder = os.path.dirname(os.path.abspath(config_path))
     weekends = load_weekends(os.path.join(folder, WEEKENDS_FILE))[0]
-    items = recent_results(load_results(os.path.join(folder, RESULTS_FILE)), weekends, today or date.today())
-    if not items:
+    races = _by_race(recent_results(load_results(os.path.join(folder, RESULTS_FILE)), weekends, today or date.today()))
+    if not races:
         return False
-    item = items[_turn % len(items)]
+    runners = races[_turn % len(races)]
     _turn += 1
-    debug.info(f"Race results: {item['label']} ({(_turn - 1) % len(items) + 1} of {len(items)}).")
-    for draw, seconds in zip(race_screens(item, matrix.height), screen_seconds(item, matrix.height)):
-        between()
-        show_screen(matrix, draw, seconds)
-        heartbeat.beat()
+    debug.info(
+        f"Race results: {runners[0]['label']}, {len(runners)} runner(s) "
+        f"({(_turn - 1) % len(races) + 1} of {len(races)} races)."
+    )
+    for item in runners:
+        for draw, seconds in zip(race_screens(item, matrix.height), screen_seconds(item, matrix.height)):
+            between()
+            show_screen(matrix, draw, seconds)
+            heartbeat.beat()
     return True
