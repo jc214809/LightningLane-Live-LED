@@ -987,7 +987,15 @@ The whole Wine & Dine 2026 weekend is built: the 5K (2026-10-23, Marie, `WineAnd
 three penguin waiters, `PenguinWaitersHalfLandmark`, or Grumpy for the Two Course Challenge, which
 finishes the same day, `GrumpyTwoCourseLandmark`, picked at random each showing; the penguins' screen says
 "Half Marathon", Grumpy's "Challenge 19.3"). Each is a landmark plus a `DATED_LANDMARKS` entry (EPCOT, race date; a list of landmarks
-picks one at random). Other runDisney weekends (Princess, Marathon, Springtime Surprise) would work the same way; their
+picks one at random).
+
+Marathon Weekend 2027 is built too (`display/landmarks/marathon.py`): Pluto's 5K (2027-01-07), Chip 'n' Dale's
+10K (01-08), Daisy and Donald's half marathon (01-09), all at EPCOT, and on 01-10 Mickey and Minnie's marathon
+at EPCOT, the Goofy Challenge at Magic Kingdom and the Dopey Challenge at Hollywood Studios. Each shows its
+characters, a hop, one of three transitions at random, then a card with the race's details. Still to check on a
+real board.
+
+Other runDisney weekends (Princess, Springtime Surprise) would work the same way; their
 dates change every year, so the entries need updating before each race.
 
 Later for the Caballeros: the Gran Fiesta Tour poster (`docs/references/Gran Fiesta Tour EPCOT poster.png`)
@@ -1144,3 +1152,17 @@ edition, one at random for a ride going down; a Monorail or a News crawl along t
 screens above it are drawn in Python), and that News desk's red board doesn't under-volt the Pi.
 
 Maybe later: a "back up" alert.
+
+## 21. Race results on the board
+
+After a race, the board shows the finish times of the runners it was given. Wanted:
+
+- Runners (names or bib numbers, which are more exact) are entered on the settings page.
+- The board saves each result once it finds it, in `race_results.json` beside its `config.json` (as
+  `surprises.json` is; gitignore it, add it to CLAUDE.md's never-commit list, and check the updater keeps
+  it). It shows saved results without asking Track Shack again, and stops checking for a runner's race once
+  it has the time.
+- Results stay up for a week by default, with the length set on the settings page.
+
+`tools/race_results.py` already does the lookup. Before building, work out the weekend's Track Shack code and
+the calls per day of the check.

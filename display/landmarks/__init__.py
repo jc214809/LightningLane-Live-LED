@@ -7,7 +7,8 @@ wine_and_dine.py (the Wine & Dine 5K's Marie, for its race day),
 three_caballeros.py (the Wine & Dine 10K's Three Caballeros, for theirs),
 penguin_waiters.py (the half marathon's penguin waiters), grumpy.py (the Two Course Challenge's Grumpy,
 the same day), santa_train.py (the Very Merry Christmas Party's Santa train), jollywood_tower.py (Jollywood Nights'
-decked-out Tower of Terror), and
+decked-out Tower of Terror), marathon.py (Marathon Weekend's six races, their art in
+marathon_art_32.py and marathon_art_64.py), and
 screen.py (landmark_for and landmark_screen). Everything is re-exported here, so
 `from display import landmarks` and `landmarks.X` work as they did when this was one file.
 """
@@ -21,6 +22,14 @@ from display.landmarks.grumpy import (  # noqa: F401
 )
 from display.landmarks.jollywood_tower import (  # noqa: F401
     JollywoodTowerLandmark,
+)
+from display.landmarks.marathon import (  # noqa: F401
+    ChipAndDale10KLandmark,
+    DonaldAndDaisyHalfLandmark,
+    DopeyChallengeLandmark,
+    GoofyChallengeLandmark,
+    MickeyAndMinnieMarathonLandmark,
+    Pluto5KLandmark,
 )
 from display.landmarks.penguin_waiters import (  # noqa: F401
     PenguinWaitersHalfLandmark,

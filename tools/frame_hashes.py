@@ -170,7 +170,7 @@ def landmark_classes():
 
     def walk(cls):
         for sub in cls.__subclasses__():
-            if sub.__module__.startswith("display.landmarks"):
+            if sub.__module__.startswith("display.landmarks") and "ABSTRACT" not in sub.__dict__:
                 found[sub.__name__] = sub
             walk(sub)
 
