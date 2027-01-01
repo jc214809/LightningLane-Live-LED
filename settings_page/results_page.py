@@ -86,6 +86,24 @@ def _runner(i, runner, results, weekends, today, choices):
     )
 
 
+def _notify(on, ready):
+    """The race-day notifications: what the board does on race day, and the button. ready: Pushover is set up,
+    without which there's nothing to turn on."""
+    action, label = ("notify_off", "Turn off race notifications") if on else ("notify_on", "Enable race notifications")
+    state = ('<span class="pill ok">On</span>' if on else '<span class="pill">Off</span>') if ready else ""
+    needs = "" if ready else '<span class="hint">Needs Pushover: <a href="/#phone">set it up</a> first.</span>'
+    return (
+        f'<div class="notify"><h3>Race day notifications {state}</h3>'
+        "<p>On a race day the board looks for your ticked races by itself, every 15 minutes from 6 AM, and saves "
+        "each time once it's posted. That happens with or without notifications.</p>"
+        "<p>Turn notifications on to get a Pushover message on your phone <strong>when a time is posted</strong>, "
+        "and when <strong>more than one runner has your name</strong>, so you can open this page and pick "
+        "yourself.</p>"
+        f'<button type="submit" class="secondary" name="action" value="{action}"{"" if ready else " disabled"}>'
+        f"{label}</button>{needs}</div>"
+    )
+
+
 def _weekend_templates(weekends):
     """One blank copy of each weekend, for the script to add to a card."""
     blank = {"name": "", "weekends": {}}
@@ -93,7 +111,16 @@ def _weekend_templates(weekends):
 
 
 def results_page(  # noqa: PLR0913
-    data, problems=(), messages=(), saved=False, board=None, hotspot=None, weekends=WEEKENDS, today=None, choices=None
+    data,
+    problems=(),
+    messages=(),
+    saved=False,
+    board=None,
+    hotspot=None,
+    weekends=WEEKENDS,
+    today=None,
+    choices=None,
+    pushover=False,
 ):
     """The page, filled from race_results.json (data). messages: what a Fetch found or couldn't. weekends: the list
     on offer, oldest first (utils.race_results.load_weekends)."""
@@ -114,7 +141,8 @@ def results_page(  # noqa: PLR0913
         "than one person.",
         f'<div class="days"><label>Show on the board for <input type="number" name="days" '
         f'value="{data["days"]}" min="1" max="{MAX_DAYS}"> days</label>'
-        '<button type="submit" class="secondary save-days" name="action" value="save">Save</button></div>',
+        '<button type="submit" class="secondary save-days" name="action" value="save">Save</button></div>'
+        + _notify(data["notify"], pushover),
         "runner",
     )
     said = _notice("good", "<strong>Saved.</strong>") if saved and not messages else ""

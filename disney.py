@@ -22,6 +22,7 @@ from display.ride_down import FULL_SCREENS, STRIPS
 from display.wifi_setup import render_settings_address, render_wifi_setup
 from parks.live import forecast_wait_now, show_start_due
 from updater.data_updater import live_data_updater
+from updater.race_watcher import start as watch_races
 from updater.ride_news import rides_down
 from updater.websocket_updater import websocket_live_updater
 from utils import brightness, debug, heartbeat
@@ -45,7 +46,7 @@ from utils.sound import clip_name, playing, show_clips
 from utils.sound import watch as watch_sound
 from utils.special_events import NIGHTLY_FIREWORKS, SPECIAL_EVENTS, active_party, dated_landmark, fireworks_show
 from utils.surprises import DEFAULT_RIDE_CHANCE, PARK_REVEALS, RIDE_VISITORS, SURPRISES, TALL_ONLY
-from utils.trips import active_trip, parse_trips, welcome_home_days
+from utils.trips import active_trip, describe_trip, parse_trips, welcome_home_days
 from utils.wifi_setup import hotspot_name
 
 # Configure logging
@@ -136,6 +137,7 @@ def main():
         return
 
     start_live_updaters(config, disney_park_list, update_interval, parks_data)
+    watch_races()  # runners' times, on race day
 
     log_configured_trips(config)
 
@@ -260,7 +262,7 @@ def show_wifi_setup_while_needed(matrix):
 def log_configured_trips(config):
     trips = parse_trips(config)
     if trips:
-        debug.info(f"Configured trips: {[_describe_trip(t) for t in trips]}")
+        debug.info(f"Configured trips: {[describe_trip(t) for t in trips]}")
     else:
         debug.info("No trip dates configured.")
 
@@ -279,14 +281,9 @@ def play_trip_countdown(matrix, config, last_shown=None):
         logging.info("No upcoming trips; countdown hidden.")
         return last_shown
     if trip != last_shown:
-        debug.info(f"Trip countdown showing: {_describe_trip(trip)}")
+        debug.info(f"Trip countdown showing: {describe_trip(trip)}")
     show_trip_countdown(matrix, trip)
     return trip
-
-
-def _describe_trip(trip):
-    span = trip.start.isoformat() + (f" to {trip.end.isoformat()}" if trip.end else "")
-    return f"{trip.name} ({span})" if trip.name else span
 
 
 def render_logo(matrix):

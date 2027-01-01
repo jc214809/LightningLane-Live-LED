@@ -53,7 +53,7 @@ def result_key(name, weekend_key, race_key):
 
 
 def clean(data):
-    """data as the file's three keys, with anything malformed left out."""
+    """data as the file's keys, with anything malformed left out."""
     data = data if isinstance(data, dict) else {}
     days = data.get("days")
     if not isinstance(days, int) or isinstance(days, bool) or not 1 <= days <= MAX_DAYS:
@@ -72,7 +72,14 @@ def clean(data):
         runners.append({"name": runner["name"].strip(), "weekends": kept})
     results = data.get("results") if isinstance(data.get("results"), dict) else {}
     results = {k: v for k, v in results.items() if isinstance(v, dict) and isinstance(v.get("time"), str)}
-    return {"days": days, "runners": runners, "results": results}
+    notified = data.get("notified") if isinstance(data.get("notified"), list) else []
+    return {
+        "days": days,
+        "runners": runners,
+        "results": results,
+        "notify": data.get("notify") is True,  # Pushover on race day, when several runners have a name
+        "notified": [k for k in notified if isinstance(k, str)],  # the races already told about
+    }
 
 
 def load_results(path=RESULTS_FILE):

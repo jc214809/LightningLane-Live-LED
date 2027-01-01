@@ -37,7 +37,7 @@ PRs go into `develop-beta`; a release is a `develop-beta` → `main` PR. Every P
 
 ## Architecture
 
-A continuous display loop that fetches Disney World wait times and renders them on an RGB LED matrix (64x32 and 64x64 boards). Two or three threads: the **main thread** (`disney.py`: fireworks intro, trip countdown, then per operating park its landmark, title and ride screens, forever), the **REST thread** (`updater/data_updater.py`, every 5 min, always running as the backstop) and, with a real API key, the **WebSocket thread** (`updater/websocket_updater.py`, live ThemeParks.wiki updates). Details: `docs/dev/LIVE-DATA.md` and `docs/dev/DISPLAY.md`.
+A continuous display loop that fetches Disney World wait times and renders them on an RGB LED matrix (64x32 and 64x64 boards). Threads: the **main thread** (`disney.py`: fireworks intro, trip countdown, then per operating park its landmark, title and ride screens, forever), the **REST thread** (`updater/data_updater.py`, every 5 min, always running as the backstop) and, with a real API key, the **WebSocket thread** (`updater/websocket_updater.py`, live ThemeParks.wiki updates), plus the race-day check (`updater/race_watcher.py`). Details: `docs/dev/LIVE-DATA.md` and `docs/dev/DISPLAY.md`.
 
 Rules that bite everywhere:
 - Mutations of `parks_data` (WS and REST threads) hold `updater/shared.py:parks_data_lock`, but only for in-memory writes, never across HTTP calls. The display thread reads without locking, by design.

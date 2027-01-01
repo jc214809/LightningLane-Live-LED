@@ -13,6 +13,12 @@ import pytest
 import disney
 
 
+@pytest.fixture(autouse=True)
+def no_race_day_thread(monkeypatch):
+    """main() starts the race-day check; tests must not look up real runners."""
+    monkeypatch.setattr(disney, "watch_races", lambda: None)
+
+
 class _Stop(Exception):
     pass
 
