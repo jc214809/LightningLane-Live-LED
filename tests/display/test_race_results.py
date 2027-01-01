@@ -124,24 +124,27 @@ def test_every_screen_stays_three_seconds_after_its_animation(height):
         assert all(f == frames[0] for f in frames), name
 
 
-def test_one_result_a_loop_taking_turns(monkeypatch, tmp_path):
-    names = ["First One", "Second Two"]
+def test_one_race_a_loop_with_everyone_who_ran_it(monkeypatch, tmp_path):
+    runners = [("First One", ["5k"]), ("Second Two", ["5k", "10k"])]
     (tmp_path / "race_results.json").write_text(
         json.dumps(
             {
-                "runners": [{"name": n, "weekends": {"wd-2026": {"races": ["half"]}}} for n in names],
-                "results": {f"{n.casefold()}|wd-2026|half": RESULT for n in names},
+                "runners": [{"name": n, "weekends": {"wd-2026": {"races": races}}} for n, races in runners],
+                "results": {f"{n.casefold()}|wd-2026|{race}": RESULT for n, races in runners for race in races},
             }
         )
     )
     shown, between = [], []
     monkeypatch.setattr(screens, "_turn", 0)
-    monkeypatch.setattr(screens, "race_screens", lambda item, height: [item["name"]])
+    monkeypatch.setattr(screens, "race_screens", lambda item, height: [f"{item['name']} {item['race']}"])
     monkeypatch.setattr(screens, "show_screen", lambda matrix, draw, hold_s: shown.append(draw))
     matrix = type("M", (), {"height": 32})()
     config = str(tmp_path / "config.json")
+    loops = []
     for _ in range(3):
+        shown.clear()
         assert screens.play_race_results(matrix, lambda: between.append(1), date(2026, 10, 26), config)
-    assert shown == ["First One", "Second Two", "First One"]
-    assert len(between) == 3
+        loops.append(list(shown))
+    assert loops == [["First One 5k", "Second Two 5k"], ["Second Two 10k"], ["First One 5k", "Second Two 5k"]]
+    assert len(between) == 5
     assert not screens.play_race_results(matrix, lambda: None, date(2026, 12, 1), config)  # older than the days set
