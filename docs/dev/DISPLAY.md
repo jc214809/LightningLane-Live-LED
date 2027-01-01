@@ -6,7 +6,7 @@ Read before changing `disney.py`'s loop or `display/` outside characters (`docs/
 
 ## Main thread
 
-- **Main thread** (`disney.py`): castle fireworks intro (`display/fireworks/fireworks.py`) → optional trip countdown → per operating park: landmark → park title → ride screens, forever. `play_fireworks_show_if_due` cuts in before any screen with the castle fireworks for `FIREWORKS_SHOW_S` after tonight's show starts (`utils/special_events.py:fireworks_show()`, live showtimes via `parks/live.py:show_start_due`), once per performance.
+- **Main thread** (`disney.py`): castle fireworks intro (`display/fireworks/fireworks.py`) → optional trip countdown → a recent race result → per operating park: landmark → park title → ride screens, forever. `play_fireworks_show_if_due` cuts in before any screen with the castle fireworks for `FIREWORKS_SHOW_S` after tonight's show starts (`utils/special_events.py:fireworks_show()`, live showtimes via `parks/live.py:show_start_due`), once per performance.
 
 ## Display layer
 

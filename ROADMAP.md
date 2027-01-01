@@ -995,7 +995,7 @@ at EPCOT, the Goofy Challenge at Magic Kingdom and the Dopey Challenge at Hollyw
 characters, a hop, one of three transitions at random, then a card with the race's details. Still to check on a
 real board.
 
-Other runDisney weekends (Princess, Springtime Surprise) would work the same way; their
+Adding a race's landmark: `docs/dev/LANDMARKS.md`. Other runDisney weekends (Princess, Springtime Surprise) would work the same way; their
 dates change every year, so the entries need updating before each race.
 
 Later for the Caballeros: the Gran Fiesta Tour poster (`docs/references/Gran Fiesta Tour EPCOT poster.png`)
@@ -1155,8 +1155,10 @@ Maybe later: a "back up" alert.
 
 ## 21. Race results on the board
 
-Built: the settings page (#269), the race-day check (#270) and the board's screens
-(`docs/dev/DISPLAY.md`). Still to do: a check on a real board; characters for other weekends' races (`display/race_art.py`).
+Built: the settings page (#269), the race-day check (#270) and the board's screens (#271, then #274: time to
+read each screen, and #275: one race a pass with everyone who ran it; `docs/dev/DISPLAY.md`), with switches for the
+alerts and the search and a line saying what it's doing (#272, #277). Still to do: a check on a real board;
+characters for other weekends' races (`display/race_art.py`).
 
 After a race, the board shows the finish times of the runners it was given. Wanted:
 
@@ -1173,4 +1175,5 @@ the calls per day of the check.
 Decided 2027-01-01: each runner ticks the races they ran and only those are looked up; past races are fetched only
 by the page's button; a ticked race is checked on its own day until found, every 15 minutes. **Built:** the
 settings page (`/results`) and the saved file. **Built:** the race-day
-check and its Pushover message (`updater/race_watcher.py`). **To do:** the results screen (64x32 and 64x64). Open: a next-morning recheck, and whether the screen shows pace and place as well as the time.
+check and its Pushover message (`updater/race_watcher.py`), and the results screens (64x32 and 64x64), which show
+pace and places too. Open: a next-morning recheck.
