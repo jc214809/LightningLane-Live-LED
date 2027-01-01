@@ -3,8 +3,10 @@ page. It holds the runners, the races each one ran, the times found so far and h
 so the settings service and the board can both read it; the lookup itself is api/trackshack.py.
 
     {"days": 7,
-     "runners": [{"name": "First Last", "weekends": {"wd-2026": {"bib": "", "races": ["5k"]}}}],
-     "results": {"first last|wd-2026|5k": {"time": "51:15", "bib": "123", "place": 7}}}
+     "runners": [{"name": "First Last", "weekends": {"wd-2026": {"races": ["5k"], "bibs": {"5k": "123"}}}}],
+     "results": {"first last|wd-2026|5k": {"time": "51:15", "clock": "53:02", "bib": "123", "place": 7,
+                                         "division": "...", "division_place": 2,
+                                         "splits": [{"label": "3 Mile", "time": "29:10"}]}}}
 """
 
 import json
@@ -13,12 +15,24 @@ from datetime import date
 from utils import debug
 
 RESULTS_FILE = "race_results.json"
+WEEKENDS_FILE = "race_weekends.json"  # Track Shack's list, as api/trackshack.py last downloaded it
 DEFAULT_DAYS = 7
 MAX_DAYS = 365
 
-# The weekends a runner can tick, newest first. "code" and "year" are Track Shack's; a race is matched there by
-# its date. Add a weekend by adding an entry.
+# The weekends to offer until Track Shack's list has been downloaded (load_weekends). Nothing needs adding here: the
+# downloaded list replaces it. "code" and "year" are Track Shack's; a race is matched there by its date.
 WEEKENDS = (
+    {
+        "key": "wd-2026",
+        "code": "wd",
+        "year": 2026,
+        "name": "Wine & Dine 2026",
+        "races": (
+            ("5k", "5K", date(2026, 10, 23)),
+            ("10k", "10K", date(2026, 10, 24)),
+            ("half", "Half marathon", date(2026, 10, 25)),
+        ),
+    },
     {
         "key": "wdw-2027",
         "code": "wdw",
@@ -29,17 +43,6 @@ WEEKENDS = (
             ("10k", "10K", date(2027, 1, 8)),
             ("half", "Half marathon", date(2027, 1, 9)),
             ("marathon", "Marathon", date(2027, 1, 10)),
-        ),
-    },
-    {
-        "key": "wd-2026",
-        "code": "wd",
-        "year": 2026,
-        "name": "Wine & Dine 2026",
-        "races": (
-            ("5k", "5K", date(2026, 10, 23)),
-            ("10k", "10K", date(2026, 10, 24)),
-            ("half", "Half marathon", date(2026, 10, 25)),
         ),
     },
 )
@@ -64,7 +67,8 @@ def clean(data):
         for key, entry in weekends.items():
             if isinstance(entry, dict) and isinstance(entry.get("races"), list):
                 races = [r for r in entry["races"] if isinstance(r, str)]
-                kept[key] = {"bib": str(entry.get("bib") or ""), "races": races}
+                bibs = entry.get("bibs") if isinstance(entry.get("bibs"), dict) else {}
+                kept[key] = {"races": races, "bibs": {r: str(b) for r, b in bibs.items() if b}}
         runners.append({"name": runner["name"].strip(), "weekends": kept})
     results = data.get("results") if isinstance(data.get("results"), dict) else {}
     results = {k: v for k, v in results.items() if isinstance(v, dict) and isinstance(v.get("time"), str)}
@@ -81,3 +85,35 @@ def load_results(path=RESULTS_FILE):
     except (OSError, ValueError) as e:
         debug.warning(f"Can't read {path}, using no runners: {e}")
         return clean({})
+
+
+def _weekend_from(entry):
+    races = tuple((str(key), str(label), date.fromisoformat(day)) for key, label, day in entry["races"])
+    if not races:
+        raise ValueError("no races")
+    ids = {str(day): str(race_id) for day, race_id in entry.get("ids", {}).items()}
+    return {k: str(entry[k]) for k in ("key", "code", "name")} | {
+        "year": int(entry["year"]),
+        "races": races,
+        "ids": ids,
+    }
+
+
+def weekends_to_json(weekends):
+    return [w | {"races": [[key, label, day.isoformat()] for key, label, day in w["races"]]} for w in weekends]
+
+
+def load_weekends(path):
+    """(the weekends, oldest first; when they were downloaded, in epoch seconds). The built-in two and 0 when there's
+    no downloaded list, or it can't be read."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        weekends = tuple(_weekend_from(entry) for entry in data["weekends"])
+        fetched = float(data["fetched"])
+    except FileNotFoundError:
+        return WEEKENDS, 0.0
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        debug.warning(f"Can't read {path}, using the built-in weekends: {e}")
+        return WEEKENDS, 0.0
+    return (weekends, fetched) if weekends else (WEEKENDS, 0.0)

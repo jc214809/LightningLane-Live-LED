@@ -33,7 +33,7 @@ PRs go into `develop-beta`; a release is a `develop-beta` → `main` PR. Every P
 
 ## Never commit
 
-`config.json` (the live config; `config.json-example` is the template), `surprises.json`, `race_results.json`, `park_names.json`, `ride_names.json` (written beside config.json on a board), `sounds/*` other than its README, `.claude/settings.local.json` (personal permissions; the checked-in `.claude/settings.json` holds the SessionStart hook).
+`config.json` (the live config; `config.json-example` is the template), `surprises.json`, `race_results.json`, `race_weekends.json`, `park_names.json`, `ride_names.json` (written beside config.json on a board), `sounds/*` other than its README, `.claude/settings.local.json` (personal permissions; the checked-in `.claude/settings.json` holds the SessionStart hook).
 
 ## Architecture
 

@@ -1,0 +1,143 @@
+/* The Race results page only, after page_style.py's. */
+:root { --d5: #0b7a7a; --d10: #2459c9; --dh: #7b3fc4; --dm: #c0263c; --dx: var(--accent);
+  --c-time: #8a5a00; --c-pace: #0e6f91; --c-overall: #067647; --c-division: #a2470a; }
+@media (prefers-color-scheme: dark) { :root { --d5: #3ecfcf; --d10: #6ea8ff; --dh: #c58bff; --dm: #ff7a8a;
+  --c-time: #f2b84b; --c-pace: #7fe0ff; --c-overall: #7ee2a0; --c-division: #ffa970; } }
+.d5 { --c: var(--d5); } .d10 { --c: var(--d10); } .dh { --c: var(--dh); } .dm { --c: var(--dm); } .dx { --c: var(--dx); }
+
+.back { margin: 0 0 16px; }
+@media (min-width: 960px) { .back { display: none; } }
+.days { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 14px; font-weight: 550; }
+.days input[type=number] { width: 6em; margin: 0 6px; }
+.add-row-runner { margin-top: 20px; }
+.enter { position: absolute; left: -9999px; }
+
+/* A runner's card: a banner with the name, then results, or the editor when Edit is ticked. */
+.runner-head { display: flex; gap: 10px; align-items: center; padding: 14px 20px; border-radius: 13px 13px 0 0;
+  background: linear-gradient(120deg, var(--navy), var(--indigo)); border-bottom: 2px solid var(--gold); }
+.runner-head h2 { flex: 1; font-size: 20px; color: var(--gold-lt); }
+.edit-toggle { position: relative; cursor: pointer; }
+.edit-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.edit-toggle span { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, .3); color: var(--gold-lt); font-weight: 600; }
+.edit-toggle:hover span { background: rgba(255, 255, 255, .1); }
+.edit-toggle:has(input:focus-visible) span { box-shadow: 0 0 0 3px var(--gold); }
+.runner .done { height: 36px; background: var(--gold); color: var(--navy); }
+.runner:not(:has(.editing:checked)) .edit, .runner:not(:has(.editing:checked)) .done { display: none; }
+.runner:has(.editing:checked) .view, .runner:has(.editing:checked) .edit-toggle { display: none; }
+
+/* Results: a line per race, its distance's color down the left. */
+.view { padding: 14px 20px 18px; display: grid; gap: 20px; }
+.wk-title { display: flex; align-items: center; gap: 8px; }
+.wk-title h3 { font-size: 16px; color: var(--c-time); }
+.wk-dates { color: var(--text-3); font-size: 12.5px; margin: 0 0 8px; }
+.lines { display: grid; gap: 6px; }
+.line > summary, .line.head { display: grid; grid-template-columns: 1.4fr 1.1fr 1fr 1fr 1fr; gap: 8px;
+  align-items: center; padding: 10px 14px; }
+.line.head { padding: 0 14px 0 19px; font-size: 11px; font-weight: 650; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--text-3); }
+details.line { border: 1px solid var(--border); border-left: 5px solid var(--c); border-radius: 10px;
+  background: var(--surface-2); }
+details.line > summary { list-style: none; cursor: pointer; font-variant-numeric: tabular-nums; border-radius: 10px; }
+details.line > summary::-webkit-details-marker { display: none; }
+.line b { display: block; font-size: 17px; }
+.line small { display: block; color: var(--text-3); font-size: 12px; }
+.line .time { color: var(--c-time); } .line .time b { font-size: 23px; }
+.line .pace { color: var(--c-pace); }
+.line .overall { color: var(--c-overall); }
+.line .division { color: var(--c-division); }
+.top { display: inline-block; margin-top: 3px; padding: 0 6px; border-radius: 6px; font-style: normal; font-size: 11px;
+  font-weight: 700; background: color-mix(in srgb, currentColor 16%, transparent); }
+.found { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 8px 14px 12px;
+  border-top: 1px solid var(--border); }
+.found dt { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); }
+.found dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip-race { display: inline-block; justify-self: start; padding: 1px 12px; border-radius: 999px; font-size: 13px;
+  font-weight: 700; background: var(--c); color: var(--surface); }
+.wait { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border: 1px dashed var(--border-strong);
+  border-left: 5px solid var(--c); border-radius: 10px; color: var(--text-2); }
+.wait em { margin-left: auto; padding: 1px 10px; border-radius: 6px; font-style: normal; font-weight: 650;
+  background: color-mix(in srgb, currentColor 14%, transparent); }
+.wait .soon { color: var(--d10); } .wait .miss { color: var(--warn); }
+.empty { color: var(--text-3); margin: 0; }
+@media (max-width: 640px) {
+  .view { padding: 12px; }
+  .line.head { display: none; }
+  .line > summary { grid-template-columns: 1.3fr 1fr 1fr; padding: 10px; }
+  .line .overall { grid-column: 2; } .line .division { grid-column: 3; }
+  .line .overall::before, .line .division::before { content: attr(data-label); display: block; font-size: 10px;
+    font-weight: 650; text-transform: uppercase; color: var(--text-3); }
+}
+
+/* Editing */
+.who { display: flex; gap: 16px; align-items: flex-end; padding: 16px 20px 0; flex-wrap: wrap; }
+.runner-name { flex: 1; min-width: 180px; max-width: 420px; }
+.remove-runner { position: relative; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 40px;
+  padding: 0 10px; border-radius: 9px; color: var(--text-3); cursor: pointer; }
+.remove-runner:hover { color: var(--bad); background: var(--bad-bg); }
+.remove-runner input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.remove-runner:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent); }
+.runner:has(.remove-runner input:checked) { display: none; }
+.weekends { display: grid; gap: 14px; padding: 16px 20px; }
+.weekend { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.weekend-top { display: flex; align-items: center; gap: 8px; padding-right: 10px; }
+.weekend-head { flex: 1; display: flex; align-items: center; gap: 12px; padding: 14px; font-weight: 600; cursor: pointer; }
+.weekend-dates { display: block; font-weight: 400; font-size: 13px; color: var(--text-3); }
+.drop-weekend { flex: none; height: 34px; padding: 0 10px; gap: 6px; background: transparent; color: var(--text-3);
+  font-weight: 500; font-size: 14px; }
+.drop-weekend:hover { color: var(--bad); background: var(--bad-bg); }
+.drop-weekend svg { width: 15px; height: 15px; }
+.weekend-body { padding: 0 14px 10px; }
+.weekend:not(:has(.weekend-on:checked)) .weekend-body { display: none; }
+.weekend:has(.weekend-on:checked) { border-color: var(--accent); }
+.races { display: grid; }
+.race-row { display: grid; grid-template-columns: 170px 110px minmax(0, 1fr); gap: 8px 16px; align-items: center;
+  padding: 8px 0; border-top: 1px solid var(--border); }
+.race { position: relative; justify-self: start; display: inline-flex; align-items: center; min-height: 34px;
+  padding: 2px 14px; border-radius: 999px; border: 2px solid var(--c); cursor: pointer; font-weight: 650; }
+.race input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.race:has(input:checked) { background: var(--c); color: var(--surface); }
+.race:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent); }
+.race-date { color: var(--text-2); font-size: 13.5px; }
+.bib { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.bib input[type=text] { height: 34px; max-width: 140px; }
+.race-row:not(:has(.race input:checked)) .bib { visibility: hidden; }
+.add-weekend { display: block; max-width: 420px; }
+
+/* Several runners with one name */
+.people { margin: 0; padding: 0; border: 0; display: grid; gap: 6px; min-width: 0; }
+.people legend { padding: 0 0 6px; font-size: 13px; font-weight: 650; color: var(--warn); }
+.person { height: auto; min-height: 44px; justify-content: flex-start; flex-wrap: wrap; gap: 4px 16px; padding: 8px 14px;
+  text-align: left; font-weight: 500; font-size: 14px; color: var(--text); background: var(--surface);
+  border-color: var(--border-strong); }
+.person:hover { border-color: var(--accent); background: var(--accent-soft); }
+.person .pick { margin-left: auto; color: var(--accent); font-weight: 650; }
+
+/* The info mark: tap for what the numbers mean. */
+.about > summary { list-style: none; cursor: pointer; display: inline-flex; border-radius: 50%; color: var(--accent); }
+.about > summary::-webkit-details-marker { display: none; }
+.about svg { width: 15px; height: 15px; }
+.about dl { position: fixed; z-index: 30; left: 16px; right: 16px; bottom: 84px; max-width: 420px; margin: 0 auto;
+  padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--accent);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .35); font-size: 13.5px; line-height: 1.4; max-height: 60vh; overflow-y: auto; }
+.about dt { font-weight: 700; } .about dd { margin: 0 0 8px; color: var(--text-2); }
+
+/* What a save or fetch said: pinned under the top bar, so it shows wherever the page is scrolled to. */
+.toasts { position: fixed; z-index: 40; top: 68px; left: 16px; right: 16px; max-width: 560px; margin: 0 auto;
+  max-height: 45vh; overflow-y: auto; }
+.toasts .notice { box-shadow: 0 8px 28px rgba(0, 0, 0, .35); margin-bottom: 8px; cursor: pointer; }
+
+/* A phone, editing: race, bib and date on one line. Last, to win over the rules above. */
+@media (max-width: 640px) {
+  .who { padding: 12px 12px 0; }
+  .weekends { padding: 12px 10px; }
+  .weekend-head { padding: 12px 10px; }
+  .weekend-body { padding: 0 10px 10px; }
+  .race-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }
+  .race { padding: 2px 10px; font-size: 14px; }
+  .race-row .bib { grid-column: 2; grid-row: 1; justify-self: center; font-size: 0; gap: 0; }
+  .race-row .bib input[type=text] { width: 68px; padding: 0 8px; font-size: 14px; }
+  .race-date { grid-column: 3; grid-row: 1; justify-self: end; font-size: 12.5px; white-space: nowrap; }
+}
+.wait > span:not(.chip-race) { white-space: nowrap; }
+.savebar-in > button { margin-left: auto; }  /* bottom right on a phone too, where the note is hidden */

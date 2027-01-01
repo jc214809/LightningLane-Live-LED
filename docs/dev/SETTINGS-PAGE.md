@@ -16,7 +16,20 @@ python3 tools/build_settings_art.py
 ## Race results (`/results`)
 
 `settings_page/results_page.py` and `results_form.py` save runners, their ticked races and the display days to
-`race_results.json` beside `config.json` (`utils/race_results.py`, which also lists the weekends). "Save and fetch
-results" looks up ticked, already-run races with no saved time through `api/trackshack.py` (unpublished endpoints,
-so every failure is a message). A saved time is never fetched again; changing a bib drops that weekend's times.
-No restart is needed, and no JavaScript.
+`race_results.json` beside `config.json` (`utils/race_results.py`). "Save and fetch
+times" looks up ticked, already-run races with no saved time through `api/trackshack.py` (unpublished endpoints,
+so every failure is a message). A saved time is never fetched again; unticking a race, or changing its bib (each race has its own), drops that race's time.
+No restart is needed. Each runner is a card (at most 10) with a switch per weekend; a switched-off weekend's races
+and bibs are dropped on save, and found times with them. Weekends and races show oldest first with their dates, each found race with everything kept
+from Track Shack (times, places, finisher counts for the race and the division, division, bib, splits). The info marks' wording was read off
+results, as Track Shack defines nothing. `results.js` adds and removes cards (without it, a spare blank card
+and the Remove checkbox do the same), and `results.css` is this page's own CSS (`document(style=...)`).
+
+The weekends on offer are Track Shack's own list (`api/trackshack.py:fetch_weekends`, two requests), kept in
+`race_weekends.json` and downloaded again after a week; `utils/race_results.py:WEEKENDS` stands in until the first
+download. When several runners have the name, each is listed under the race (not saved) with a "This is me" button, which
+posts `pick_…` for that bib and fetches. A saved runner's card shows their own weekends (a new card, the ones still to come), each with Remove; the
+rest are under "Add a weekend".
+A saved runner's card shows results (`results_view.py`: a table per weekend, colored by distance, pace and "Top %"
+worked out from the saved numbers). Edit is a hidden checkbox (no script needed) that swaps in the name, weekends,
+races and bibs; Done saves the page.
