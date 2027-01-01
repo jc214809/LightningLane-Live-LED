@@ -87,20 +87,18 @@ def _runner(i, runner, results, weekends, today, choices):
 
 
 def _notify(on, ready):
-    """The race-day notifications: what the board does on race day, and the button. ready: Pushover is set up,
+    """The race-day notifications: a switch, which is a button that saves the page. ready: Pushover is set up,
     without which there's nothing to turn on."""
-    action, label = ("notify_off", "Turn off race notifications") if on else ("notify_on", "Enable race notifications")
-    state = ('<span class="pill ok">On</span>' if on else '<span class="pill">Off</span>') if ready else ""
+    action = "notify_off" if on else "notify_on"
     needs = "" if ready else '<span class="hint">Needs Pushover: <a href="/#phone">set it up</a> first.</span>'
     return (
-        f'<div class="notify"><h3>Race day notifications {state}</h3>'
-        "<p>On a race day the board looks for your ticked races by itself, every 15 minutes from 6 AM, and saves "
-        "each time once it's posted. That happens with or without notifications.</p>"
-        "<p>Turn notifications on to get a Pushover message on your phone <strong>when a time is posted</strong>, "
-        "and when <strong>more than one runner has your name</strong>, so you can open this page and pick "
-        "yourself.</p>"
-        f'<button type="submit" class="secondary" name="action" value="{action}"{"" if ready else " disabled"}>'
-        f"{label}</button>{needs}</div>"
+        '<div class="notify"><h3>Race day notifications</h3><div class="notify-row"><div>'
+        '<span class="label" id="notify-label">Pushover alerts</span>'
+        "<p>A message when a time is posted, or when more than one runner has your name. The board looks for times "
+        f"on race day either way.</p>{needs}</div>"
+        f'<button type="submit" class="switch" role="switch" aria-checked="{"true" if on and ready else "false"}" '
+        f'aria-labelledby="notify-label" name="action" value="{action}"{"" if ready else " disabled"}></button>'
+        "</div></div>"
     )
 
 
