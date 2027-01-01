@@ -215,6 +215,21 @@ def test_a_day_that_lists_several_landmarks_picks_one_each_showing():
     assert picks == {"PenguinWaitersHalfLandmark", "GrumpyTwoCourseLandmark"}
 
 
+@pytest.mark.parametrize(
+    "day, park, landmark",
+    [
+        ("2027-01-07", "EPCOT", "Pluto5KLandmark"),
+        ("2027-01-08", "EPCOT", "ChipAndDale10KLandmark"),
+        ("2027-01-09", "EPCOT", "DonaldAndDaisyHalfLandmark"),
+        ("2027-01-10", "EPCOT", "MickeyAndMinnieMarathonLandmark"),
+        ("2027-01-10", "Magic Kingdom Park", "GoofyChallengeLandmark"),
+        ("2027-01-10", "Disney's Hollywood Studios", "DopeyChallengeLandmark"),
+    ],
+)
+def test_marathon_weekend_has_a_landmark_each_race_day(day, park, landmark):
+    assert dated_landmark({"name": park, "timezone": ET}, et(f"{day} 09:00")) == landmark
+
+
 def test_every_dated_landmark_entry_is_a_real_date():
     for entry in DATED_LANDMARKS:
         datetime.strptime(entry["date"], "%Y-%m-%d")

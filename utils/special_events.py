@@ -58,6 +58,13 @@ DATED_LANDMARKS = [
     {"date": "2026-10-24", "park": "epcot", "landmark": "ThreeCaballeros10KLandmark"},  # Wine & Dine 10K
     # The half marathon and the Two Course Challenge (10K + half) finish the same day.
     {"date": "2026-10-25", "park": "epcot", "landmark": ["PenguinWaitersHalfLandmark", "GrumpyTwoCourseLandmark"]},
+    # Marathon Weekend 2027 (display/landmarks/marathon.py). Sunday's three are spread over three parks.
+    {"date": "2027-01-07", "park": "epcot", "landmark": "Pluto5KLandmark"},
+    {"date": "2027-01-08", "park": "epcot", "landmark": "ChipAndDale10KLandmark"},
+    {"date": "2027-01-09", "park": "epcot", "landmark": "DonaldAndDaisyHalfLandmark"},
+    {"date": "2027-01-10", "park": "epcot", "landmark": "MickeyAndMinnieMarathonLandmark"},
+    {"date": "2027-01-10", "park": "magic kingdom", "landmark": "GoofyChallengeLandmark"},
+    {"date": "2027-01-10", "park": "hollywood studios", "landmark": "DopeyChallengeLandmark"},
 ]
 
 # A special event we can't name gets a white star.

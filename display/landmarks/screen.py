@@ -6,6 +6,14 @@ from display.display import get_text_width, loaded_fonts
 from display.landmarks.castle import CastleLandmark
 from display.landmarks.grumpy import GrumpyTwoCourseLandmark  # noqa: F401  likewise
 from display.landmarks.jollywood_tower import JollywoodTowerLandmark  # noqa: F401  likewise
+from display.landmarks.marathon import (  # noqa: F401  likewise
+    ChipAndDale10KLandmark,
+    DonaldAndDaisyHalfLandmark,
+    DopeyChallengeLandmark,
+    GoofyChallengeLandmark,
+    MickeyAndMinnieMarathonLandmark,
+    Pluto5KLandmark,
+)
 from display.landmarks.penguin_waiters import PenguinWaitersHalfLandmark  # noqa: F401  likewise
 from display.landmarks.pumpkins import FriendlyJackOLanternLandmark, ScaryJackOLanternLandmark  # noqa: F401  looked up by class name for parties (landmark_for)
 from display.landmarks.santa_train import SantaTrainLandmark  # noqa: F401  looked up by class name for its party (landmark_for)
