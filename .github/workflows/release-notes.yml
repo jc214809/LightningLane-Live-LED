@@ -27,3 +27,27 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_HEAD: ${{ github.event.pull_request.head.ref }}
         run: python -m self_update.release_notes
+
+  # Code that changes without its docs fails here (tools/check_pr_docs.py).
+  docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check code changes come with documentation
+        shell: bash  # pipefail: a failed file listing fails the job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref }}
+        run: gh api --paginate "repos/$PR/files" -q '.[].filename' | python -m tools.check_pr_docs

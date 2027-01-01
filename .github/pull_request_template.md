@@ -14,4 +14,5 @@
 
 ## Docs
 <!-- Which docs/dev notes (see CLAUDE.md's Topic notes), README sections or screenshots this updated,
-     or "None needed" and why. A change to an area updates that area's note in the same PR. -->
+     or "None needed: <why>" (CI requires one of the two for a code change). A change to an area updates that
+     area's note in the same PR. -->

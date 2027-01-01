@@ -37,7 +37,7 @@ PRs go into `develop-beta`; a release is a `develop-beta` → `main` PR. Every P
 
 ## Architecture
 
-A continuous display loop that fetches Disney World wait times and renders them on an RGB LED matrix (64x32 and 64x64 boards). Threads: the **main thread** (`disney.py`: fireworks intro, trip countdown, then per operating park its landmark, title and ride screens, forever), the **REST thread** (`updater/data_updater.py`, every 5 min, always running as the backstop) and, with a real API key, the **WebSocket thread** (`updater/websocket_updater.py`, live ThemeParks.wiki updates), plus the race-day check (`updater/race_watcher.py`). Details: `docs/dev/LIVE-DATA.md` and `docs/dev/DISPLAY.md`.
+A continuous display loop that fetches Disney World wait times and renders them on an RGB LED matrix (64x32 and 64x64 boards). Threads: the **main thread** (`disney.py`: fireworks intro, trip countdown, a race result, then per operating park its landmark, title and ride screens, forever), the **REST thread** (`updater/data_updater.py`, every 5 min, always running as the backstop) and, with a real API key, the **WebSocket thread** (`updater/websocket_updater.py`, live ThemeParks.wiki updates), plus the race-day check (`updater/race_watcher.py`). Details: `docs/dev/LIVE-DATA.md` and `docs/dev/DISPLAY.md`.
 
 Rules that bite everywhere:
 - Mutations of `parks_data` (WS and REST threads) hold `updater/shared.py:parks_data_lock`, but only for in-memory writes, never across HTTP calls. The display thread reads without locking, by design.
@@ -63,7 +63,7 @@ Rules that bite everywhere:
 
 ## Topic notes
 
-Read the note before changing its area; update it in the same PR.
+Read the note before changing its area; update it in the same PR, and the README too if someone using a board would notice. CI's `docs` job fails a PR that changes code but no `.md` file, unless its `## Docs` section says `None needed: <why>`.
 
 | Area | Note |
 |---|---|
@@ -82,9 +82,9 @@ Read the note before changing its area; update it in the same PR.
 ## File map
 
 - `disney.py`: entry point and display loop (`PARK_REVEALS`, `SURPRISES`, `RIDE_VISITORS`); `cli.py`: flags and Pi model defaults; `version.py`
-- `api/`: ThemeParks.wiki and weather fetching
+- `api/`: ThemeParks.wiki, weather and Track Shack (race results) fetching
 - `parks/`: decisions over park data (operating, live showtimes, names); `utils/names.py` holds the cleaning helpers it re-exports
-- `updater/`: live data threads (REST, WebSocket); not `self_update/`
+- `updater/`: live data threads (REST, WebSocket), the race-day check, ride-down news; not `self_update/`
 - `display/`: screens, `animation/` (transitions and characters), `landmarks/`, `fireworks/` (shows; `fireworks/effects/` the synced shows' scene looks), badges
 - `driver/`: rgbmatrix or the emulator
 - `utils/`: config, special events, trips, sound, surprises, heartbeat, brightness, debug logging
