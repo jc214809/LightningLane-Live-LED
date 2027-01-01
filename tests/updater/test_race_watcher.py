@@ -82,8 +82,12 @@ def test_no_message_when_the_button_is_off(board, monkeypatch):
 def test_the_button_is_off_until_pushover_is_set_up():
     empty = race_results.clean({})
     assert 'value="notify_on" disabled' in results_page(empty)
-    assert 'value="notify_on">Enable race notifications' in results_page(empty, pushover=True)
-    assert 'value="notify_off"' in results_page(empty | {"notify": True}, pushover=True)
+    assert 'aria-checked="false" aria-labelledby="notify-label" name="action" value="notify_on">' in results_page(
+        empty, pushover=True
+    )
+    assert 'aria-checked="true" aria-labelledby="notify-label" name="action" value="notify_off">' in results_page(
+        empty | {"notify": True}, pushover=True
+    )
 
 
 def test_a_failing_check_does_not_end_the_thread(monkeypatch):
