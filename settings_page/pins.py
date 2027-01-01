@@ -36,6 +36,13 @@ class PinGate:
         with self._lock:
             return self._show(self.clock())
 
+    def send_wait(self):
+        """Seconds until a PIN can be sent to the phone again, 0 once it can."""
+        with self._lock:
+            if self._last_send is None:
+                return 0
+            return max(0.0, SEND_EVERY_S - (self.clock() - self._last_send))
+
     def send_pin(self, send):
         """Put a PIN on the board as show_pin does, and send it to a phone with send(pin, seconds
         left). "sent"; "wait" (one went less than SEND_EVERY_S ago); "used" (the PIN is out of

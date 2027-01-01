@@ -8,6 +8,7 @@ landmark pictures), cards/ (one module per card), page_style.py and page_script.
 the page has always had, so callers and tests keep importing from here.
 """
 
+import math
 from html import escape
 
 from settings_page.cards.board_now import _board_now_card
@@ -207,9 +208,11 @@ def settings_page(  # noqa: PLR0913
     return document("Board settings", body, SCRIPT, board=board)
 
 
-def pin_page(shown_s=None, wrong=False, board=None, phone=False, sent=None, signed_out=False):
+def pin_page(shown_s=None, wrong=False, board=None, phone=False, sent=None, signed_out=False, wait_s=0):
     """The sign-in page on the home network. shown_s: a PIN is on the board for this long.
-    phone: offer to send it by Pushover; sent: how that went, one of SENT. signed_out: just signed out."""
+    phone: offer to send it by Pushover; sent: how that went, one of SENT. signed_out: just signed out.
+    wait_s: seconds until it can be sent again; the script counts them down on the button."""
+    wait = math.ceil(wait_s)
     status = ""
     if signed_out:
         status = _notice("good", "Signed out. This browser needs a new PIN to change settings.")
@@ -218,7 +221,11 @@ def pin_page(shown_s=None, wrong=False, board=None, phone=False, sent=None, sign
     elif sent == "sent":
         status = _notice("good", "The PIN is on its way to your phone. It's on the board too.")
     elif sent == "wait":
-        status = _notice("warn", "A PIN went out less than a minute ago: check your phone, or try again in a minute.")
+        status = _notice(
+            "warn",
+            'A PIN went out less than a minute ago: check your phone, or try again <span id="send-wait">in a minute</span>.',
+            "note",  # not "status": a screen reader would read every second of the countdown
+        )
     elif sent == "used":
         status = _notice("bad", "That PIN is out of tries. Ask for a new one in a couple of minutes.", "alert")
     elif sent == "failed":
@@ -238,8 +245,9 @@ def pin_page(shown_s=None, wrong=False, board=None, phone=False, sent=None, sign
         f'<div class="buttons"><form method="post" action="/pin/show"><button type="submit" class="secondary">'
         f"{icon('board')}Show a PIN on the board</button></form>"
         + (
-            f'<form method="post" action="/pin/send"><button type="submit" class="secondary">{icon("phone")}'
-            "Send the PIN to my phone</button></form>"
+            '<form method="post" action="/pin/send"><button type="submit" class="secondary"'
+            + (f' data-wait="{wait}"' if wait else "")
+            + f">{icon('phone')}Send the PIN to my phone</button></form>"
             if phone
             else ""
         )

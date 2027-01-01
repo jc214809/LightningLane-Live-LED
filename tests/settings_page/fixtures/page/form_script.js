@@ -52,4 +52,20 @@ document.addEventListener('submit', async e => {
     alert("That didn't reach the board: check the connection and try again.");
   }
 });
+
+const send = document.querySelector('button[data-wait]');
+if (send) {
+  const label = send.innerHTML;
+  const until = Date.now() + send.dataset.wait * 1000;
+  const said = document.getElementById('send-wait');  // only on the "a PIN went out" notice
+  const tick = () => {
+    const left = Math.ceil((until - Date.now()) / 1000);
+    send.disabled = left > 0;
+    if (left > 0) send.textContent = `Send again in ${left} s`;
+    else { send.innerHTML = label; clearInterval(timer); }
+    if (said) said.textContent = left > 0 ? `in ${left} second${left === 1 ? '' : 's'}` : 'now';
+  };
+  const timer = setInterval(tick, 250);
+  tick();
+}
 }

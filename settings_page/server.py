@@ -387,7 +387,6 @@ class Handler(ResultsRoutes, BaseHTTPRequestHandler):
         # "?wrong", "?shown", "?sent=...", "?signedout", "?saved=...", "?update=..."
         query = parse_qs(url.query, keep_blank_values=True)
         if not self._allowed():
-            sent = query.get("sent", [None])[0]
             return self._send(
                 200,
                 page.pin_page(
@@ -395,8 +394,9 @@ class Handler(ResultsRoutes, BaseHTTPRequestHandler):
                     "wrong" in query,
                     board_name(),
                     bool(self.settings.pushover_keys()),
-                    sent if sent in page.SENT else None,
+                    query.get("sent", [None])[0],  # one pin_page doesn't know says nothing
                     "signedout" in query,
+                    self.settings.gate.send_wait(),
                 ),
             )
         saved = query.get("saved", [None])[0]
