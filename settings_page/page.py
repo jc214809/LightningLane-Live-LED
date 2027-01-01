@@ -24,6 +24,7 @@ from settings_page.cards.panel import (  # noqa: F401  (re-exported)
     panel_card,
 )
 from settings_page.cards.parks import _park_chip, parks_card  # noqa: F401  (re-exported)
+from settings_page.cards.results import results_card
 from settings_page.cards.shows import shows_card
 from settings_page.cards.sound import sound_card
 from settings_page.cards.surprises import surprises_card, testing_card
@@ -94,6 +95,7 @@ SECTIONS = (  # id, nav title, icon
     ("display", "Display", "sun"),
     ("shows", "Fireworks shows", "sparkle"),
     ("surprises", "Surprise characters", "sparkle"),
+    ("results", "Race results", "flask"),
     ("testing", "Testing", "flask"),
     ("advanced", "Advanced", "sliders"),
 )
@@ -116,9 +118,12 @@ def _top(problems, saved, hotspot, note):
     )
 
 
+OWN_PAGES = ("surprises", "results")
+
+
 def _toc():
     return "".join(
-        f'<a href="{"/surprises" if sid == "surprises" else "#" + sid}">{icon(glyph)}{escape(title)}</a>'
+        f'<a href="{"/" + sid if sid in OWN_PAGES else "#" + sid}">{icon(glyph)}{escape(title)}</a>'
         for sid, title, glyph in SECTIONS
     )
 
@@ -148,6 +153,7 @@ def _cards(config, sound_cards, park_names, panel, today):
             display_card(config, blanks),
             shows_card(config),
             surprises_card(),
+            results_card(),
             testing_card(config),
             advanced_card(config, blanks),
         )

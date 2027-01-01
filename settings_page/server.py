@@ -36,9 +36,11 @@ from settings_page.form import (
     panel_choices,
     snapshot_surprises,
     volume_from_form,
+    volume_only,
 )
 from settings_page.park_names import ParkNames
 from settings_page.pins import PIN_SHOWN_S, SESSION_S, PinGate
+from settings_page.results_routes import ResultsRoutes, results_path
 from settings_page.ride_names import RideNames
 from settings_page.updates import STARTS, Updates
 from utils import debug, pushover
@@ -98,6 +100,7 @@ class Settings:
         self.config_path, self.restart_unit, self.cards_file = config_path, restart_unit, cards_file
         self.heartbeat_file = heartbeat_file  # None: utils/heartbeat.py's HEARTBEAT_FILE
         self.surprises_path = os.path.join(os.path.dirname(os.path.abspath(config_path)), SURPRISES_FILE)
+        self.results_path = results_path(config_path)
         self.model_file, self.send_pushover = model_file, send_pushover
         self.gate = gate or PinGate()
         self.park_names = park_names or ParkNames(
@@ -228,7 +231,7 @@ class Settings:
         return [f"plughw:CARD={name},DEV=0" for name in re.findall(r"^\s*\d+\s+\[(\S+)\s*\]", text, re.M)]
 
 
-class Handler(BaseHTTPRequestHandler):
+class Handler(ResultsRoutes, BaseHTTPRequestHandler):
     settings: Settings  # set on the subclass make_server builds
     timeout = 15  # a client that stalls mid-request doesn't hold a thread
 
@@ -352,6 +355,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _board_name(self):
+        return board_name()
+
     def _surprises_page(self, problems=(), saved=None, data=None, imported=None):
         data = data if data is not None else load_surprises(self.settings.surprises_path)
         rides, busy, hotspot = self.settings.rides(), self.settings.updates.running(), self._in_setup()
@@ -374,6 +380,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._redirect("/")
             saved = parse_qs(url.query).get("saved", [None])[0]
             return self._send(200, self._surprises_page(saved=saved if saved in page.SAVED else None))
+        if url.path == "/results":
+            return self._get_results(url)
         if url.path != "/":
             return self._send(404, page.message_page("Not found", "There's nothing at this address."))
         # "?wrong", "?shown", "?sent=...", "?signedout", "?saved=...", "?update=..."
@@ -554,6 +562,7 @@ class Handler(BaseHTTPRequestHandler):
     SIGNED_IN_POSTS = {
         "/save": _save,
         "/surprises": _save_surprises,
+        "/results": ResultsRoutes._save_results,
         "/surprises/export": _export_surprises,
         "/surprises/import": _import_surprises,
         "/volume": _volume,
@@ -561,21 +570,6 @@ class Handler(BaseHTTPRequestHandler):
         "/update/start": _start_update,
         "/update/rollback": _start_rollback,
     }
-
-
-def volume_only(old, new):
-    """True if the only change from old to new config is sound.volume."""
-
-    def without_volume(config):
-        config = dict(config)
-        if isinstance(config.get("sound"), dict):
-            config["sound"] = {k: v for k, v in config["sound"].items() if k != "volume"}
-        return config
-
-    def volume(config):
-        return (config.get("sound") or {}).get("volume") if isinstance(config.get("sound"), dict) else None
-
-    return volume(old) != volume(new) and without_volume(old) == without_volume(new)
 
 
 def board_name():
