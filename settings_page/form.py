@@ -475,3 +475,18 @@ def _apply_force_surprise(new, form, problems):
         problems.append(f"Surprise on every ride screen: {surprise!r} isn't a character.")
     else:
         new["force_surprise"] = surprise
+
+
+def volume_only(old, new):
+    """True if the only change from old to new config is sound.volume."""
+
+    def without_volume(config):
+        config = dict(config)
+        if isinstance(config.get("sound"), dict):
+            config["sound"] = {k: v for k, v in config["sound"].items() if k != "volume"}
+        return config
+
+    def volume(config):
+        return (config.get("sound") or {}).get("volume") if isinstance(config.get("sound"), dict) else None
+
+    return volume(old) != volume(new) and without_volume(old) == without_volume(new)

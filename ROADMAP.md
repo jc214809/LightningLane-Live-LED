@@ -1166,3 +1166,8 @@ After a race, the board shows the finish times of the runners it was given. Want
 
 `tools/race_results.py` already does the lookup. Before building, work out the weekend's Track Shack code and
 the calls per day of the check.
+
+Decided 2027-01-01: each runner ticks the races they ran and only those are looked up; past races are fetched only
+by the page's button; a ticked race is checked on its own day until found, every 15 minutes. **Built:** the
+settings page (`/results`) and the saved file. **To do:** the race-day check and the results screen (64x32 and
+64x64). Open: a next-morning recheck, and whether the screen shows pace and place as well as the time.
