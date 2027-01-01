@@ -144,6 +144,17 @@ input:focus, select:focus { outline: none; border-color: var(--accent); box-shad
 .switch:checked::after { transform: translateX(18px); }
 .switch:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent); }
 
+/* Ride-down alerts: the switch and its screens in one box */
+.ride-group { border: 1px solid var(--border-strong); border-radius: 12px; margin-top: 8px; overflow: hidden; }
+.ride-group > .field { border: 0; background: var(--surface-2); padding: 14px; }
+.ride-screens { padding: 2px 14px 10px 28px; border-top: 1px solid var(--border); }
+.ride-screen { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; }
+.ride-screen .led { padding: 4px; border-radius: 7px; }
+.ride-screen .led img { width: 104px; height: 52px; }
+.ride-screen-text label { font-weight: 550; display: block; }
+.ride-screen-text .hint { display: block; margin-top: 0; }
+.ride-group:has(#ride_down_alerts:not(:checked)) .ride-screens { display: none; }
+
 /* Park chips, numbered in the order the board shows them */
 .park-chips { list-style: none; margin: 0; padding: 16px 0 4px; display: flex; flex-wrap: wrap; gap: 8px;
   counter-reset: park; }

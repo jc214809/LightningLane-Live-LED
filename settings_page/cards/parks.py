@@ -10,6 +10,7 @@ from settings_page.markup import (
     _json_for_script,
     _section,
     _switch,
+    _switch_input,
     icon,
     landmark_src,
     landmarks,
@@ -38,17 +39,45 @@ def _park_chip(name, unknown=False):
     )
 
 
-def _ride_screen_switches(config):
-    """A switch for each ride-down screen, all on unless config.json says otherwise."""
-    saved = sub_dict(config, "ride_down_screens")
-    groups = (
-        (RIDE_DOWN_FULL_SCREENS, "Full screen between two rides, one picked at random from those on."),
-        (RIDE_DOWN_STRIPS, "A strip along the bottom, for several rides down at once."),
+# What each ride-down screen does, beside its GIF (tools/build_ride_down_gifs.py records them).
+RIDE_SCREEN_NOTES = {
+    "lights_out": "The ride's screen flickers off, then its name comes back with DOWN.",
+    "news_desk": "Doors slam shut on Breaking News, over a ticker.",
+    "station_board": "Split flaps rattle into the ride's name and DOWN.",
+    "extra_edition": "A newspaper spins in and gets a DOWN stamp.",
+    "monorail": "A train drives the news along the bottom.",
+    "news_crawl": "A sports-style ticker, in each park's colour.",
+}
+
+
+def _ride_screen_row(name, label, on):
+    """One screen: what it looks like, what it does, and its switch."""
+    field, picture = f"ride_screen_{name}", f"/static/ride-down-{name.replace('_', '-')}.gif"
+    return (
+        f'<div class="ride-screen"><span class="led"><img src="{picture}" alt="" width="64" height="32" loading="lazy">'
+        f'</span><span class="ride-screen-text"><label for="{field}">{escape(label)}</label>'
+        f'<span class="hint">{escape(RIDE_SCREEN_NOTES[name])}</span></span>{_switch_input(field, on)}</div>'
     )
-    return '<input type="hidden" name="ride_screens_shown" value="1">' + "".join(
-        _switch(f"ride_screen_{name}", label, saved.get(name) is not False, hint if i == 0 else "")
-        for screens, hint in groups
-        for i, (name, label) in enumerate(screens.items())
+
+
+def _ride_alerts_group(config):
+    """The Ride-down alerts switch and its screens as one box (they are one setting): a switch for each screen, all on unless
+    config.json says otherwise. The screens show only while the alerts are on."""
+    saved = sub_dict(config, "ride_down_screens")
+    main = _switch(
+        "ride_down_alerts",
+        "Ride-down alerts",
+        config.get("ride_down_alerts", True) is not False,
+        "When a ride goes down, the board says so with one of these, picked at random. When several go down at "
+        "once, the Monorail or Ticker carries them together, if on.",
+    )
+    screens = "".join(
+        _ride_screen_row(n, label, saved.get(n) is not False)
+        for n, label in {**RIDE_DOWN_FULL_SCREENS, **RIDE_DOWN_STRIPS}.items()
+    )
+    return (
+        f'<div class="ride-group">{main}<div class="ride-screens">'
+        f'<input type="hidden" name="ride_screens_shown" value="1">{screens}</div></div>'
     )
 
 
@@ -86,14 +115,7 @@ def parks_card(config, park_names):
                 else "The list of parks hasn't loaded yet (the board needs the internet for it): type the name "
                 "exactly as ThemeParks.wiki has it.",
             )
-            + _switch(
-                "ride_down_alerts",
-                "Ride-down alerts",
-                config.get("ride_down_alerts", True) is not False,
-                "When a ride goes down, the board says so between two rides. Several at once share a strip "
-                "along the bottom.",
-            )
-            + _ride_screen_switches(config)
+            + _ride_alerts_group(config)
         ),
         "pin",
     )

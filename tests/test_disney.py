@@ -1263,7 +1263,7 @@ def _ride_news(monkeypatch, *batches):
         disney, "FULL_SCREENS", {"test": (lambda ride, park: lambda canvas, t: (ride["name"], park), 11)}
     )
     monkeypatch.setattr(disney, "draw_attraction_frame", lambda canvas, ride, t, expected: ride["name"])
-    monkeypatch.setattr(disney, "ride_alerts", frozenset({"test"}))  # the fakes' name, full screen and strip
+    monkeypatch.setattr(disney, "ride_alerts", frozenset({"test", "train"}))  # the fake screen and the fake strip
     return waiting
 
 
@@ -1295,7 +1295,8 @@ class FakeMonorail:
 @pytest.fixture
 def monorail(monkeypatch):
     FakeMonorail.made = []
-    monkeypatch.setattr(disney, "STRIPS", {"test": FakeMonorail})
+    monkeypatch.setattr(disney, "STRIPS", {"train": FakeMonorail})
+    monkeypatch.setattr(disney.random, "choice", lambda names: names[0])
     monkeypatch.setattr(disney.random, "random", lambda: 1.0)
     return FakeMonorail.made
 
@@ -1351,7 +1352,7 @@ def test_every_full_screen_can_be_picked(monkeypatch, screens):
     monkeypatch.setattr(disney.random, "choice", lambda names: picked.append(names) or names[0])
     _ride_news(monkeypatch, ["Space Mountain"])
     disney.announce_rides_down(FakeMatrix(), [])
-    assert picked == [["test"]]
+    assert picked == [["test"], ["test"]]  # from every screen on, then the full screen for each ride
     from display.ride_down import FULL_SCREENS, STRIPS
 
     assert set(FULL_SCREENS) == {"lights_out", "news_desk", "station_board", "extra_edition"}
@@ -1363,6 +1364,14 @@ def test_with_no_strip_on_each_ride_down_gets_its_own_full_screen(monkeypatch, s
     monkeypatch.setattr(disney, "STRIPS", {"off": None})
     assert disney.announce_rides_down(FakeMatrix(), []) is None
     assert len(screens) == 2 and waiting == []
+
+
+def test_one_ride_down_can_get_a_strip_as_well_as_a_full_screen(monkeypatch, screens, monorail):
+    offered = []
+    monkeypatch.setattr(disney.random, "choice", lambda names: offered.append(names) or "train")
+    _ride_news(monkeypatch, ["Space Mountain"])
+    assert disney.announce_rides_down(FakeMatrix(), []).names == ["Space Mountain"]
+    assert offered == [["test", "train"]] and screens == []
 
 
 def test_with_no_full_screen_on_one_ride_down_gets_a_strip(monkeypatch, screens, monorail):

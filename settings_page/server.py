@@ -57,7 +57,7 @@ RESTART_TIMEOUT_S = 30
 PARK_NAMES_FILE = "park_names.json"
 RIDE_NAMES_FILE = "ride_names.json"
 # What /static/ serves, by extension; anything else there is a 404.
-STATIC_TYPES = {".svg": "image/svg+xml", ".png": "image/png"}
+STATIC_TYPES = {".svg": "image/svg+xml", ".png": "image/png", ".gif": "image/gif"}
 STATIC_MAX_AGE_S = 24 * 3600  # an update can change them, so not forever
 # Sent gzipped to a browser that takes it: the castle logo's SVG is ~100 KB of repeated stonework, ~10 KB gzipped.
 # PNGs are compressed already.

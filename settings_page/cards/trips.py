@@ -2,8 +2,9 @@
 
 from html import escape
 
-from settings_page.form import trip_rows
+from settings_page.form import panel_size, trip_rows
 from settings_page.markup import _attr, _field, _input, _section, _switch, icon, sub_dict
+from utils.countdown_fit import board_lines
 from utils.trips import (
     DEFAULT_WELCOME_HOME_DAYS,
     MAX_WELCOME_HOME_DAYS,
@@ -41,13 +42,19 @@ def _countdown_preview(config, enabled, today=None):
     if trip is None:
         return '<p class="hint countdown">No trip coming up: the board skips the countdown until you add one.</p>', None
     number, lines = countdown_message(trip, today)
+    cut = ""
+    if number:
+        cols, rows = (int(n) for n in panel_size(sub_dict(config, "matrix")).split("x"))
+        shown = board_lines(lines, cols, rows)
+        if shown != lines:
+            lines, cut = shown, " The name is too long for the screen, so the board says DISNEY."
     big = f'<span class="big">{escape(number)}</span>' if number else ""
     words = "".join(f'<span class="line">{escape(line)}</span>' for line in lines)
     when = f"{trip.start:%B} {trip.start.day}, {trip.start.year}"
     return (
         f'<div class="countdown"><div class="led" role="img" aria-label="{_attr(" ".join(filter(None, (number,) + lines)))}">'
         f'{big}{words}</div><p class="hint">What the board shows between parks today, counting to '
-        f"<strong>{escape(trip.name or 'your trip')}</strong> on {when}.</p></div>"
+        f"<strong>{escape(trip.name or 'your trip')}</strong> on {when}.{cut}</p></div>"
     ), trip
 
 
