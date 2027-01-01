@@ -76,3 +76,18 @@ def _no_heartbeat(tmp_path, monkeypatch):
 
     monkeypatch.setattr(heartbeat, "HEARTBEAT_FILE", str(tmp_path / "lll-health"))
     heartbeat._last_problem = None
+
+
+def pytest_addoption(parser):
+    parser.addoption("--shard", help="i/n: run only every nth test, from the ith (CI splits the suite this way)")
+
+
+def pytest_collection_modifyitems(config, items):
+    spec = config.getoption("--shard")
+    if not spec:
+        return
+    index, _, count = spec.partition("/")
+    if not (index.isdigit() and count.isdigit() and 1 <= int(index) <= int(count)):
+        raise pytest.UsageError(f"--shard wants i/n with 1 <= i <= n, not {spec!r}")
+    # Alternating, not in blocks: the slow display tests sit together and would all land in one half.
+    items[:] = items[int(index) - 1 :: int(count)]
