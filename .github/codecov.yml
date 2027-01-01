@@ -1,6 +1,11 @@
 # Fixed bars, not Codecov's default of "never lower than the branch merged into", which failed a PR
 # for 98.42% against 98.45%. The checks matter beyond the PR: the updater's Beta channel won't
 # install a develop-beta commit with any failed check run (self_update/github.py).
+# Coverage comes in two halves (coverage.yml's shards): judge it only once both are in.
+codecov:
+  notify:
+    after_n_builds: 2
+
 coverage:
   status:
     project:
