@@ -32,12 +32,6 @@ def _dates(weekend):
     return f"{first:%b} {first.day}\u2013{end}, {last.year}"
 
 
-def _division(name):
-    """Track Shack's "MEN -- 35 THROUGH 39" as "Men 35\u201339", to fit the page."""
-    text = " ".join(str(name or "").replace("--", " ").split()).capitalize()
-    return text.replace(" through ", "\u2013").replace(" and over", "+")
-
-
 def _pace(time, race):
     """ "16:30" per mile for a "51:15" 5K, or "" when the time or the distance can't be read."""
     miles = MILES.get(race.split("-2")[0])  # a second race of one distance has its date on its key
@@ -97,7 +91,7 @@ def _splits(saved):
 def _found_bib(info, saved):
     race, label, day = info
     pace = _pace(saved["time"], race)
-    name = _division(saved.get("division"))
+    name = str(saved.get("division") or "")  # as Track Shack words it
     division = f'<p class="division">{escape(name)}</p>' if name else ""
     race_day = f"{escape(label)} \u00b7 {_date(day)}"
     title = f"Bib {escape(str(saved['bib']))}" if saved.get("bib") else escape(label)
@@ -121,7 +115,7 @@ def _choices(field, people):
     buttons = "".join(
         f'<button type="submit" class="person" name="{field}" value="{_attr(p["bib"])}">'
         f"<strong>{escape(p['time'])}</strong><span>Bib {escape(p['bib'])}</span>"
-        f"<span>{escape(', '.join(x for x in (_division(p['division']), p['city']) if x))}</span>"
+        f"<span>{escape(', '.join(x for x in (str(p['division'] or ''), p['city']) if x))}</span>"
         '<span class="pick">This is me</span></button>'
         for p in people
     )

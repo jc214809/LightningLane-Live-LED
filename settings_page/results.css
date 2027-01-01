@@ -54,7 +54,7 @@
 .figures { display: flex; justify-content: space-around; gap: 6px; padding: 8px 10px; border-top: 2px dashed #14183624;
   font-size: 11px; color: var(--faint); }
 .figures span { flex: 1; }
-.figures small { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.figures small { color: var(--c); display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
 .figures b { display: block; font-size: 16px; color: var(--ink); }
 .graph { padding: 0 16px 8px; font-size: 11px; color: var(--faint); }
 .graph > div:first-child { display: flex; justify-content: space-between; }

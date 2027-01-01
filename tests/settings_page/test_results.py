@@ -129,8 +129,7 @@ def test_everything_found_is_kept_and_shown_oldest_first(monkeypatch):
         "<summary>Splits</summary>",
         '<div class="band">Bib 7</div>',
         '<p class="race-day">5K \u00b7 Fri, Oct 23</p>',
-        '<p class="division">Open &lt;a&gt;</p>',
-        "Open &lt;a&gt;",
+        '<p class="division">OPEN &lt;A&gt;</p>',
         "<dt>3 Mile</dt><dd>29:00</dd>",
         "Fri, Oct 23",
         "About these numbers",
@@ -247,18 +246,6 @@ def test_several_matches_are_listed_to_pick_from_and_the_pick_is_looked_up(monke
     assert html.index('class="enter"') < html.index('class="person"'), "Enter must not pick a person"
     picked = apply_results(data, TICKED | {"pick_0_wd-2026_5k": ["8"]})[0]
     assert trackshack.fetch_results(picked, date(2027, 1, 1))[0][KEY]["time"] == "40:00"
-
-
-@pytest.mark.parametrize(
-    "raw, shown",
-    [
-        ("MEN -- 35 THROUGH 39", "Men 35\u201339"),
-        ("WOMEN -- 70 AND OVER", "Women 70+"),
-        ("DUO DIVISION", "Duo division"),
-    ],
-)
-def test_division_names_are_shortened(raw, shown):
-    assert results_view._division(raw) == shown
 
 
 def test_a_race_the_kept_list_has_an_id_for_needs_no_directory_download(monkeypatch, tmp_path):
