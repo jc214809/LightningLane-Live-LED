@@ -14,6 +14,7 @@ from utils.trips import Trip
 def no_race_day_thread(monkeypatch):
     """main() starts the race-day check; tests must not look up real runners."""
     monkeypatch.setattr(disney, "watch_races", lambda: None)
+    monkeypatch.setattr(disney, "play_race_results", lambda matrix, between: False)  # a dev's own race_results.json
 
 
 class FakeMatrix:

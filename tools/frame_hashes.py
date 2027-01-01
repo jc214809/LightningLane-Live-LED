@@ -17,7 +17,7 @@ What is hashed, each at 64x32 and 64x64 (names end in @WxH):
   fireworks/<theme>             the everyday castle fireworks (and the other THEMES), pre-roll plus 12 s, every frame
   fireworks-title               the "Lightning Lane LED" title, through capture_screen()
   show/<clip>.<version>         each synced show's V1 and V2 over the whole score, EVERY frame (N = 1)
-  screen/park-info|ride|countdown/<fixture>   the title, ride and countdown screens through capture_screen()
+  screen/park-info|ride|countdown|race/...     the title, ride, countdown and race results screens through capture_screen()
 
 Deterministic: every RNG is a random.Random(SEED) handed to the class (module-level random and numpy
 are seeded too), the clock the screens read (utils.special_events.datetime) is frozen, the weather icon
@@ -444,6 +444,13 @@ def hash_countdown(fixture, width, height):
     )
 
 
+def hash_race(fixture, width, height):
+    from tools.race_fixtures import fixture_screens
+
+    times = (0.0, 1.0, 2.3, 3.4)
+    return "-".join(screen_digest(draw, times, width, height)[:16] for draw in fixture_screens(fixture, height))
+
+
 def screen_digest(draw, times, width, height):
     """The hash of a screen's frames at the given times, drawn through capture_screen() as a board's captures are."""
     from display.capture import capture_screen
@@ -453,6 +460,22 @@ def screen_digest(draw, times, width, height):
     for t in times:
         digest.frame(capture_screen(draw, t, width, height), width, height)
     return digest.hex()
+
+
+def _screen_things(height, board):
+    """catalog()'s entries for the plain screens at one board size."""
+    from tools.race_fixtures import RACE_FIXTURES as races
+
+    things = {}
+    for kind, fixtures, hash_screen in (
+        ("park-info", _park_fixtures(), hash_park_info),
+        ("ride", RIDE_FIXTURES, hash_ride),
+        ("countdown", _trip_fixtures(), hash_countdown),
+        ("race", races, hash_race),
+    ):
+        for fixture in fixtures:
+            things[f"screen/{kind}/{fixture}{board}"] = lambda h=hash_screen, f=fixture: h(f, WIDTH, height)
+    return things
 
 
 def catalog():
@@ -477,12 +500,7 @@ def catalog():
         things[f"fireworks-title{board}"] = lambda h=height: hash_fireworks_title(WIDTH, h)
         for name, version in show_versions():
             things[f"show/{name}.{version}{board}"] = lambda n=name, v=version, h=height: hash_show(n, v, WIDTH, h)
-        for fixture in _park_fixtures():
-            things[f"screen/park-info/{fixture}{board}"] = lambda f=fixture, h=height: hash_park_info(f, WIDTH, h)
-        for fixture in RIDE_FIXTURES:
-            things[f"screen/ride/{fixture}{board}"] = lambda f=fixture, h=height: hash_ride(f, WIDTH, h)
-        for fixture in _trip_fixtures():
-            things[f"screen/countdown/{fixture}{board}"] = lambda f=fixture, h=height: hash_countdown(f, WIDTH, h)
+        things.update(_screen_things(height, board))
     return things
 
 

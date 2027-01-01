@@ -1155,6 +1155,9 @@ Maybe later: a "back up" alert.
 
 ## 21. Race results on the board
 
+Built: the settings page (#269), the race-day check (#270) and the board's screens
+(`docs/dev/DISPLAY.md`). Still to do: a check on a real board; characters for other weekends' races (`display/race_art.py`).
+
 After a race, the board shows the finish times of the runners it was given. Wanted:
 
 - Runners (names or bib numbers, which are more exact) are entered on the settings page.
