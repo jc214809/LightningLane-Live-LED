@@ -1,5 +1,6 @@
-"""What a runner's card shows when it isn't being edited: a table per weekend, a line per ticked race, colored by
-distance. HTML only; results_page.py puts it in the card, results.css colors it."""
+"""What a runner's card shows when it isn't being edited: a race bib per ticked race under its weekend, colored by
+distance, with the time, places and how many runners were beaten. HTML only; results_page.py puts it in the card,
+results.css draws it."""
 
 from html import escape
 
@@ -52,41 +53,65 @@ def _pace(time, race):
     return f"{minutes}:{rest:02d}"
 
 
-def _place(kind, label, place, total):
-    """A place cell: the place, how many it's out of, and the share of the field it's in."""
-    if not isinstance(place, int):
-        return f'<span class="{kind}" data-label="{label}"><b>\u2013</b></span>'
-    out_of = ""
-    if isinstance(total, int) and total > 0:
-        top = max(1, round(place * 100 / total))
-        out_of = f'<small>of {total:,}</small><em class="top">Top {top}%</em>'
-    return f'<span class="{kind}" data-label="{label}"><b>{place:,}</b>{out_of}</span>'
+def _count(value):
+    return value if isinstance(value, int) and value > 0 else None
 
 
-def _chip(race, label):
-    return f'<span class="chip-race">{escape(label)}</span>'
+def _figure(title, value, under):
+    """One of the three figures under the time: its title, the number, and what it's out of."""
+    return f"<span><small>{title}</small><b>{value}</b>{under}</span>"
 
 
-def _found_row(info, saved):
-    race, label, day = info
-    splits = saved.get("splits") if isinstance(saved.get("splits"), list) else []
-    facts = [("Clock time", saved.get("clock")), ("Bib", saved.get("bib"))]
-    facts.append(("Division", _division(saved.get("division"))))
-    for split in (s for s in splits if isinstance(s, dict) and s.get("time")):
-        name = str(split.get("label"))
-        facts.append((name if "split" in name.lower() else f"{name} split", split["time"]))
-    pace = _pace(saved["time"], race)
+def _place(title, place, total):
+    place, total = _count(place), _count(total)
+    return _figure(title, f"{place:,}" if place else NONE, f"of {total:,}" if place and total else "")
+
+
+def _graph(label, place, total):
+    """A bar for the share of the field that finished behind, or nothing when the numbers aren't known."""
+    place, total = _count(place), _count(total)
+    if not place or not total or place > total:
+        return ""
+    beaten = round((total - place) * 100 / total)
     return (
-        f'<details class="line {COLOURS.get(race.split("-2")[0], "dx")}"><summary>'
-        f'<span class="what">{_chip(race, label)}<small>{_date(day)}</small></span>'
-        f'<span class="time" data-label="Time"><b>{escape(saved["time"])}</b></span>'
-        f'<span class="pace" data-label="Pace"><b>{pace or NONE}</b><small>per mile</small></span>'
-        + _place("overall", "Overall", saved.get("place"), saved.get("finishers"))
-        + _place("division", "Division", saved.get("division_place"), saved.get("division_finishers"))
-        + '</summary><dl class="found">'
-        + "".join(f"<div><dt>{escape(k)}</dt><dd>{escape(str(v))}</dd></div>" for k, v in facts if v)
-        + "</dl></details>"
+        f'<div class="graph"><div><span>{label}</span><b>{beaten}%</b></div>'
+        f'<div class="meter"><i style="width:{beaten}%"></i></div></div>'
     )
+
+
+def _bib(race, band, body, extra=""):
+    colour = COLOURS.get(race.split("-2")[0], "dx")
+    return f'<div class="racebib {colour}{extra}"><div class="band">{band}</div>{body}</div>'
+
+
+def _splits(saved):
+    """The checkpoint times, behind "Splits", with the clock time under them."""
+    splits = saved.get("splits") if isinstance(saved.get("splits"), list) else []
+    rows = [(str(s.get("label")), s["time"]) for s in splits if isinstance(s, dict) and s.get("time")]
+    if saved.get("clock"):
+        rows.append(("Clock time", saved["clock"]))
+    body = "".join(f"<div><dt>{escape(k)}</dt><dd>{escape(str(v))}</dd></div>" for k, v in rows)
+    return f'<details class="more"><summary>Splits</summary><dl class="found">{body}</dl></details>' if rows else ""
+
+
+def _found_bib(info, saved):
+    race, label, day = info
+    pace = _pace(saved["time"], race)
+    name = _division(saved.get("division"))
+    division = f'<p class="division">{escape(name)}</p>' if name else ""
+    race_day = f"{escape(label)} \u00b7 {_date(day)}"
+    title = f"Bib {escape(str(saved['bib']))}" if saved.get("bib") else escape(label)
+    body = (
+        f'<p class="race-day">{race_day}</p><div class="num">{escape(saved["time"])}</div>{division}<div class="figures">'
+        + _figure("Pace", pace or NONE, "per mile")
+        + _place("Overall", saved.get("place"), saved.get("finishers"))
+        + _place("Division", saved.get("division_place"), saved.get("division_finishers"))
+        + "</div>"
+        + _graph("Faster than all runners", saved.get("place"), saved.get("finishers"))
+        + _graph("Faster than division", saved.get("division_place"), saved.get("division_finishers"))
+        + _splits(saved)
+    )
+    return _bib(race, title, body)
 
 
 def _choices(field, people):
@@ -103,33 +128,36 @@ def _choices(field, people):
     return f'<fieldset class="people"><legend>Which one is this runner?</legend>{buttons}</fieldset>'
 
 
-def _waiting_row(info, today):
+def _waiting_bib(info, today):
     race, label, day = info
-    state, said = ("soon", "Upcoming") if day > today else ("miss", "No time yet")
-    return (
-        f'<div class="wait {COLOURS.get(race.split("-2")[0], "dx")}">{_chip(race, label)}<span>{_date(day)}</span>'
-        f'<em class="{state}">{said}</em></div>'
-    )
+    said = "Upcoming" if day > today else "No time yet"
+    return _bib(race, f"{escape(label)} \u00b7 {_date(day)}", f'<div class="num">{said}</div>', " waiting")
 
 
-def _table(i, weekend, runner, results, choices, today):
+def _countdown_bib(ticked, today):
+    """One faded bib for a weekend that hasn't started: the days to go, and which races on which day."""
+    days = (min(day for _, _, day in ticked) - today).days
+    said = "Tomorrow" if days == 1 else f"{days} days"
+    races = " \u00b7 ".join(f"{escape(label)} {day:%a}" for _, label, day in ticked)
+    return f'<div class="racebib waiting soon"><div class="band">Coming up</div><div class="num">{said}</div><p>{races}</p></div>'
+
+
+def _weekend_bibs(i, weekend, runner, results, choices, today):
     key = weekend["key"]
     ticked = [info for info in weekend["races"] if info[0] in runner["weekends"][key]["races"]]
-    body, found = "", False
-    for info in ticked:
-        saved = results.get(result_key(runner["name"], key, info[0]))
-        if saved:
-            found = True
-            body += _found_row(info, saved)
-        else:
-            people = choices.get(result_key(runner["name"], key, info[0]))
-            body += _waiting_row(info, today) + _choices(f"pick_{i}_{key}_{info[0]}", people)
-    head = (
-        '<div class="line head"><span>Race</span><span class="time">Time</span><span class="pace">Pace</span>'
-        '<span class="overall">Overall</span><span class="division">Division</span></div>'
-        if found
-        else ""
-    )
+    body, asks, found = "", "", False
+    if ticked and all(day > today for _, _, day in ticked):
+        body = _countdown_bib(ticked, today)
+    else:
+        for info in ticked:
+            result = result_key(runner["name"], key, info[0])
+            saved = results.get(result)
+            if saved:
+                found = True
+                body += _found_bib(info, saved)
+            else:
+                body += _waiting_bib(info, today)
+                asks += _choices(f"pick_{i}_{key}_{info[0]}", choices.get(result))
     about = "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in ABOUT)
     mark = (
         f'<details class="about"><summary aria-label="About these numbers">{icon("info")}</summary>'
@@ -139,14 +167,14 @@ def _table(i, weekend, runner, results, choices, today):
     )
     return (
         f'<div class="wk"><div class="wk-title"><h3>{escape(weekend["name"])}</h3>{mark}</div>'
-        f'<p class="wk-dates">{_dates(weekend)}</p>'
-        f'<div class="lines">{head}{body or "<p class=empty>No races picked.</p>"}</div></div>'
+        f'<p class="wk-dates">{_dates(weekend)}</p>{asks}'
+        f'<div class="bibs">{body or "<p class=empty>No races picked.</p>"}</div></div>'
     )
 
 
 def view(i, runner, results, weekends, today, choices):
-    """A runner's weekends, oldest first, as tables."""
+    """A runner's weekends, oldest first, as bibs."""
     mine = [w for w in weekends if w["key"] in runner["weekends"]]
-    return "".join(_table(i, w, runner, results, choices, today) for w in mine) or (
+    return "".join(_weekend_bibs(i, w, runner, results, choices, today) for w in mine) or (
         '<p class="empty">No weekends yet. Press Edit to add one.</p>'
     )

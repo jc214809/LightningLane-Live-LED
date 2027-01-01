@@ -112,9 +112,9 @@ def results_page(  # noqa: PLR0913
         "Race results",
         "Each runner's times. Press Edit to pick their races; a bib number is only needed when a name matches more "
         "than one person.",
-        f'<div class="days"><label>Show results on the board for <input type="number" name="days" '
+        f'<div class="days"><label>Show on the board for <input type="number" name="days" '
         f'value="{data["days"]}" min="1" max="{MAX_DAYS}"> days</label>'
-        '<button type="submit" class="secondary" name="action" value="save">Save</button></div>',
+        '<button type="submit" class="secondary save-days" name="action" value="save">Save</button></div>',
         "runner",
     )
     said = _notice("good", "<strong>Saved.</strong>") if saved and not messages else ""

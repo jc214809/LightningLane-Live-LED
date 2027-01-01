@@ -122,10 +122,16 @@ def test_everything_found_is_kept_and_shown_oldest_first(monkeypatch):
         "30:00",
         "31:00",
         "9:39",  # pace
-        "<b>12</b><small>of 18,705</small>",
-        "<b>3</b><small>of 647</small>",
+        "<small>Overall</small><b>12</b>of 18,705",
+        "<small>Division</small><b>3</b>of 647",
+        "<small>Pace</small><b>9:39</b>per mile",
+        "Faster than all runners",
+        "<summary>Splits</summary>",
+        '<div class="band">Bib 7</div>',
+        '<p class="race-day">5K \u00b7 Fri, Oct 23</p>',
+        '<p class="division">Open &lt;a&gt;</p>',
         "Open &lt;a&gt;",
-        "3 Mile split",
+        "<dt>3 Mile</dt><dd>29:00</dd>",
         "Fri, Oct 23",
         "About these numbers",
     ):
@@ -272,5 +278,14 @@ def test_a_race_the_kept_list_has_an_id_for_needs_no_directory_download(monkeypa
 
 def test_a_saved_runner_shows_results_and_a_new_one_starts_in_edit():
     html = results_page.results_page(_data(), today=date(2027, 1, 1)).split("<noscript>")[0]
-    assert '<input type="checkbox" class="editing">' in html and "No time yet" in html and "Upcoming" in html
+    assert '<input type="checkbox" class="editing">' in html and "No time yet" in html
+    assert ">Coming up<" in html and ">9 days<" in html and "Marathon Sun" in html, (
+        "a weekend not started is one countdown bib"
+    )
     assert '<input type="checkbox" class="editing" checked>' in results_page.results_page(EMPTY)
+
+
+def test_a_bib_with_numbers_missing_has_no_graph_and_says_unknown():
+    html = results_view._found_bib(("5k", "5K", date(2026, 10, 23)), {"time": "30:00", "place": 5, "finishers": None})
+    assert "Faster than" not in html and "<small>Overall</small><b>5</b></span>" in html
+    assert f"<small>Division</small><b>{results_view.NONE}</b></span>" in html

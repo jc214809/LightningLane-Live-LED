@@ -30,6 +30,8 @@ The weekends on offer are Track Shack's own list (`api/trackshack.py:fetch_weeke
 download. When several runners have the name, each is listed under the race (not saved) with a "This is me" button, which
 posts `pick_…` for that bib and fetches. A saved runner's card shows their own weekends (a new card, none), each with Remove; the
 rest are under "Add a weekend".
-A saved runner's card shows results (`results_view.py`: a table per weekend, colored by distance, pace and "Top %"
-worked out from the saved numbers). Edit is a hidden checkbox (no script needed) that swaps in the name, weekends,
+A saved runner's card shows results (`results_view.py`: a race bib per ticked race under its weekend, colored by
+distance, with the bib number as its title, the race and date above the time, the division, pace, both places and a "Faster than" bar for each worked out from the saved numbers; splits and clock time
+under "Splits". A weekend not started is one countdown bib). With the script, a tab per runner shows one card at a time.
+Edit is a hidden checkbox (no script needed) that swaps in the name, weekends,
 races and bibs; Done saves the page.
