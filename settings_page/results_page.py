@@ -165,4 +165,4 @@ def results_page(  # noqa: PLR0913
         + '<button type="submit" class="primary" name="action" value="fetch">Fetch times</button>'
         + "</div></div></form></main></div>"
     )
-    return document("Race results", body, SCRIPT, style=STYLE)
+    return document("Race results", body, SCRIPT, style=STYLE, board=board)

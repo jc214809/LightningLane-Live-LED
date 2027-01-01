@@ -11,6 +11,8 @@ import pytest
 from settings_page import markup, page
 from settings_page.board_status import NONE, QUIET, RUNNING, SHOW, BoardNow
 from settings_page.page import SCRIPT, document, landmark_src, landmarks, pin_page, settings_page
+from settings_page.results_page import results_page
+from settings_page.surprises_page import surprises_page
 from utils.trips import Trip, countdown_message
 
 TODAY = date(2026, 11, 8)
@@ -34,6 +36,19 @@ def test_every_page_links_the_icon_for_the_tab_and_for_phones():
     assert '<link rel="icon" href="/static/icon.svg" type="image/svg+xml">' in html
     assert '<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">' in html
     assert 'sizes="512x512"' in html and '<meta name="theme-color" content="#0e1440">' in html
+
+
+def test_every_page_saved_to_an_iphone_home_screen_is_named_after_the_board():
+    pages = [
+        settings_page({}, [], board="Disneypi"),
+        pin_page(board="Disneypi"),
+        surprises_page({}, board="Disneypi"),
+        results_page({"runners": [], "results": {}, "days": 7, "notify": False}, board="Disneypi"),
+    ]
+    for html in pages:
+        assert '<meta name="apple-mobile-web-app-title" content="Disneypi">' in html
+    assert 'content="Disney&lt;pi&gt;&quot;"' in document("Board settings", "", board='Disney<pi>"')
+    assert "apple-mobile-web-app-title" not in document("Board settings", "")
 
 
 def test_the_top_bar_has_the_logo_and_the_lightninglane_led_wordmark():

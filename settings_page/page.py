@@ -204,7 +204,7 @@ def settings_page(  # noqa: PLR0913
         "</div>"
         "</div></div></form></main></div>"
     )
-    return document("Board settings", body, SCRIPT)
+    return document("Board settings", body, SCRIPT, board=board)
 
 
 def pin_page(shown_s=None, wrong=False, board=None, phone=False, sent=None, signed_out=False):
@@ -250,4 +250,4 @@ def pin_page(shown_s=None, wrong=False, board=None, phone=False, sent=None, sign
         'autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" required autofocus aria-label="PIN">'
         '<button type="submit" class="primary block">Sign in</button></form></div></div>' + "</div></div>"
     )
-    return document("Sign in · Board settings", body, FORM_SCRIPT)
+    return document("Sign in · Board settings", body, FORM_SCRIPT, board=board)
