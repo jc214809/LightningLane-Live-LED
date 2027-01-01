@@ -135,7 +135,8 @@ def test_everything_found_is_kept_and_shown_oldest_first(monkeypatch):
         "About these numbers",
     ):
         assert shown in html
-    assert html.index("Wine &amp; Dine 2026") < html.index("Marathon Weekend 2027")
+    cards = html[html.index('id="runners"') :]  # the race-day status above them names a weekend too
+    assert cards.index("Wine &amp; Dine 2026") < cards.index("Marathon Weekend 2027")
 
 
 def test_a_found_bib_fills_its_box_and_saving_it_back_keeps_the_time():

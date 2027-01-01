@@ -10,10 +10,8 @@ from datetime import datetime
 from api.trackshack import fetch_results
 from utils import debug, pushover
 from utils.config import CONFIG_FILE, load_config, pushover_keys, save_config
-from utils.race_results import RESULTS_FILE, WEEKENDS_FILE, load_results, load_weekends
+from utils.race_results import CHECK_S, FROM_HOUR, RESULTS_FILE, WEEKENDS_FILE, load_results, load_weekends, result_key
 
-CHECK_S = 900
-FROM_HOUR = 6  # nothing is posted before the first race starts
 SETTINGS_PORT = 8080
 
 
@@ -31,6 +29,17 @@ def _todays(data, weekends, today):
         if races:
             cut.append(weekend | {"races": races})
     return tuple(cut)
+
+
+def _wanted(data, weekends):
+    """Whether any of today's ticked races has no saved time yet."""
+    return any(
+        race in entry["races"] and result_key(runner["name"], weekend["key"], race) not in data["results"]
+        for weekend in weekends
+        for race, _, _ in weekend["races"]
+        for runner in data["runners"]
+        if (entry := runner["weekends"].get(weekend["key"]))
+    )
 
 
 def _who(key, data, weekends):
@@ -92,7 +101,7 @@ def check(config_path=CONFIG_FILE, now=None, send=pushover.send):
     path = os.path.join(folder, RESULTS_FILE)
     data = load_results(path)
     weekends = _todays(data, load_weekends(os.path.join(folder, WEEKENDS_FILE))[0], now.date())
-    if now.hour < FROM_HOUR or not weekends:
+    if not data["auto"] or now.hour < FROM_HOUR or not weekends:
         return
     choices: dict[str, list] = {}
     found, messages = fetch_results(data, now.date(), weekends, choices)
@@ -100,13 +109,15 @@ def check(config_path=CONFIG_FILE, now=None, send=pushover.send):
         debug.info(f"Race day: {message}")
     keys = _keys(data, config_path) if found or choices else None
     sent = _tell(data, choices, weekends, keys, send)
-    if not found and not sent:
-        return
+    if not _wanted(data, weekends):
+        return  # every time was already in before this look: nothing new to record
     data = load_results(path)
+    data["checked"] = now.isoformat(timespec="minutes")  # the Race results page says when it last looked
     data["results"].update(found)
     data["notified"] = sorted({*data["notified"], *sent})
     save_config(data, path, like=config_path)
-    debug.info(f"Race day: saved {len(found)} new time(s).")
+    if found:
+        debug.info(f"Race day: saved {len(found)} new time(s).")
     for key, result in found.items() if keys else ():  # after saving: a saved time is never found (or told) twice
         name, label = _who(key, data, weekends)
         _send(keys, f"{name}'s {label} time is in: {result['time']}", send)

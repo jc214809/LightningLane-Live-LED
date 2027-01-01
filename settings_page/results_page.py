@@ -3,14 +3,14 @@ own page and form, saved to race_results.json (results_form.apply_results). No r
 needed. The page works without results.js, which adds and removes runner cards in place."""
 
 import os
-from datetime import date
+from datetime import datetime
 from html import escape
 
 from settings_page.page import _attr, _notice, _section, _topbar, document, icon, notices
 from settings_page.page_script import FORM_FETCH
 from settings_page.results_form import MAX_RUNNERS
 from settings_page.results_view import COLOURS, _date, _dates, view
-from utils.race_results import MAX_DAYS, WEEKENDS, result_key
+from utils.race_results import CHECK_S, FROM_HOUR, MAX_DAYS, WEEKENDS, result_key, search_status
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(_HERE, "results.css"), encoding="utf-8") as _f:
@@ -86,19 +86,38 @@ def _runner(i, runner, results, weekends, today, choices):
     )
 
 
-def _notify(on, ready):
-    """The race-day notifications: a switch, which is a button that saves the page. ready: Pushover is set up,
-    without which there's nothing to turn on."""
-    action = "notify_off" if on else "notify_on"
-    needs = "" if ready else '<span class="hint">Needs Pushover: <a href="/#phone">set it up</a> first.</span>'
+def _switch_row(key, title, text, on, disabled=False):
+    """A switch that is a button which saves the page: its value says what pressing it does."""
     return (
-        '<div class="notify"><h3>Race day notifications</h3><div class="notify-row"><div>'
-        '<span class="label" id="notify-label">Pushover alerts</span>'
-        "<p>A message when a time is posted, or when more than one runner has your name. The board looks for times "
-        f"on race day either way.</p>{needs}</div>"
-        f'<button type="submit" class="switch" role="switch" aria-checked="{"true" if on and ready else "false"}" '
-        f'aria-labelledby="notify-label" name="action" value="{action}"{"" if ready else " disabled"}></button>'
-        "</div></div>"
+        f'<div class="notify-row"><div><span class="label" id="{key}-label">{title}</span><p>{text}</p></div>'
+        f'<button type="submit" class="switch" role="switch" aria-checked="{"true" if on else "false"}" '
+        f'aria-labelledby="{key}-label" name="action" value="{key}_{"off" if on else "on"}"'
+        f"{' disabled' if disabled else ''}></button></div>"
+    )
+
+
+def _race_day(data, weekends, now, ready):
+    """The race-day search, what it's doing now, and its Pushover messages. ready: Pushover is set up, without which
+    there are no messages to turn on."""
+    kind, status = search_status(data, weekends, now)
+    needs = "" if ready else ' <a href="/#phone">Set up Pushover</a> first.'
+    return (
+        '<div class="notify"><h3>Race day</h3>'
+        + _switch_row(
+            "auto",
+            "Search for times",
+            f"On race day, every {CHECK_S // 60} minutes from {FROM_HOUR} AM until each time is posted.",
+            data["auto"],
+        )
+        + f'<p class="search-status {kind}" role="status">{escape(status)}</p>'
+        + _switch_row(
+            "notify",
+            "Pushover alerts",
+            f"A message when a time is posted, or when more than one runner has your name.{needs}",
+            data["notify"] and ready,
+            disabled=not ready,
+        )
+        + "</div>"
     )
 
 
@@ -122,7 +141,8 @@ def results_page(  # noqa: PLR0913
 ):
     """The page, filled from race_results.json (data). messages: what a Fetch found or couldn't. weekends: the list
     on offer, oldest first (utils.race_results.load_weekends)."""
-    today = today or date.today()
+    now = datetime.combine(today, datetime.now().time()) if today else datetime.now()
+    today = now.date()
     blank = {"name": "", "weekends": {}}
     shown = data["runners"][:MAX_RUNNERS] or [blank]
     # Without the script there's no Add button, so a spare blank card stands in for it.
@@ -140,7 +160,7 @@ def results_page(  # noqa: PLR0913
         f'<div class="days"><label>Show on the board for <input type="number" name="days" '
         f'value="{data["days"]}" min="1" max="{MAX_DAYS}"> days</label>'
         '<button type="submit" class="secondary save-days" name="action" value="save">Save</button></div>'
-        + _notify(data["notify"], pushover),
+        + _race_day(data, weekends, now, pushover),
         "runner",
     )
     said = _notice("good", "<strong>Saved.</strong>") if saved and not messages else ""
