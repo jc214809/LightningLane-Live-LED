@@ -5,8 +5,28 @@ import os
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "form_fetch.js"), encoding="utf-8") as _f:
     FORM_FETCH = _f.read()
 
+# The sign-in page's Send button after a send: it counts down to when the board will send again. Done here, not with
+# a disabled attribute, so that without the script the button still works (and the server still says "wait").
+PIN_COUNTDOWN = """
+const send = document.querySelector('button[data-wait]');
+if (send) {
+  const label = send.innerHTML;
+  const until = Date.now() + send.dataset.wait * 1000;
+  const said = document.getElementById('send-wait');  // only on the "a PIN went out" notice
+  const tick = () => {
+    const left = Math.ceil((until - Date.now()) / 1000);
+    send.disabled = left > 0;
+    if (left > 0) send.textContent = `Send again in ${left} s`;
+    else { send.innerHTML = label; clearInterval(timer); }
+    if (said) said.textContent = left > 0 ? `in ${left} second${left === 1 ? '' : 's'}` : 'now';
+  };
+  const timer = setInterval(tick, 250);
+  tick();
+}
+"""
+
 # The sign-in page has no other script.
-FORM_SCRIPT = "{\n" + FORM_FETCH + "}\n"
+FORM_SCRIPT = "{\n" + FORM_FETCH + PIN_COUNTDOWN + "}\n"
 
 # In a block, so a page the board answers with (document.write) can run the script again: its consts aren't globals.
 SCRIPT = (
