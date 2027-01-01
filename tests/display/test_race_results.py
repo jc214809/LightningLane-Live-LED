@@ -8,6 +8,7 @@ from datetime import date
 import pytest
 
 import display.race_results as screens
+from display.animation.motion import COVER_S, WIPE_S
 from display.capture import Capture
 from display.race_art import RACE_ART, race_art, tall_race_art
 
@@ -106,6 +107,21 @@ def test_the_10ks_big_trio_takes_the_dates_and_runners_room_on_64_rows_only():
     assert min(y for _, y in layers[-1]) >= 14 and max(y for _, y in layers[-1]) <= 61
     assert all(0 <= x < 64 for x, _ in layers[-1])
     assert len(dict(screens.scenes(item, 32))["runner"](item, 10)) > 4  # the runner still crosses at 64x32
+
+
+@pytest.mark.parametrize("height", [32, 64])
+def test_every_screen_stays_three_seconds_after_its_animation(height):
+    item = _item()
+    for (name, scene), seconds in zip(screens.scenes(item, height), screens.screen_seconds(item, height), strict=True):
+        shown = seconds - COVER_S - WIPE_S  # what's left once the screen is uncovered and starts to move
+        assert shown >= screens.SCREEN_S - 1e-9
+        settled = int((shown - screens.HOLD_S) * screens.FPS + 0.5)  # the last frame that may still be moving
+        frames = [scene(item, f) for f in range(settled, settled + 60)]
+        if name == "time":  # the medal's shine goes on: everything but the medal holds still
+            frames = [[layer for i, layer in enumerate(f) if i != 4] for f in frames]
+        if name == "beat":  # so does your dot's blink
+            frames = [f[:-1] for f in frames]
+        assert all(f == frames[0] for f in frames), name
 
 
 def test_one_result_a_loop_taking_turns(monkeypatch, tmp_path):

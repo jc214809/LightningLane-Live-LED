@@ -9,6 +9,7 @@ import os
 from datetime import date
 
 from display.animation import show_screen
+from display.animation.motion import COVER_S, WIPE_S
 from display.landmarks.marathon import MID_FONT, TINY_FONT
 from display.landmarks.wine_and_dine import _text_pixels
 from display.motion import ease_out, ramp
@@ -21,7 +22,11 @@ from utils.race_results import RESULTS_FILE, WEEKENDS_FILE, load_results, load_w
 WHITE, GOLD, ICE, BLUE = (255, 255, 255), (255, 200, 40), (150, 200, 255), (90, 210, 255)
 RED, GREEN, DIM, SKIN = (230, 20, 20), (60, 220, 90), (60, 60, 75), (255, 220, 180)
 FPS = 10
-SCREEN_S = 3.5
+SCREEN_S = 3.5  # the least a screen is shown
+HOLD_S = 3.0  # and the least it stays once its animation is over
+# When each screen's animation is over, in seconds; "pace" depends on its bars (_settled). The runner has left the
+# board by 2.6; the medal's shine and your blinking dot go on for as long as the screen does.
+SETTLE_S = {"race": 2.6, "art": 0, "runner": 2.6, "time": 2.0, "places": 1.5, "place0": 1.5, "place1": 1.5, "beat": 2.2}
 
 
 def _glyph(advance, rows):
@@ -252,6 +257,20 @@ def scenes(item, height):
     return found
 
 
+def _settled(name, item):
+    if name != "pace":
+        return SETTLE_S[name]
+    bars = len(race_stats.stretches(item["result"], race_stats.miles(item["label"]))[-5:])
+    return max((bars - 1) * 4 + 10, 22) / FPS  # each bar starts 4 frames after the last; the best pace joins at 22
+
+
+def screen_seconds(item, height):
+    """How long each of race_screens() is shown, in the same order. show_screen's time includes the wipe that clears
+    the last screen and uncovers this one, and a scene's animation only starts after it, so that is added."""
+    wipe = COVER_S + WIPE_S
+    return [wipe + max(SCREEN_S, _settled(name, item) + HOLD_S) for name, _ in scenes(item, height)]
+
+
 def _screen(scene, item):
     def draw(canvas, t):
         for layer in scene(item, int(t * FPS)):
@@ -283,8 +302,8 @@ def play_race_results(matrix, between, today=None, config_path=CONFIG_FILE):
     item = items[_turn % len(items)]
     _turn += 1
     debug.info(f"Race results: {item['label']} ({(_turn - 1) % len(items) + 1} of {len(items)}).")
-    for draw in race_screens(item, matrix.height):
+    for draw, seconds in zip(race_screens(item, matrix.height), screen_seconds(item, matrix.height)):
         between()
-        show_screen(matrix, draw, SCREEN_S)
+        show_screen(matrix, draw, seconds)
         heartbeat.beat()
     return True
