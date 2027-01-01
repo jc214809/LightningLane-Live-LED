@@ -69,6 +69,7 @@ Read the note before changing its area; update it in the same PR.
 |---|---|
 | API fetch and parse, operating status, schedules, special events, weather, REST/WS threads, preview protocol, WebSocket resilience | `docs/dev/LIVE-DATA.md` (plans: `docs/plans/`) |
 | Main loop, screens and `show_screen`, fonts, landmarks, ride screen, badges | `docs/dev/DISPLAY.md` |
+| Adding or changing a runDisney race-day landmark (art, words, dates) | `docs/dev/LANDMARKS.md` |
 | Transitions, characters, sprite editor, reference images | `docs/dev/CHARACTERS.md`, then `display/CHARACTERS.md`; reference rows in `docs/references/README.md` |
 | Castle fireworks, synced shows, V2 overlays, lip-sync, show tools | `docs/dev/SHOWS.md` (each show: `docs/shows/<clip_name>/`) |
 | Settings page (`settings_page/`), PIN, Pushover | `docs/dev/SETTINGS-PAGE.md` |
