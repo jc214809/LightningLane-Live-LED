@@ -200,4 +200,4 @@ def surprises_page(data, problems=(), saved=None, board=None, hotspot=None, ride
         "</div></div></form>"
         + f'<script type="application/json" id="ride-list">{_json_for_script(rides or {})}</script></main></div>'
     )
-    return document("Surprise characters", body, SCRIPT)
+    return document("Surprise characters", body, SCRIPT, board=board)

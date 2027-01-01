@@ -99,15 +99,17 @@ def landmark_src(park):
     return next((src for key, src in landmarks().items() if key in name), None)
 
 
-def document(title, body, script="", style=""):
-    """style: a page's own CSS, after the shared STYLE."""
+def document(title, body, script="", style="", board=None):
+    """style: a page's own CSS, after the shared STYLE. board: its name, which iOS offers for the page saved to a
+    home screen (otherwise the title)."""
+    app_name = f'<meta name="apple-mobile-web-app-title" content="{escape(board)}">' if board else ""
     return (
         f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width, initial-scale=1">'
         f'<meta name="robots" content="noindex"><meta name="theme-color" content="#0e1440">'
         f'<link rel="icon" href="{ICON}" type="image/svg+xml">'
         f'<link rel="icon" href="{ICON_512}" type="image/png" sizes="512x512">'
-        f'<link rel="apple-touch-icon" href="{TOUCH_ICON}">'
+        f'<link rel="apple-touch-icon" href="{TOUCH_ICON}">{app_name}'
         f"<title>{escape(title)}</title><style>{STYLE}{style}</style></head>"
         f"<body>{body}{f'<script>{script}</script>' if script else ''}</body></html>"
     )
