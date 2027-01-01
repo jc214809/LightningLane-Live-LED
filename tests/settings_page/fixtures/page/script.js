@@ -255,9 +255,21 @@ function rotationPreview() {
 }
 rotation?.addEventListener('change', rotationPreview);
 rotationPreview();
+// The section menu marks the section you picked, and once you scroll yourself, the one at the top of the page.
 const links = [...document.querySelectorAll('.toc a')];
-const spy = new IntersectionObserver(entries => entries.forEach(e => {
-  if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id));
-}), {rootMargin: '-80px 0px -65% 0px'});
-document.querySelectorAll('main .card[id]').forEach(s => spy.observe(s));
+const cards = [...document.querySelectorAll('main .card[id]')];
+let picked = location.hash.slice(1);
+const mark = () => {
+  const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+  const top = end ? cards.at(-1) : cards.filter(c => c.getBoundingClientRect().top <= 120).pop() || cards[0];
+  const id = picked || top?.id;
+  links.forEach(a => a.classList.toggle('on', a.hash === '#' + id));
+};
+links.filter(a => a.hash).forEach(a => a.addEventListener('click', () => { picked = a.hash.slice(1); mark(); }));
+// Your own scrolling takes over from the pick (a click on the menu is not scrolling).
+['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(type => addEventListener(type, e => {
+  if (!e.target.closest?.('.toc')) picked = '';
+}, {passive: true}));
+addEventListener('scroll', mark, {passive: true});
+mark();
 }

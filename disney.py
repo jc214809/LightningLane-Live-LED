@@ -347,14 +347,14 @@ def play_fireworks_show_if_due(matrix, parks, now=None):
 
 
 def announce_rides_down(matrix, parks):
-    """Announce newly down rides (updater/ride_news.py) on the screens left on: a full screen each, or, for two or
-    more (or with no full screen on), returns a strip (STRIPS) to run along the ride screens, else None."""
+    """Announce newly down rides (updater/ride_news.py): one gets any screen left on, several share a strip (else a
+    full screen each). Returns the strip (STRIPS) to run along the ride screens, else None."""
     while ride_alerts and (news := rides_down(parks)):
         for ride, park_name in news:
             debug.info(f"Announcing a ride going down: {ride['name']} ({park_name}), last wait {ride['waitTime']}.")
         full, strips = ([name for name in kind if name in ride_alerts] for kind in (FULL_SCREENS, STRIPS))
-        if strips and (len(news) > 1 or not full):
-            name = random.choice(strips)
+        name = random.choice(full + strips if len(news) == 1 else strips or full)
+        if name in strips:
             debug.info(f"Ride-down strip: {name}.")
             return STRIPS[name](news, matrix.width, matrix.height)
         for ride, park_name in news:

@@ -175,8 +175,9 @@ def test_the_countdown_preview_says_what_the_board_says_today_and_tags_that_trip
     html = settings_page(TRIPS, [], today=TODAY)
     number, lines = countdown_message(Trip(date(2027, 3, 14), date(2027, 3, 19), "Spring Break"), TODAY)
     assert (number, lines) == ("126", ("DAYS TO", "SPRING BREAK"))
-    assert '<span class="big">126</span><span class="line">DAYS TO</span><span class="line">SPRING BREAK</span>' in html
-    assert 'aria-label="126 DAYS TO SPRING BREAK"' in html and "on March 14, 2027" in html
+    # "SPRING BREAK" is wider than the room beside the castle on a 64x32 board, which says DISNEY instead.
+    assert '<span class="big">126</span><span class="line">DAYS TO</span><span class="line">DISNEY</span>' in html
+    assert 'aria-label="126 DAYS TO DISNEY"' in html and "on March 14, 2027" in html
     rows = html[html.index('id="trip-list"') : html.index('<template id="trip-row">')]
     assert rows.count("On the board now") == 1
     assert rows.index("On the board now") < rows.index('value="Spring Break"') < rows.index('value="2027-06-01"')

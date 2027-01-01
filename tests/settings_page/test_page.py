@@ -868,3 +868,25 @@ def test_the_ride_down_alerts_switch_is_on_unless_config_turns_it_off():
     for config, on in (({}, True), ({"ride_down_alerts": False}, False)):
         switch = re.search(r'<input[^>]*id="ride_down_alerts"[^>]*>', settings_page(config, [])).group(0)
         assert (" checked" in switch) is on
+
+
+def test_every_ride_down_screen_has_its_picture_and_note():
+    from settings_page.cards.parks import RIDE_SCREEN_NOTES, parks_card
+    from utils.config import RIDE_DOWN_FULL_SCREENS, RIDE_DOWN_STRIPS
+
+    html = parks_card({}, [])
+    names = (*RIDE_DOWN_FULL_SCREENS, *RIDE_DOWN_STRIPS)
+    assert set(RIDE_SCREEN_NOTES) == set(names)
+    assert all(f'src="/static/ride-down-{n.replace("_", "-")}.gif"' in html for n in names)
+    assert all(f'id="ride_screen_{n}" name="ride_screen_{n}" checked' in html for n in names)
+
+
+def test_the_countdown_preview_says_disney_for_a_name_the_board_cannot_fit():
+    from datetime import date
+
+    from settings_page.cards.trips import _countdown_preview
+
+    config = {"trip_countdown": {"trip_dates": [{"start": "2027-01-06", "name": "runDisney Marathon Weekend"}]}}
+    html, trip = _countdown_preview(config, True, date(2027, 1, 1))
+    assert '<span class="line">DISNEY</span>' in html and "too long for the screen" in html
+    assert "<strong>runDisney Marathon Weekend</strong>" in html, "the sentence under it still names the trip"

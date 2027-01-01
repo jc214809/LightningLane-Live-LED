@@ -377,11 +377,11 @@ When a ride goes down, the board says so between two ride screens, with its name
 - **Station board:** split flaps rattle and settle into the ride and DOWN, plus the park and last wait on 64x64.
 - **Extra edition:** a newspaper spins in and gets a red DOWN stamp, then turns a page to the park and last wait.
 
-If two or more are waiting at once, they share a strip along the bottom while the ride screens carry on behind it, picked at random: a **monorail** train for each ride, driving along the top of the wait bar, or a **news ticker** with a section in each park's colour. The wait bar stays put; a ride's text moves up only if the strip would cover it. To see them all without waiting for a ride to go down, stop the app and run `sudo venv/bin/python3 tools/play_ride_down.py`.
+There are also two strips that run along the bottom while the ride screens carry on behind them. One ride going down gets any of the six, picked at random; two or more waiting at once share one of the strips: a **monorail** train for each ride, driving along the top of the wait bar, or a **news ticker** with a section in each park's colour. The wait bar stays put; a ride's text moves up only if the strip would cover it. To see them all without waiting for a ride to go down, stop the app and run `sudo venv/bin/python3 tools/play_ride_down.py`.
 
 With the WebSocket on, the alert usually comes within a screen of it happening; without it, up to 5 minutes later.
 
-Only rides that were running with a posted wait count, in parks that are open. News over 10 minutes old is dropped, and a ride that keeps going up and down is announced at most every 30 minutes. To turn the alerts off, set `"ride_down_alerts": false` in `config.json`, or use the switch in the settings page's **Parks** card. Under it, each of the four full screens, the monorail and the ticker has its own switch (`ride_down_screens` in `config.json`). With no strip on, several rides down get a full screen each; with no full screen on, one ride gets a strip.
+Only rides that were running with a posted wait count, in parks that are open. News over 10 minutes old is dropped, and a ride that keeps going up and down is announced at most every 30 minutes. To turn the alerts off, set `"ride_down_alerts": false` in `config.json`, or use the switch in the settings page's **Parks** card. Under it, each of the four full screens, the monorail and the ticker has its own switch (`ride_down_screens` in `config.json`). With no strip on, several rides down get a full screen each.
 
 ### Weather
 The current weather at each park comes from OpenWeatherMap, which requires an API key, so you will need to take a quick minute to sign up for an account and copy your own API key into your `config.json`.
