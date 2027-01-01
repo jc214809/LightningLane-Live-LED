@@ -65,22 +65,24 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      # pygame (RGBMatrixEmulator's) has no 3.14 wheel yet, so pip builds it: that needs SDL's headers.
-      # The built wheel lands in uv's cache.
-      - name: Install SDL headers for pygame
-        if: matrix.python-version == '3.14'
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev \
-            libfreetype6-dev libportmidi-dev
-
       # uv installs much faster than pip, and caches what it downloads and builds.
       - name: Set up uv
+        id: uv
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
           cache-dependency-glob: requirements*.txt
           cache-suffix: ${{ matrix.python-version }}
+
+      # pygame (RGBMatrixEmulator's) has no 3.14 wheel yet, so pip builds it: that needs SDL's headers.
+      # The built wheel lands in uv's cache, so the headers are only needed when there's no saved cache.
+      # The tests run without SDL itself: the emulator carries on when pygame won't import.
+      - name: Install SDL headers for pygame
+        if: matrix.python-version == '3.14' && steps.uv.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev \
+            libfreetype6-dev libportmidi-dev
 
       - name: Install dependencies
         run: uv pip install --system -r requirements-dev.txt
