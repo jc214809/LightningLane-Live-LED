@@ -142,10 +142,11 @@ def test_a_found_bib_fills_its_box_and_saving_it_back_keeps_the_time():
 
 
 def test_a_runner_added_in_the_browser_is_saved():
-    template = (
-        results_page.results_page(_data(), today=date(2027, 1, 1))
-        .split('<template id="runner-template">')[1]
-        .split("</template>")[0]
+    html = results_page.results_page(_data(), today=date(2027, 1, 1))
+    # The new card, and the weekend "Add a weekend" puts in it.
+    template = "".join(
+        html.split(f"<template {which}>")[1].split("</template>")[0]
+        for which in ('id="runner-template"', 'data-weekend="wdw-2027"')
     )
     names = [n.replace("_N", "_1") for n in re.findall(r'name="([^"]+)"', template)]  # as results.js renames them
     added = {"name_1": ["Second Runner"], "on_1_wdw-2027": ["1"], "race_1_wdw-2027_10k": ["1"]}
@@ -210,12 +211,12 @@ def test_a_weekend_the_list_no_longer_has_is_kept():
     assert apply_results(data, TICKED)[0]["runners"][0]["weekends"]["pr-1999"] == gone
 
 
-def test_any_weekend_can_be_removed_and_a_new_card_starts_with_the_ones_to_come():
+def test_any_weekend_can_be_removed_and_a_new_card_starts_with_none():
     html = results_page.results_page(_data(), today=date(2027, 1, 1))
     card = html.split('<template id="runner-template">')[0]
     assert 'aria-label="Remove Wine &amp; Dine 2026"' in card and "Remove Marathon Weekend 2027" in card
     new = results_page.results_page(EMPTY, today=date(2027, 1, 1)).split('<template id="runner-template">')[0]
-    assert 'data-key="wdw-2027"' in new and 'data-key="wd-2026"' not in new
+    assert 'data-key="' not in new and '<option value="wdw-2027">' in new
 
 
 def test_unticking_a_race_or_its_weekend_clears_what_was_found():

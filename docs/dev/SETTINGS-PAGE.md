@@ -28,7 +28,7 @@ and the Remove checkbox do the same), and `results.css` is this page's own CSS (
 The weekends on offer are Track Shack's own list (`api/trackshack.py:fetch_weekends`, two requests), kept in
 `race_weekends.json` and downloaded again after a week; `utils/race_results.py:WEEKENDS` stands in until the first
 download. When several runners have the name, each is listed under the race (not saved) with a "This is me" button, which
-posts `pick_…` for that bib and fetches. A saved runner's card shows their own weekends (a new card, the ones still to come), each with Remove; the
+posts `pick_…` for that bib and fetches. A saved runner's card shows their own weekends (a new card, none), each with Remove; the
 rest are under "Add a weekend".
 A saved runner's card shows results (`results_view.py`: a table per weekend, colored by distance, pace and "Top %"
 worked out from the saved numbers). Edit is a hidden checkbox (no script needed) that swaps in the name, weekends,

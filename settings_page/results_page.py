@@ -63,10 +63,10 @@ def _adder(i, weekends):
 
 
 def _runner(i, runner, results, weekends, today, choices):
-    """A runner's card: their results, and behind Edit the name, weekends and races. A new card starts in Edit with
-    the weekends still to come. The Edit box is CSS only, and Done saves the page."""
+    """A runner's card: their results, and behind Edit the name, weekends and races. A new card starts in Edit with no
+    weekends: they're picked under "Add a weekend". The Edit box is CSS only, and Done saves the page."""
     name = runner["name"]
-    shown = [w for w in weekends if (w["key"] in runner["weekends"] if name else w["races"][-1][2] >= today)]
+    shown = [w for w in weekends if w["key"] in runner["weekends"]]
     return (
         f'<section class="card runner" data-index="{i}"><div class="runner-head">'
         f"<h2>{escape(name) if name else 'New runner'}</h2>"

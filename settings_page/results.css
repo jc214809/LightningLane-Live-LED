@@ -48,8 +48,8 @@ details.line > summary::-webkit-details-marker { display: none; }
 .line .division { color: var(--c-division); }
 .top { display: inline-block; margin-top: 3px; padding: 0 6px; border-radius: 6px; font-style: normal; font-size: 11px;
   font-weight: 700; background: color-mix(in srgb, currentColor 16%, transparent); }
-.found { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 8px 14px 12px;
-  border-top: 1px solid var(--border); }
+.found { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px 12px; margin: 0;
+  padding: 10px 14px 12px; border-top: 1px solid var(--border); text-align: center; }
 .found dt { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); }
 .found dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .chip-race { display: inline-block; justify-self: start; padding: 1px 12px; border-radius: 999px; font-size: 13px;
@@ -141,3 +141,4 @@ details.line > summary::-webkit-details-marker { display: none; }
 }
 .wait > span:not(.chip-race) { white-space: nowrap; }
 .savebar-in > button { margin-left: auto; }  /* bottom right on a phone too, where the note is hidden */
+@media (max-width: 640px) { .found { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
