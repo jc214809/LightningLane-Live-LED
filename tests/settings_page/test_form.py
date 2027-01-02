@@ -95,7 +95,7 @@ def test_pushover_keys_are_saved_kept_when_blank_and_left_out_until_typed():
 
 def test_sending_the_pin_with_one_key_is_refused_unless_its_off():
     _, problems = apply_form(CONFIG, form_for(CONFIG, pushover_user="u-1", pushover_token="", pushover_enabled="on"))
-    assert problems == ["Sending the PIN needs both a Pushover user key and an app token (or turn it off)."]
+    assert problems == ["Pushover notifications need both a Pushover user key and an app token (or turn them off)."]
     new, problems = apply_form(CONFIG, form_for(CONFIG, pushover_user="u-1", pushover_token=""))
     assert problems == [] and new["pushover"] == {"user_key": "u-1", "enabled": False}
 
