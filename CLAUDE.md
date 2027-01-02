@@ -63,7 +63,7 @@ Rules that bite everywhere:
 
 ## Topic notes
 
-Read the note before changing its area; update it in the same PR, and the README too if someone using a board would notice. CI's `docs` job fails a PR that changes code but no `.md` file, unless its `## Docs` section says `None needed: <why>`.
+Read the note before changing its area; update it in the same PR, and the README too if someone using a board would notice. CI's `docs` job fails a PR that changes code but none of `README.md`, `CLAUDE.md`, `docs/dev/`, `docs/hardware/`, `docs/shows/`, `docs/references/README.md`, `sounds/README.md` or `display/CHARACTERS.md`, unless its `## Docs` section says `None needed: <why>` on one line.
 
 | Area | Note |
 |---|---|

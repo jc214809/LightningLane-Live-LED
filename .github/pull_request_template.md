@@ -14,5 +14,6 @@
 
 ## Docs
 <!-- Which docs/dev notes (see CLAUDE.md's Topic notes), README sections or screenshots this updated,
-     or "None needed: <why>" (CI requires one of the two for a code change). A change to an area updates that
+     or "None needed: <why>" on one line (CI requires one of the two for a code change;
+     ROADMAP.md and other .md files not named in tools/check_pr_docs.py don't count). A change to an area updates that
      area's note in the same PR. -->
