@@ -58,9 +58,9 @@ def phone_card(config):
             )
             + _switch(
                 "pushover_enabled",
-                "Send the PIN to my phone",
+                "Send Pushover notifications",
                 push.get("enabled", True),
-                "With both keys, the sign-in page can send its PIN to your phone (it still shows on the board).",
+                "With both keys: notifications for the sign-in PIN (it still shows on the board), race results and failed updates.",
             )
         ),
         "phone",

@@ -36,7 +36,8 @@ it's one plug, with no amp, no soldering and no wiring.
   into a tight case once cracked a board's micro SD card, which sits at the same end.
 - Then: `aplay -l` to find the card, and set `"device": "plughw:1,0"` in `config.json`'s `sound`
   section, with the card number `aplay -l` shows. `null` usually works too, since it's the only
-  sound card once the onboard audio is off. Set the volume with `alsamixer`.
+  sound card once the onboard audio is off. Set the volume on the settings page's **Sound** card or with
+  `"volume"` (0 to 100, default 80) in `sound`: the app sets it before each clip, so `alsamixer` doesn't stick.
 
 ## Build it in: a small speaker inside the case
 
@@ -84,7 +85,7 @@ speaker, under its 2 W rating.
   signal and A- to the sleeve (ground).
 - **Soldering:** the amp's speaker screw terminal and its header come loose in the bag. Solder the
   terminal on, then solder wires to A+, A-, VIN and GND (or use the header).
-- **Gain:** start with the amp's trim pot low and the ALSA volume at about 70%, then raise the pot
+- **Gain:** start with the amp's trim pot low and the app's volume (Sound card) at about 70, then raise the pot
   until it's loud enough without distorting.
 
 ### Mono
