@@ -711,7 +711,7 @@ def test_signing_out_clears_the_cookie_and_the_session_so_the_page_asks_for_a_pi
     board.sign_in()
     token = next(c.value for c in board.jar if c.name == server.COOKIE)
     status, _, html = board.request("/")
-    assert 'action="/signout"' in html and "Signed in" in html
+    assert 'action="/signout"' in html and "Signed in" not in html
     status, headers, _ = board.request("/signout", {})
     assert status == 303 and headers["Location"] == "/?signedout"
     assert "Max-Age=0" in headers["Set-Cookie"] and "HttpOnly" in headers["Set-Cookie"]

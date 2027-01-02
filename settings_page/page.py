@@ -183,7 +183,7 @@ def settings_page(  # noqa: PLR0913
     updates: updates.Updates.view(), for the Updates card (None leaves it off); started: how
     starting an update or rollback went, one of updates.STARTS. now: board_status.BoardNow, for the
     "On the board now" card (None leaves it off). today: the date the countdown preview counts from."""
-    mode = ("warn", "Setup mode") if hotspot else ("good", "Signed in")
+    mode = ("warn", "Setup mode") if hotspot else None
     updating = bool(updates and updates["running"])
     locked = SAVE_LOCKED if updating else ""
     note_by_save = SAVE_WAITS if updating else "Saved keys stay as they are unless you replace them"

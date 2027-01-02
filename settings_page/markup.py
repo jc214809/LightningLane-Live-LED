@@ -120,11 +120,11 @@ def wordmark():
 
 
 def _topbar(board=None, mode=None, sign_out=False):
-    """mode: ("warn" or "good", text) for the badge on the right. sign_out: a Sign out button after it."""
-    chips = f'<span class="chip board">{icon("board")}{escape(board)}</span>' if board else ""
+    """mode: ("warn", text) for a badge on the right. sign_out: a Sign out button after it."""
+    chips = f'<span class="chip board">{icon("board")}<span>{escape(board)}</span></span>' if board else ""
     if mode:
         kind, text = mode
-        chips += f'<span class="chip {kind}">{icon("wifi" if kind == "warn" else "lock")}{escape(text)}</span>'
+        chips += f'<span class="chip {kind}">{icon("wifi")}{escape(text)}</span>'
     if sign_out:
         chips += '<form method="post" action="/signout"><button type="submit" class="ghost">Sign out</button></form>'
     return (

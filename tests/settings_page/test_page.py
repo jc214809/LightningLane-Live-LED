@@ -898,3 +898,10 @@ def test_date_and_time_boxes_keep_to_their_column_on_ios():
     rule = "input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; }"
     assert rule in STYLE
     assert ".pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);" in STYLE
+
+
+def test_the_top_bar_says_the_board_and_not_that_you_are_signed_in():
+    html = settings_page({}, [], board="MickeyPi")
+    assert "<span>MickeyPi</span></span>" in html and "Signed in" not in html
+    assert ".brand-sub, .chip.board:has(+ .chip.warn) { display: none; }" in STYLE  # the name stays on a phone
+    assert "Setup mode" in settings_page({}, [], board="MickeyPi", hotspot="MickeyPi-setup")
