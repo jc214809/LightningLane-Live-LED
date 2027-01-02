@@ -8,6 +8,8 @@ RACE_FIXTURES = {
     "half-penguins": ("wd", "half", "Half marathon"),
     "big-trio": ("wd", "10k", "10K"),
     "marathon": ("wdw", "marathon", "Marathon"),
+    "marie": ("wd", "5k", "5K"),
+    "pluto": ("wdw", "5k", "5K"),
     "no-art": ("pr", "10k", "10K"),
 }
 _RESULT = {
@@ -23,5 +25,12 @@ _RESULT = {
 
 def fixture_screens(fixture, height):
     weekend, race, label = RACE_FIXTURES[fixture]
-    item = {"name": "Alex", "weekend": weekend, "race": race, "label": label, "day": date(2026, 10, 25)}
+    item = {
+        "name": "Alex",
+        "weekend": weekend,
+        "race": race,
+        "label": label,
+        "day": date(2026, 10, 25),
+        "weekend_name": "Marathon Weekend 2027",
+    }
     return race_screens(item | {"result": _RESULT}, height)

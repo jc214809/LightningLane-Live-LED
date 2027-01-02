@@ -1159,7 +1159,8 @@ Maybe later: a "back up" alert.
 
 Built: the settings page (#269), the race-day check (#270) and the board's screens (#271, then #274: time to
 read each screen, and #275: one race a pass with everyone who ran it; `docs/dev/DISPLAY.md`), with switches for the
-alerts and the search and a line saying what it's doing (#272, #277). Still to do: a check on a real board;
+alerts and the search and a line saying what it's doing (#272, #277). The screens were then redesigned as a
+fireworks night. Still to do: a check on a real board;
 characters for other weekends' races (`display/race_art.py`).
 
 After a race, the board shows the finish times of the runners it was given. Wanted:

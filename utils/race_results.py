@@ -56,7 +56,7 @@ def result_key(name, weekend_key, race_key):
 
 def recent_results(data, weekends, today):
     """The saved results to put on the board: ticked races run in the last data["days"] days, oldest first, each as
-    {"name", "weekend" (Track Shack's code), "race", "label", "day", "result"}."""
+    {"name", "weekend" (Track Shack's code), "weekend_name", "race", "label", "day", "result"}."""
     oldest = today - timedelta(days=data["days"])
     shown = []
     for weekend in weekends:
@@ -68,6 +68,7 @@ def recent_results(data, weekends, today):
                 result = data["results"].get(result_key(runner["name"], weekend["key"], race_key))
                 if result and entry and race_key in entry["races"]:
                     item = {"name": runner["name"], "weekend": weekend["code"], "race": race_key, "label": label}
+                    item["weekend_name"] = weekend["name"]
                     shown.append(item | {"day": day, "result": result})
     return sorted(shown, key=lambda item: item["day"])
 

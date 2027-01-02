@@ -39,7 +39,8 @@ WIDEST = RESULT | {
 
 
 def _item(result=RESULT, race="half", weekend="wd", name="Alex Smith", label="Half marathon"):
-    return {"name": name, "weekend": weekend, "race": race, "label": label, "day": date(2026, 10, 25), "result": result}
+    item = {"name": name, "weekend": weekend, "race": race, "label": label, "day": date(2026, 10, 25), "result": result}
+    return item | {"weekend_name": {"wd": "Wine & Dine 2026", "wdw": "Marathon Weekend 2027"}.get(weekend, "")}
 
 
 ITEMS = [
@@ -48,9 +49,12 @@ ITEMS = [
     _item(WIDEST, name="Wwwwwwww Mmmmmmmm Nnnnnnnn"),
     _item(WIDEST, race="marathon", weekend="wdw", label="Marathon"),
     *[
-        _item(race=race, weekend="wdw", label=label)
+        _item(race=race, weekend=weekend, label=label)
+        for weekend in ("wd", "wdw")
         for race, label in (("5k", "5K"), ("10k", "10K"), ("half", "Half marathon"))
     ],
+    _item(WIDEST, race="5k", weekend="wd", name="Maximiliana Wetherington", label="5K"),
+    _item(WIDEST, race="marathon", weekend="wdw", name="Maximiliana", label="Marathon"),
 ]
 
 
@@ -58,7 +62,7 @@ ITEMS = [
 @pytest.mark.parametrize("item", ITEMS)
 def test_nothing_on_a_screen_overlaps_or_leaves_the_board(item, height):
     for name, scene in screens.scenes(item, height):
-        for frame in (0, 8, 16, 23, 34, 90):
+        for frame in (0, 8, 16, 19, 21, 23, 34, 90):
             layers = scene(item, frame)
             for one, two in itertools.combinations(layers, 2):
                 assert not one.keys() & two.keys(), f"{name} at frame {frame} overlaps"
@@ -66,47 +70,107 @@ def test_nothing_on_a_screen_overlaps_or_leaves_the_board(item, height):
             assert not outside, f"{name} at frame {frame} leaves the board"
 
 
-def test_the_screens_a_full_result_gets():
-    assert [name for name, _ in screens.scenes(_item(), 64)] == ["race", "time", "places", "beat", "pace"]
-    assert [name for name, _ in screens.scenes(_item(), 32)] == [
-        "art",
-        "runner",
-        "time",
-        "place0",
-        "place1",
-        "beat",
-        "pace",
-    ]
+@pytest.mark.parametrize("height", [32, 64])
+def test_the_screens_a_full_result_gets(height):
+    assert [name for name, _ in screens.scenes(_item(), height)] == ["open", "time", "place0", "place1", "pace"]
 
 
 @pytest.mark.parametrize("height", [32, 64])
 def test_a_bare_result_still_shows_the_race_and_the_time(height):
     item = _item({"time": "DNF?", "place": None, "splits": ["junk", {"label": "3 Mile"}]}, weekend="pr")
-    names = [name for name, _ in screens.scenes(item, height)]
-    assert names == (["race", "time"] if height == 64 else ["runner", "time"])
+    assert [name for name, _ in screens.scenes(item, height)] == ["open", "time"]
     for draw in screens.race_screens(item, height):
         assert draw(Capture(64, height), 3.0)
+
+
+@pytest.mark.parametrize(
+    "weekend_name, shown",
+    [
+        ("Wine & Dine 2026", "WINE & DINE"),
+        ("Marathon Weekend 2027", "MARATHON WKND"),
+        ("Wine & Dine Weekend 2027", "WINE & DINE"),  # the short form is too wide with WKND
+        ("A Very Long Half Marathon Weekend 2027", None),
+        ("", None),
+    ],
+)
+def test_the_weekend_is_one_line_or_left_off(weekend_name, shown):
+    item = _item() | {"weekend_name": weekend_name}
+    drawn = screens._weekend(item)
+    assert drawn == (screens.text(shown, screens.TINY, screens.PINK) if shown else {})
+
+
+@pytest.mark.parametrize("height", [32, 64])
+@pytest.mark.parametrize("name", ["Joel", "Jennifer"])
+@pytest.mark.parametrize("label", ["5K", "10K", "Half marathon", "Marathon"])
+def test_the_header_never_cuts_an_ordinary_name(label, name, height):
+    item = _item(name=name, label=label)
+    words = screens._header_line(item, height >= 64)
+    gold = {p for p, c in words.items() if c == screens.GOLD}
+    assert max(x for x, _ in gold) + 1 >= screens.size(screens.text(name, screens.TINY, screens.GOLD))[0]
+    assert screens.size(words)[0] <= screens.HEADER_W
+
+
+@pytest.mark.parametrize("n, suffix", [(1, "ST"), (2, "ND"), (3, "RD"), (4, "TH"), (11, "TH"), (112, "TH"), (23, "RD")])
+def test_places_get_the_right_suffix(n, suffix):
+    assert screens._suffix(n) == suffix
+
+
+@pytest.mark.parametrize(
+    "weekend, race, height, kind",
+    [
+        ("wd", "5k", 32, "solo"),
+        ("wdw", "5k", 32, "solo"),
+        ("wd", "half", 32, "reveal"),
+        ("pr", "half", 32, "card"),
+        ("wd", "5k", 64, "art"),
+        ("wdw", "5k", 64, "full"),
+        ("pr", "half", 64, "card"),
+    ],
+)
+def test_which_opening_a_race_gets(weekend, race, height, kind):
+    assert screens._kind(_item(weekend=weekend, race=race, label="5K"), height) == kind
+
+
+@pytest.mark.parametrize("height", [32, 64])
+def test_plutos_art_keeps_every_row(height):
+    item = _item(weekend="wdw", race="5k", label="5K")
+    layers = dict(screens.scenes(item, height))["open"](item, 0)
+    rows = {y for layer in layers for _, y in layer}
+    assert rows >= set(range(height))
+
+
+def test_the_ring_takes_the_characters_to_the_name():
+    item = _item()
+    scene = dict(screens.scenes(item, 32))["open"]
+    assert scene(item, 0) == [race_art("wd", "half")]
+    assert scene(item, 30) == screens._name_card(item, 32)
+    assert scene(item, 21) not in (scene(item, 0), scene(item, 30))
+
+
+@pytest.mark.parametrize("height", [32, 64])
+def test_the_night_keeps_clear_of_the_words(height):
+    content = {(x, 20): (1, 2, 3) for x in range(64)}
+    night = screens.backdrop(height, content, 0.5, ((32, 22, screens.PINK, 0.3),))
+    assert len(night) == 64 * height
+    near = [night[(x, y)] for x in range(64) for y in range(18, 23)]
+    assert screens.PINK not in near and (255, 255, 255) not in near
 
 
 @pytest.mark.parametrize("weekend, race", RACE_ART)
 def test_every_races_characters_fit_the_box(weekend, race):
     art = race_art(weekend, race)
     assert art and all(0 <= x < 64 and 0 <= y < 32 for x, y in art)
+    big = tall_race_art(weekend, race)
+    if big:
+        wide = max(x for x, _ in big) - min(x for x, _ in big) + 1
+        high = max(y for _, y in big) - min(y for _, y in big) + 1
+        assert wide <= 64 and high <= (64 if race == "5k" and weekend == "wdw" else 48)
 
 
 def test_another_races_characters_are_never_borrowed():
     assert race_art("pr", "half") is None
     assert race_art("wd", "marathon") is None
     assert race_art("wd", "half") != race_art("wdw", "half")
-
-
-def test_the_10ks_big_trio_takes_the_dates_and_runners_room_on_64_rows_only():
-    item = _item(race="10k", label="10K")
-    layers = dict(screens.scenes(item, 64))["race"](item, 0)
-    assert layers[-1] == tall_race_art("wd", "10k")
-    assert min(y for _, y in layers[-1]) >= 14 and max(y for _, y in layers[-1]) <= 61
-    assert all(0 <= x < 64 for x, _ in layers[-1])
-    assert len(dict(screens.scenes(item, 32))["runner"](item, 10)) > 4  # the runner still crosses at 64x32
 
 
 @pytest.mark.parametrize("height", [32, 64])
@@ -117,10 +181,9 @@ def test_every_screen_stays_three_seconds_after_its_animation(height):
         assert shown >= screens.SCREEN_S - 1e-9
         settled = int((shown - screens.HOLD_S) * screens.FPS + 0.5)  # the last frame that may still be moving
         frames = [scene(item, f) for f in range(settled, settled + 60)]
-        if name == "time":  # the medal's shine goes on: everything but the medal holds still
-            frames = [[layer for i, layer in enumerate(f) if i != 4] for f in frames]
-        if name == "beat":  # so does your dot's blink
-            frames = [f[:-1] for f in frames]
+        if name == "time" and height == 64:  # the medal's shine goes on: everything but the medal holds still
+            medal = screens._medal(0, 0, 0).keys()
+            frames = [[layer for layer in f if len(layer) != len(medal)] for f in frames]
         assert all(f == frames[0] for f in frames), name
 
 
