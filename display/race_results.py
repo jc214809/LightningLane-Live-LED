@@ -36,6 +36,8 @@ from display.race_paint import (
     ordinal,
     over,
     row,
+    scroll,
+    scroll_frames,
     size,
     sparkle_rule,
     stack,
@@ -53,7 +55,10 @@ HOLD_S = 3.0  # and the least it stays once its animation is over
 # into the name, and "pace" draws its line. The medal's shine goes on for as long as the screen does.
 SETTLE_S = {"open": 2.0, "reveal": 2.5, "time": 2.0, "place0": 1.8, "place1": 1.8, "pace": 2.1}
 REVEAL_S = 1.8  # how long the characters hold before the name bursts over them
+REVEAL_FRAMES = 25  # by when the ring has passed and a name card's scroll starts
 HEADER_W = 52  # between the sparkles
+TURN_FRAMES = 20  # how long the name, then the race, has the header when they can't share it
+CARD_W = 62  # the name card's width, a margin each side
 SHORT_RACES = {"HALF MARATHON": "HALF", "MARATHON": "26.2"}
 OPEN_BURSTS = ((7, 25, PINK, 0.3), (56, 30, TEAL, 1.2), (8, 52, GOLD, 2.1), (56, 54, PINK, 3.0))
 FULL_BURSTS = ((5, 30, PINK, 0.3), (58, 40, TEAL, 1.2), (5, 52, GOLD, 2.1), (58, 54, PINK, 3.0))
@@ -87,24 +92,51 @@ def _weekend(item):
     return {}
 
 
-def _header_line(item, tall):
-    """The name in gold and the race in ice, side by side between the sparkles."""
+def _shared_line(item, tall):
+    """The name in gold and the race in ice side by side between the sparkles, or None when they don't both fit."""
     for font in (SMALL, TINY) if tall else (TINY,):
         for name in _names(item):
             for race in _race_words(item):
                 line = row([text(name, font, GOLD), text(race, font, ICE)], 4)
                 if size(line)[0] <= HEADER_W:
                     return line
-    race = fitting(_race_words(item)[-1:], (TINY,), ICE, HEADER_W - 8)
-    name = fitting(_names(item)[-1:], (TINY,), GOLD, HEADER_W - 4 - size(race)[0])
-    return row([name, race], 4)
+    return None
 
 
-def _header(item, height):
+def _long_name(item, fonts, width):
+    """(the name as drawn in a space width wide, whether it is too wide for it and has to scroll)."""
+    for font in fonts:
+        for name in _names(item):
+            drawn = text(name, font, GOLD)
+            if size(drawn)[0] <= width:
+                return drawn, False
+    return text(_names(item)[-1], fonts[-1], GOLD), True
+
+
+def _header_line(item, tall, frame):
+    """The name and race together; for a name too long for that they take turns, the name first, and one too long
+    even for its own turn scrolls through it."""
+    line = _shared_line(item, tall)
+    if line:
+        return at(line, (64 - size(line)[0]) // 2, 0)
+    fonts = (SMALL, TINY) if tall else (TINY,)
+    name, scrolls = _long_name(item, fonts, HEADER_W)
+    named = scroll_frames(name, HEADER_W) if scrolls else TURN_FRAMES
+    turn = frame % (named + TURN_FRAMES)
+    if turn >= named:
+        race = fitting(_race_words(item), fonts, ICE, HEADER_W)
+        return at(race, (64 - size(race)[0]) // 2, 0)
+    if scrolls:
+        return at(scroll(name, HEADER_W, turn), (64 - HEADER_W) // 2, 0)
+    return at(name, (64 - size(name)[0]) // 2, 0)
+
+
+def _header(item, height, frame):
     """On 64 rows the weekend goes on a second line, above the rule."""
     if height >= 64:
-        return [centred(_header_line(item, True), 1), centred(_weekend(item), 9), *sparkle_rule(15, 4)]
-    return [centred(_header_line(item, False), 0), *sparkle_rule(6, 3)]
+        words = [at(_header_line(item, True, frame), 0, 1), centred(_weekend(item), 9)]
+        return [*words, *sparkle_rule(15, 4)]
+    return [at(_header_line(item, False, frame), 0, 0), *sparkle_rule(6, 3)]
 
 
 def _bounds(pixels):
@@ -123,31 +155,45 @@ def _lit_middle(pixels):
     return (min(xs) + max(xs)) / 2
 
 
-def _name_card(item, height):
-    race = fitting(_race_words(item), (SMALL, TINY), ICE, 62)  # a margin each side
-    pieces = [fitting(_names(item), (MID, SMALL, TINY), GOLD, 62), race, _weekend(item)]
+def _name_in(item, width, frame):
+    """The name as big as it fits in width, scrolling there when even the small font is too wide."""
+    name, scrolls = _long_name(item, (MID, SMALL, TINY), width)
+    if not scrolls:
+        return name
+    return scroll(_long_name(item, (SMALL,), width)[0], width, frame)
+
+
+def _name_card(item, height, frame):
+    race = fitting(_race_words(item), (SMALL, TINY), ICE, CARD_W)
+    pieces = [_name_in(item, CARD_W, frame), race, _weekend(item)]
     return stack([p for p in pieces if p], 0, height - 1)
 
 
-def _full_height_64(item):
+def _full_height_64(item, frame):
     """A character as tall as the board, behind the header's words."""
     art = tall_race_art(item["weekend"], item["race"])
     art = at(art, round(31.5 - _lit_middle(art)), 0)
     rule = [{p: c for p, c in layer.items() if p not in art} for layer in sparkle_rule(15, 4)]
-    words = centred(_header_line(item, True), 1) | centred(_weekend(item), 9)
+    words = at(_header_line(item, True, frame), 0, 1) | centred(_weekend(item), 9)
     return over([*rule, art], words, 64)
 
 
-def _solo_32(item):
-    """One character beside the name and race, the weekend along the bottom."""
+def _solo_art(item):
+    """(the character placed on the right, the width left of them, whether they reach the bottom of the board)."""
     art = _from_corner(race_art(item["weekend"], item["race"]))
     full = (item["weekend"], item["race"]) in FULL_HEIGHT
     if not full:
         art = {p: c for p, c in art.items() if p[1] < 25}  # the gold line takes the rest
     wide = size(art)[0]
-    art = at(art, round(48 - _lit_middle(art)) if full else 62 - wide, 0)
+    art = at(art, round(48 - _lit_middle(art)) if full else 63 - wide, 0)
     left = min(x for (x, _), rgb in art.items() if rgb != CHARCOAL) - 1
-    name = fitting(_names(item), (MID, SMALL, TINY), GOLD, left)
+    return art, left, full
+
+
+def _solo_32(item, frame):
+    """One character beside the name and race, the weekend along the bottom."""
+    art, left, _ = _solo_art(item)
+    name = _name_in(item, left, frame)
     race = fitting(_race_words(item), (MID, SMALL, TINY), ICE, left)
     gap = (25 - size(name)[1] - size(race)[1]) // 3
     top = (25 - size(name)[1] - size(race)[1] - gap) // 2
@@ -167,7 +213,7 @@ def _reveal_32(item, frame, art):
     if t < REVEAL_S:
         return [art]
     radius = (t - REVEAL_S) * 60
-    card = _name_card(item, 32)
+    card = _name_card(item, 32, frame - REVEAL_FRAMES)
     if radius > 40:
         return card
     merged = {p: c for layer in card for p, c in layer.items()}
@@ -197,16 +243,16 @@ def _kind(item, height):
 def _open(item, frame, height):
     kind = _kind(item, height)
     if kind == "card":
-        return _name_card(item, height)
+        return _name_card(item, height, frame)
     if kind == "full":
-        return _full_height_64(item)
+        return _full_height_64(item, frame)
     if kind == "solo":
-        return _solo_32(item)
+        return _solo_32(item, frame)
     if kind == "reveal":
         return _reveal_32(item, frame, race_art(item["weekend"], item["race"]))
     art = _from_corner(tall_race_art(item["weekend"], item["race"]) or race_art(item["weekend"], item["race"]))
     wide, high = size(art)
-    return [*_header(item, 64), at(art, (64 - wide) // 2, 16 + (48 - high) // 2)]
+    return [*_header(item, 64, frame), at(art, (64 - wide) // 2, 16 + (48 - high) // 2)]
 
 
 def _medal(x, y, frame):
@@ -248,7 +294,7 @@ def _time(item, frame, height):
     layers = stack(pieces, 16 if tall else 7, height - 1)
     if each and frame < 19:
         layers[-1] = {}
-    return [*_header(item, height), *layers]
+    return [*_header(item, height, frame), *layers]
 
 
 def _suffix(number):
@@ -284,7 +330,7 @@ def _place_screen(index):
             lit = round(48 * (1 - (place - 1) / field) * _ease(frame, 15, 3))
             bar = {(x, y): colour if x < lit else DIM_BAR for x in range(48) for y in range(2 if tall else 1)}
             pieces += [fitting([f"OF {field:,}"], (small, TINY), SOFT), bar]
-        return [*_header(item, height), *stack(pieces, 16 if tall else 7, height - 1)]
+        return [*_header(item, height, frame), *stack(pieces, 16 if tall else 7, height - 1)]
 
     return scene
 
@@ -327,7 +373,7 @@ def _pace(item, frame, height):
         # Five points leave room for the mile only.
         label = text(name if len(stretches) < 5 else str(int(end)), TINY, ICE)
         labels.append(at(label, int(x - size(label)[0] / 2), graph_y + graph_h + gap))
-    return [*_header(item, height), centred(best, best_y), line, *labels]
+    return [*_header(item, height, frame), centred(best, best_y), line, *labels]
 
 
 def scenes(item, height):
@@ -355,11 +401,31 @@ def _bursts(name, item, height):
     return ()
 
 
+def _name_seconds(name, item, height):
+    """How long a screen needs for a scrolling name to pass once, and in the header for the race to have its turn
+    after it; 0 when the name stays put."""
+    kind = _kind(item, height)
+    if name == "open" and kind in ("card", "reveal", "solo"):
+        width = _solo_art(item)[1] if kind == "solo" else CARD_W
+        if not _long_name(item, (MID, SMALL, TINY), width)[1]:
+            return 0
+        frames = scroll_frames(_long_name(item, (SMALL,), width)[0], width)
+        return (frames + (REVEAL_FRAMES if kind == "reveal" else 0)) / FPS
+    tall = height >= 64
+    if _shared_line(item, tall):
+        return 0
+    drawn, scrolls = _long_name(item, (SMALL, TINY) if tall else (TINY,), HEADER_W)
+    return (scroll_frames(drawn, HEADER_W) + TURN_FRAMES) / FPS if scrolls else 0
+
+
 def screen_seconds(item, height):
     """How long each of race_screens() is shown, in the same order. show_screen's time includes the wipe that clears
     the last screen and uncovers this one, and a scene's animation only starts after it, so that is added."""
     wipe = COVER_S + WIPE_S
-    return [wipe + max(SCREEN_S, _settled(name, item, height) + HOLD_S) for name, _ in scenes(item, height)]
+    return [
+        wipe + max(SCREEN_S, _settled(name, item, height) + HOLD_S, _name_seconds(name, item, height))
+        for name, _ in scenes(item, height)
+    ]
 
 
 def _screen(scene, item, bursts):

@@ -73,6 +73,22 @@ def fitting(words, fonts, rgb, width=64):
     return text(cut, fonts[-1], rgb)
 
 
+SCROLL_HOLD = 10  # frames a scrolling name rests at each end; it moves a pixel a frame between
+
+
+def scroll_frames(pixels, width):
+    """The frames one pass of scroll() takes: 0 for pixels that fit in width and so stay put."""
+    over_by = size(pixels)[0] - width
+    return 2 * SCROLL_HOLD + over_by if over_by > 0 else 0
+
+
+def scroll(pixels, width, frame):
+    """The width-wide window on pixels too wide for it: rest, move to the end, rest, start again."""
+    over_by = size(pixels)[0] - width
+    off = min(over_by, max(0, frame % scroll_frames(pixels, width) - SCROLL_HOLD))
+    return {(x - off, y): c for (x, y), c in pixels.items() if 0 <= x - off < width}
+
+
 def at(pixels, x, y):
     return {(px + x, py + y): c for (px, py), c in pixels.items()}
 

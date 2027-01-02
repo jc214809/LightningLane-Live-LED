@@ -62,7 +62,7 @@ ITEMS = [
 @pytest.mark.parametrize("item", ITEMS)
 def test_nothing_on_a_screen_overlaps_or_leaves_the_board(item, height):
     for name, scene in screens.scenes(item, height):
-        for frame in (0, 8, 16, 19, 21, 23, 34, 90):
+        for frame in (0, 8, 16, 19, 21, 23, 25, 34, 45, 60, 90):
             layers = scene(item, frame)
             for one, two in itertools.combinations(layers, 2):
                 assert not one.keys() & two.keys(), f"{name} at frame {frame} overlaps"
@@ -104,10 +104,66 @@ def test_the_weekend_is_one_line_or_left_off(weekend_name, shown):
 @pytest.mark.parametrize("label", ["5K", "10K", "Half marathon", "Marathon"])
 def test_the_header_never_cuts_an_ordinary_name(label, name, height):
     item = _item(name=name, label=label)
-    words = screens._header_line(item, height >= 64)
+    words = screens._header_line(item, height >= 64, 0)
+    assert words == screens._header_line(item, height >= 64, 25)  # together, not taking turns
     gold = {p for p, c in words.items() if c == screens.GOLD}
     assert max(x for x, _ in gold) + 1 >= screens.size(screens.text(name, screens.TINY, screens.GOLD))[0]
-    assert screens.size(words)[0] <= screens.HEADER_W
+    assert max(x for x, _ in words) - min(x for x, _ in words) < screens.HEADER_W
+
+
+def _colors(words):
+    return set(words.values())
+
+
+@pytest.mark.parametrize("height", [32, 64])
+def test_a_long_name_takes_turns_with_the_race(height):
+    item = _item(name="Christopher", label="Marathon")
+    tall = height >= 64
+    first = screens._header_line(item, tall, 0)
+    assert _colors(first) == {screens.GOLD}
+    assert (
+        max(x for x, _ in first) - min(x for x, _ in first) + 1
+        == screens.size(
+            screens._long_name(item, (screens.SMALL, screens.TINY) if tall else (screens.TINY,), screens.HEADER_W)[0]
+        )[0]
+    )  # the whole name, uncut
+    assert _colors(screens._header_line(item, tall, screens.TURN_FRAMES)) == {screens.ICE}
+    assert screens._header_line(item, tall, 2 * screens.TURN_FRAMES) == first
+
+
+@pytest.mark.parametrize("height", [32, 64])
+def test_a_name_too_long_for_its_turn_scrolls_to_its_end(height):
+    item = _item(name="Bartholomew-Maximilian", label="Marathon")
+    tall = height >= 64
+    name = screens.text(item["name"], screens.TINY, screens.GOLD)
+    passing = screens.scroll_frames(name, screens.HEADER_W)
+    left = (64 - screens.HEADER_W) // 2
+    assert screens._header_line(item, tall, 0) == {
+        (x + left, y): c for (x, y), c in name.items() if x < screens.HEADER_W
+    }
+    off = screens.size(name)[0] - screens.HEADER_W
+    assert screens._header_line(item, tall, passing - 1) == {
+        (x - off + left, y): c for (x, y), c in name.items() if x >= off
+    }
+    assert _colors(screens._header_line(item, tall, passing)) == {screens.ICE}
+    for (screen, _), seconds in zip(screens.scenes(item, height), screens.screen_seconds(item, height), strict=True):
+        if screen != "open":
+            frames = int((seconds - COVER_S - WIPE_S) * screens.FPS + 0.5)
+            assert frames >= passing + screens.TURN_FRAMES, f"{screen} is gone before the race has its turn"
+
+
+@pytest.mark.parametrize("weekend", ["wd", "wdw"])
+def test_jennifer_fits_beside_a_solo_character_without_scrolling(weekend):
+    item = _item(name="Jennifer", weekend=weekend, race="5k", label="5K")
+    assert screens._name_seconds("open", item, 32) == 0
+
+
+@pytest.mark.parametrize("weekend, race", [("wd", "5k"), ("pr", "half")])
+def test_the_opening_scrolls_a_name_its_space_is_too_small_for(weekend, race):
+    item = _item(name="Bartholomew-Maximilian", weekend=weekend, race=race, label="5K")
+    scene = dict(screens.scenes(item, 32))["open"]
+    assert scene(item, 0) != scene(item, 30)
+    assert screens.screen_seconds(item, 32)[0] >= screens._name_seconds("open", item, 32) > screens.SCREEN_S
 
 
 @pytest.mark.parametrize("n, suffix", [(1, "ST"), (2, "ND"), (3, "RD"), (4, "TH"), (11, "TH"), (112, "TH"), (23, "RD")])
@@ -143,7 +199,7 @@ def test_the_ring_takes_the_characters_to_the_name():
     item = _item()
     scene = dict(screens.scenes(item, 32))["open"]
     assert scene(item, 0) == [race_art("wd", "half")]
-    assert scene(item, 30) == screens._name_card(item, 32)
+    assert scene(item, 30) == screens._name_card(item, 32, 5)
     assert scene(item, 21) not in (scene(item, 0), scene(item, 30))
 
 
