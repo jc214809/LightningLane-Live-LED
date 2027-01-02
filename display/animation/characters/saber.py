@@ -65,7 +65,7 @@ class SaberClashReveal(CapturesScreens):
     apart to the edges, red left and blue right, the new ride opening between them, the way
     the TRON cycles' trails are their wipe.
 
-    Only on the Star Wars rides (disney.RIDE_VISITORS), never in the random rotation. The old
+    Only on the Star Wars rides (utils/surprises.py's RIDE_VISITORS), never in the random rotation. The old
     screen stays up until the blades sweep it away, so it opts into wants_prev.
     """
 

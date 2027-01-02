@@ -330,7 +330,7 @@ class SaberDuelReveal(_SaberDuel):
     """
     Luke and Darth Vader, from the user's two pixel-art references: Luke on the left with his
     blue lightsaber, his free arm out behind him for balance, and Vader on the right with his
-    red one, his cape swinging. Only on the Star Wars rides (disney.RIDE_VISITORS), never in the
+    red one, his cape swinging. Only on the Star Wars rides (utils/surprises.py's RIDE_VISITORS), never in the
     random rotation; one of the duels random_saber_duel picks from.
     """
 

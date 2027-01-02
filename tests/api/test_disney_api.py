@@ -204,6 +204,10 @@ def test_resolve_parks_from_config_preserves_config_order(monkeypatch):
     result2 = resolve_parks_from_config(["EPCOT", "Cedar Point"])
     assert [p["id"] for p in result2] == ["ep-id", "cp-id"]
 
+    # An API name that differs from the cleaned one ("Magic Kingdom") keeps its place too.
+    result3 = resolve_parks_from_config(["magic kingdom park", "EPCOT", "Cedar Point"])
+    assert [p["id"] for p in result3] == ["mk-id", "ep-id", "cp-id"]
+
 
 ###########
 # Tests for HTTP Functions

@@ -16,7 +16,9 @@ Falcon (`falcon`), Mike Wazowski (`mike`), the TRON light cycles (`tron`), Olaf 
 Goofy (`goofy`), the Pixar Ball with Luxo Jr. (`luxo_ball`), Lightning McQueen (`mcqueen`),
 Mater (`mater`), Chip 'n' Dale (`chip_dale`), Tigger (`tigger`), Jack, Sally and Zero
 (`jack_sally`, and on Christmas party nights `jack_sally_christmas`), the Seven Dwarfs Mine Train with Snow White (`mine_train`), Rex (`rex`), and the
-Aliens and the claw (`aliens`), Forky (`forky`), the lightsaber clash (`saber_clash`), the lightsaber duels (`saber_duel`: Luke, Obi-Wan or Yoda against Vader, or Rey against Kylo Ren), Kevin with Dug and his balloons (`kevin`), and Merida the archer (`archer`, 64x64 only).
+Aliens and the claw (`aliens`), Forky (`forky`), the lightsaber clash (`saber_clash`), the lightsaber duels (`saber_duel`: Luke, Obi-Wan or Yoda against Vader, or Rey against Kylo Ren), Kevin with Dug and his balloons (`kevin`), Merida the archer (`archer`, 64x64 only), Pooh and his balloon (`pooh`), and Bluey and
+Bingo as the Grannies (`grannies`) and playing Keepy Uppy (`keepy_uppy`). Figment, Dumbo and
+Sorcerer Mickey are built but no roll picks them (`utils/config.py:SURPRISES_UNUSED`).
 
 Put a ✅ in the Done column when a character ships.
 
@@ -233,7 +235,7 @@ Decided with the user (2026-09-29):
   10% of ride screens).
 - Luxo: the user's pixel-art reference, cell for cell, 1x on both boards.
 
-**~~14. Green Army Men.~~ Done** (`ArmyMenReveal`, `"army_men"` in `SURPRISES` at 0.015,
+**~~14. Green Army Men.~~ Done** (`ArmyMenReveal`, `"army_men"` in `SURPRISES` at 0.005,
 `display/animation/characters/army_men.py`). The parachutes are what make them work: a canopy is a big, simple
 shape that reads instantly, and the soldier underneath only needs a wide-brimmed helmet, a
 rifle slung diagonally, and the classic wide-planted stance to read as a toy soldier. Built
@@ -288,7 +290,7 @@ his bolt. A four-point "Ka-chow" sparkle was tried and dropped: at this size it 
 to keep surprises under 10% with him and Mater in). Built as a separate surprise from
 Mater (#32).
 
-**~~16. Rex.~~ Done** (`RexReveal`, `"rex"`, in `disney.RIDE_VISITORS`). From the user's art,
+**~~16. Rex.~~ Done** (`RexReveal`, `"rex"`, in `utils.surprises.RIDE_VISITORS`). From the user's art,
 cell for cell, one per board: 38x32 for 64x32 (the board's full height) and 61x51 for 64x64
 (the size of [Rex.jpg](docs/references/Rex.jpg)), both 1x. Decided with the user (2026-10-03),
 replacing the earlier tail-swipe wreck plan: he stomps in from the left (the art faces left,
@@ -328,7 +330,7 @@ Decided with the user (2026-09-29):
   Barnstormer. 1x on both boards (2x ran the loop off a 64x64 board).
 - Chance in `SURPRISES`: 0.008.
 
-**~~18. Little Green Men (Aliens).~~ Done** (`AliensReveal`, `"aliens"`, in `disney.RIDE_VISITORS`).
+**~~18. Little Green Men (Aliens).~~ Done** (`AliensReveal`, `"aliens"`, in `utils.surprises.RIDE_VISITORS`).
 Decided with the user (2026-10-04), replacing the plan to haul the old screen away: a crowd of
 aliens shuffles in from both sides onto a dark board (64x32: a back row of heads over a front row;
 64x64: three rows), the claw comes down and they all look up, it shuts on one, picked at random
@@ -349,7 +351,7 @@ blue light are enough motion on their own.
 Questions: pure fly-by, or does he stop mid-board to swivel his dome and beep; size on
 64x64; reference image.
 
-**~~20. Millennium Falcon.~~ Done** (`FalconReveal`, `"falcon"`, in `disney.RIDE_VISITORS`).
+**~~20. Millennium Falcon.~~ Done** (`FalconReveal`, `"falcon"`, in `utils.surprises.RIDE_VISITORS`).
 Drawn from the user's top-down photo turned nose-right: the photo was downscaled for the
 outline, then only the bold features kept (the panelling came out as grey noise, the
 Spaceship Earth problem): the gap between the mandibles, turret ring, docking arms, red
@@ -757,12 +759,12 @@ beats, and a 0.8s hold after the car lands on both boards.
 
 ## 3. Characters show up more on their own ride
 
-First cut built for the Falcon: `disney.RIDE_VISITORS` maps a visitor to pieces of ride
+First cut built for the Falcon: `utils.surprises.RIDE_VISITORS` maps a visitor to pieces of ride
 names and a chance, rolled before the general `SURPRISES`. Extending it to the characters
 below is now just entries in that map (plus settling a boost versus only-on-their-ride).
 Mike is the first to be in both: the rotation, and 1 in 10 on the Laugh Floor.
 
-A character-to-ride map next to `SURPRISES` in `disney.py`, with a boosted chance when the
+A character-to-ride map next to `SURPRISES` in `utils/surprises.py`, with a boosted chance when the
 ride on screen matches. For example: Buzz on Buzz Lightyear's Space Ranger Spin, Dumbo on
 Dumbo the Flying Elephant, Figment on Journey Into Imagination with Figment, Slinky on
 Slinky Dog Dash, Genie on The Magic Carpets of Aladdin, Mickey on Mickey & Minnie's Runaway
@@ -841,8 +843,8 @@ Redrawn from [Ralph.jpg](docs/references/Ralph.jpg), copied cell for cell at 1x 
 (25x34 with its outline; on 64x32 the outline rows under his feet and at the tip of his hair hang
 off the board). He now stomps in from the left over the old ride, raises both fists (over his
 head on 64x64, beside his face on 64x32, where there's no room overhead) and slams them down;
-the ride shatters and falls as before, and he stomps off the right. Built but still not in
-the rotation.
+the ride shatters and falls as before, and he stomps off the right. In the rotation
+(`"ralph"` in `SURPRISES`, 0.005).
 
 ## 9. Switch to a no-selling license
 
@@ -873,15 +875,13 @@ Not done: making the light story's frames cheaper, or making every scene follow 
 
 ## 11. Move the surprise maps out of `disney.py`
 
-`disney.py` carries who appears where (`PARK_REVEALS`, `SURPRISES`, `RIDE_VISITORS`, the long
-comment describing each visitor, `_mine_train_for_wait`), and it grows with every character.
-Move them into their own module (for example `display/animation/visitors.py`), so adding a
-character touches that file and `TRANSITIONS`, not the main loop.
+The maps (`PARK_REVEALS`, `SURPRISES`, `RIDE_VISITORS`) and the comment describing each visitor
+are in `utils/surprises.py`; `disney.py` still does the picking (`_mine_train_for_wait` and the
+rest). Move that out too, so adding a character never touches the main loop.
 
 To settle first:
-- What moves: just the three maps and their comment, or the picking too (`_surprise`,
-  `_ride_visitor`, `_mine_train_for_wait`, `forced_surprise`), so `disney.py` only asks "who's
-  next?".
+- What moves: `_surprise`, `_ride_visitor`, `_mine_train_for_wait`, `forced_surprise`, so
+  `disney.py` only asks "who's next?".
 - Where it lives: next to `TRANSITIONS` under `display/animation/`, or at the top level.
 - Keep the tests that hold it (the cap, each visitor's slice, who keeps to their own rides)
   passing unchanged apart from imports; the cap test is the guard that matters.
@@ -1116,7 +1116,10 @@ Still to do:
 ## 19. The Christmas fireworks slow some boards down
 
 The owner reports (2026-11-22) that the Christmas castle fireworks, with Santa's sleigh and Rudolph, slow certain
-boards down. Not investigated yet; everything below is a hypothesis to check, read from the code.
+boards down. The cause has not been investigated; the suspects below are hypotheses read from the code.
+
+**Not confirmed (needs a board check):** the slowdown itself and its cause. The timing is logged now,
+but no reading from a board is recorded here; it takes the log of a Christmas show on a slow board.
 
 - **Where it lives:** the `christmas` entry in `THEMES` (`display/fireworks/fireworks.py`: `"snow": True`,
   `"sleigh": True`, and the shapes `mickey_ornament`, `candy_cane`, `snowflake`, `tree`, `star`, 22% of launches
@@ -1134,13 +1137,12 @@ boards down. Not investigated yet; everything below is a hypothesis to check, re
   difference. The tree, snowflake and ornament bursts put more sparks in the sky at once than a Mickey, and
   `_draw_sparks` does the work per spark (colour maths plus a trail pixel). The Santa train landmark is a different
   screen and not part of this show.
-- **How to measure:** `render_castle_fireworks` doesn't log fps or count dropped frames (it just sleeps out the
-  rest of the frame); `run_frames` in `display/animation/player.py` returns `(drawn, spent)` and the transitions log
-  `N fps over Xs` from it, so that is the pattern to copy. Time `FireworksShow.step()` plus `frame_pixels()` plus the
-  `SetPixel` loop, with `theme="christmas"` against `theme=None`, on the emulator first, then on ZeroPi (the Pi
-  Zero 2 W, the slowest board) and Disneypi for comparison; also time a frame with the sleigh on screen against one
-  without. `tools/frame_hashes.py` only proves the pixels didn't change, so use it to guard any optimisation, not to
-  measure speed.
+- **How to measure:** `render_castle_fireworks` logs its timing (`display/fireworks/frame_stats.py:FrameStats`):
+  a summary after every show and, on one longer than a minute, a line per minute, with fps, late frames, the
+  slowest frame, build and push times, sleigh-on against sleigh-off frames, CPU share and the board's state.
+  Look for `christmas fireworks` in a board's log and compare with `everyday fireworks` (the start-up intro),
+  on ZeroPi (the Pi Zero 2 W, the slowest board) and Disneypi. `tools/frame_hashes.py` only proves the pixels
+  didn't change, so use it to guard any optimisation, not to measure speed.
 - **Open questions for the owner:** which boards slow down (Pi Zero vs Pi 4, 64x32 vs 64x64)? The whole show, or
   only while the sleigh crosses or a tree/snowflake burst is up? Stutter or slow motion?
 
@@ -1164,13 +1166,11 @@ After a race, the board shows the finish times of the runners it was given. Want
 
 - Runners (names or bib numbers, which are more exact) are entered on the settings page.
 - The board saves each result once it finds it, in `race_results.json` beside its `config.json` (as
-  `surprises.json` is; gitignore it, add it to CLAUDE.md's never-commit list, and check the updater keeps
-  it). It shows saved results without asking Track Shack again, and stops checking for a runner's race once
+  `surprises.json` is; gitignored and untracked, so an update leaves it). It shows saved results without asking Track Shack again, and stops checking for a runner's race once
   it has the time.
 - Results stay up for a week by default, with the length set on the settings page.
 
-`tools/race_results.py` already does the lookup. Before building, work out the weekend's Track Shack code and
-the calls per day of the check.
+`tools/race_results.py` does the same kind of lookup from the command line.
 
 Decided 2027-01-01: each runner ticks the races they ran and only those are looked up; past races are fetched only
 by the page's button; a ticked race is checked on its own day until found, every 15 minutes. **Built:** the

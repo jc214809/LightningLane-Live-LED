@@ -811,7 +811,7 @@ show's clock, not by frames, and share the board with fireworks and the castle.
   gives the snap, the overshoot and the settle; the arrow's tail speeds up over 0.15s, not a constant.
 - **Uncover behind the arrow's tail, scaled to the board,** so the reveal starts at column 0 and ends
   with the arrow's exit: starting at the tail's column made the screen jump in behind her.
-- **A figure 54 of 64 rows tall is 64x64 only.** disney.py's `TALL_ONLY` gives a short board the plain
+- **A figure 54 of 64 rows tall is 64x64 only.** `TALL_ONLY` (`utils/surprises.py`) gives a short board the plain
   wipe. The slice is still taken from the 13% budget, so the Army Men were trimmed to 0.5%.
 - **"Anime" shading is many tones in thin streaks.** The user's art read as anime next to ours: five
   hair shades with flecks, and light streaks down the skirt. Ours are a base, a shadow and one small

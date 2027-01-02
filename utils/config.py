@@ -163,7 +163,7 @@ def ride_down_alerts(config):
 
 
 # Surprise characters with more than one look (or their own ride's version): turning the character
-# off, under its key here (the one in disney.SURPRISES), turns all of its looks off too.
+# off, under its key here (the one in utils/surprises.py's SURPRISES), turns all of its looks off too.
 SURPRISE_LOOKS = {
     "walle_side": ("walle",),
     "chip_dale": ("chip_dale_swing",),
