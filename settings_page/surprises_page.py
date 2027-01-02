@@ -183,7 +183,7 @@ def surprises_page(data, problems=(), saved=None, board=None, hotspot=None, ride
         ),
         "sparkle",
     )
-    mode = ("warn", "Setup mode") if hotspot else ("good", "Signed in")
+    mode = ("warn", "Setup mode") if hotspot else None
     locked = SAVE_LOCKED if updating else ""
     note_by_save = SAVE_WAITS if updating else "Blank chances use the defaults"
     body = (

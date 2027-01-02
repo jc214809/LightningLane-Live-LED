@@ -66,7 +66,12 @@ a { color: var(--accent); }
 .topbar button { height: 28px; padding: 0 10px; font-size: 13px; }
 .topbar .ghost { color: var(--gold-lt); }
 .topbar .ghost:hover { background: rgba(255, 255, 255, .1); }
-@media (max-width: 520px) { .brand-sub, .chip.board { display: none; } }
+/* The board's name stays on a phone: a long one is cut short rather than pushing Sign out off the bar. */
+.top-meta, .chip.board { min-width: 0; }
+.chip.board span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar form, .chip.warn { flex: none; }
+/* No room on a phone for both badges: in setup mode the board's name gives way. */
+@media (max-width: 520px) { .brand-sub, .chip.board:has(+ .chip.warn) { display: none; } .brand { flex: none; } }
 
 /* Layout */
 .shell { max-width: 1080px; margin: 0 auto; padding: 28px 16px 128px; display: grid; gap: 32px; }
