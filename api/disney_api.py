@@ -171,17 +171,20 @@ def resolve_parks_from_config(park_names):
         debug.error(f"Failed to fetch destinations list: {e}")
         return []
 
-    names_lower = {n.lower() for n in park_names}
+    name_to_index = {n.lower(): i for i, n in enumerate(park_names)}
 
     # Map destination_id -> set of matched park IDs
     dest_park_ids: dict[str, set[str]] = {}
+    order: dict[str, int] = {}  # park ID -> its place in park_names, by whichever of its names is there
     for dest in destinations:
         dest_id = dest["id"]
         is_disney = dest_id == DISNEY_WORLD_DESTINATION_ID
         for park in dest.get("parks", []):
             raw = park.get("name", "")
             cleaned = clean_park_name(raw) if is_disney else raw
-            if raw.lower() in names_lower or cleaned.lower() in names_lower:
+            matched = name_to_index.get(raw.lower(), name_to_index.get(cleaned.lower()))
+            if matched is not None:
+                order[park["id"]] = matched
                 dest_park_ids.setdefault(dest_id, set()).add(park["id"])
 
     if not dest_park_ids:
@@ -193,8 +196,7 @@ def resolve_parks_from_config(park_names):
         parks = fetch_parks_from_destination(dest_id)
         result.extend(p for p in parks if p["id"] in park_ids)
 
-    name_to_index = {n.lower(): i for i, n in enumerate(park_names)}
-    result.sort(key=lambda p: name_to_index.get(p["name"].lower(), len(park_names)))
+    result.sort(key=lambda p: order[p["id"]])
 
     debug.info(f"Resolved {len(result)} park(s) from config: {[p['name'] for p in result]}")
     return result

@@ -37,7 +37,7 @@ PRs go into `develop-beta`; a release is a `develop-beta` → `main` PR. Every P
 
 ## Architecture
 
-A continuous display loop that fetches Disney World wait times and renders them on an RGB LED matrix (64x32 and 64x64 boards). Threads: the **main thread** (`disney.py`: fireworks intro, trip countdown, a race result, then per operating park its landmark, title and ride screens, forever), the **REST thread** (`updater/data_updater.py`, every 5 min, always running as the backstop) and, with a real API key, the **WebSocket thread** (`updater/websocket_updater.py`, live ThemeParks.wiki updates), plus the race-day check (`updater/race_watcher.py`). Details: `docs/dev/LIVE-DATA.md` and `docs/dev/DISPLAY.md`.
+A continuous display loop that fetches Disney World wait times and renders them on an RGB LED matrix (64x32 and 64x64 boards). Threads: the **main thread** (`disney.py`: fireworks intro, trip countdown, a race result, then per operating park its landmark, title and ride screens, forever), the **REST thread** (`updater/data_updater.py`, cycles every 5 min: status, schedules, weather and, as the backstop, waits, which the healthy preview WebSocket cuts to every 30) and, with a real API key, the **WebSocket thread** (`updater/websocket_updater.py`, live ThemeParks.wiki updates), plus the race-day check (`updater/race_watcher.py`). Details: `docs/dev/LIVE-DATA.md` and `docs/dev/DISPLAY.md`.
 
 Rules that bite everywhere:
 - Mutations of `parks_data` (WS and REST threads) hold `updater/shared.py:parks_data_lock`, but only for in-memory writes, never across HTTP calls. The display thread reads without locking, by design.
@@ -63,7 +63,7 @@ Rules that bite everywhere:
 
 ## Topic notes
 
-Read the note before changing its area; update it in the same PR, and the README too if someone using a board would notice. CI's `docs` job fails a PR that changes code but no `.md` file, unless its `## Docs` section says `None needed: <why>`.
+Read the note before changing its area; update it in the same PR, and the README too if someone using a board would notice. CI's `docs` job fails a PR that changes code but none of `README.md`, `CLAUDE.md`, `docs/dev/`, `docs/hardware/`, `docs/shows/`, `docs/references/README.md`, `sounds/README.md` or `display/CHARACTERS.md`, unless its `## Docs` section says `None needed: <why>` on one line.
 
 | Area | Note |
 |---|---|
@@ -73,6 +73,7 @@ Read the note before changing its area; update it in the same PR, and the README
 | Transitions, characters, sprite editor, reference images | `docs/dev/CHARACTERS.md`, then `display/CHARACTERS.md`; reference rows in `docs/references/README.md` |
 | Castle fireworks, synced shows, V2 overlays, lip-sync, show tools | `docs/dev/SHOWS.md` (each show: `docs/shows/<clip_name>/`) |
 | Settings page (`settings_page/`), PIN, Pushover | `docs/dev/SETTINGS-PAGE.md` |
+| Race results: Track Shack lookup, `/results` page, race-day check, board screens (`utils/race_results.py`; `tools/race_results.py` looks up a runner by name or bib) | `docs/dev/SETTINGS-PAGE.md` (page, saved data, race-day check), `docs/dev/DISPLAY.md` (screens) |
 | Surprise characters page, `surprises.json`, Export/Import | `docs/dev/SURPRISES.md` |
 | Releases, auto-tagging, `self_update/`, health, rollback | `docs/dev/UPDATER.md` |
 | `board-setup.sh`, `LLL-install.sh`, comitup Wi-Fi, Tailscale, driver and Pi models, pinned packages | `docs/dev/BOARD-SETUP.md` (wiring: `docs/hardware/`) |
@@ -81,13 +82,13 @@ Read the note before changing its area; update it in the same PR, and the README
 
 ## File map
 
-- `disney.py`: entry point and display loop (`PARK_REVEALS`, `SURPRISES`, `RIDE_VISITORS`); `cli.py`: flags and Pi model defaults; `version.py`
+- `disney.py`: entry point and display loop; `cli.py`: flags and Pi model defaults; `version.py`
 - `api/`: ThemeParks.wiki, weather and Track Shack (race results) fetching
 - `parks/`: decisions over park data (operating, live showtimes, names); `utils/names.py` holds the cleaning helpers it re-exports
 - `updater/`: live data threads (REST, WebSocket), the race-day check, ride-down news; not `self_update/`
-- `display/`: screens, `animation/` (transitions and characters), `landmarks/`, `fireworks/` (shows; `fireworks/effects/` the synced shows' scene looks), badges
+- `display/`: screens, `animation/` (transitions and characters), `landmarks/`, `fireworks/` (shows; `fireworks/effects/` the synced shows' scene looks), badges, race results screens
 - `driver/`: rgbmatrix or the emulator
-- `utils/`: config, special events, trips, sound, surprises, heartbeat, brightness, debug logging
+- `utils/`: config, special events, trips, sound, surprises (odds tables: `PARK_REVEALS`, `SURPRISES`, `RIDE_VISITORS`), heartbeat, brightness, race results, debug logging
 - `settings_page/`: the board's settings page (its own service, port 8080)
 - `self_update/`: the board updater
 - `tools/`: builders, previews, show tools, reference measuring, release tagging, `frame_hashes.py` (display no-change proof)

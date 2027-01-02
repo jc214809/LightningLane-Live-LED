@@ -13,7 +13,7 @@ class FalconReveal(CapturesScreens):
     she jumps to lightspeed: she and the whole old screen stretch into streaks running off
     the right edge, a blue-white flash fills the board, and it fades to the new ride.
 
-    Only on the Galaxy's Edge rides (disney.RIDE_VISITORS), never in the random rotation.
+    Only on the Galaxy's Edge rides (utils/surprises.py's RIDE_VISITORS), never in the random rotation.
     Needs the old screen to stretch and the new one to fade up through the flash, so it
     opts into both wants_prev and wants_new.
     """
