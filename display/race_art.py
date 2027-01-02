@@ -1,10 +1,11 @@
 """
 Who appears on a race's results screens: one entry a race, by (Track Shack's weekend code, race key), each built
 from that race's own landmark art. Every drawing fits one 64x32 box standing on its bottom edge, so both boards
-use it. To give a race its characters, add an entry to RACE_ART; one without gets none, never another race's.
+use it. To give a race its characters, add an entry to RACE_ART (and to TALL_ART for a bigger 64x64 drawing); one
+without gets none, never another race's.
 """
 
-from display.landmarks import marathon_art_32, penguin_waiters, three_caballeros, wine_and_dine
+from display.landmarks import marathon_art_32, marathon_art_64, penguin_waiters, three_caballeros, wine_and_dine
 from display.pixels import art_pixels
 
 BOX_W, BOX_H = 64, 32
@@ -16,9 +17,9 @@ def _standing(art, x, colors):
     return dict(art_pixels(art, x, BOX_H - len(art), colors))
 
 
-def _marathon(name, black=(0, 0, 0)):
+def _marathon(name, black=(0, 0, 0), module=marathon_art_32):
     def draw():
-        art = marathon_art_32.ART[name]
+        art = module.ART[name]
         pixels: dict = {}
         for x, y, rows in art["parts"]:
             pixels.update(art_pixels(rows, x, y, {**art["colors"], "K": black}))
@@ -50,7 +51,7 @@ def _penguins():
 
 
 def _big_caballeros():
-    """The 64x64 landmark's own trio, filling what's under the results header (rows 14 to 61)."""
+    """The 64x64 landmark's own trio, 48 rows tall."""
     colors, floor, pixels = three_caballeros.COLORS, 62, {}
     donald, panchito = three_caballeros.DONALD_64, three_caballeros.PANCHITO_64
     for art, x in (
@@ -62,18 +63,33 @@ def _big_caballeros():
     return {(x, y): rgb for (x, y), rgb in pixels.items() if 0 <= x < BOX_W}
 
 
-# Races drawn bigger on the 64x64 board, in board pixels: they take the date's and the little runner's room.
-TALL_ART = {("wd", "10k"): _big_caballeros}
 RACE_ART = {
     ("wd", "5k"): _marie,
     ("wd", "10k"): _caballeros,
     ("wd", "half"): _penguins,
-    ("wdw", "5k"): _marathon("pluto"),
+    ("wdw", "5k"): _marathon("pluto", black=CHARCOAL),  # or he loses his ears and outline
     ("wdw", "10k"): _marathon("chipdale"),
     ("wdw", "half"): _marathon("half"),
     # Mickey's and Minnie's ears are black fill, which unlit LEDs would lose.
     ("wdw", "marathon"): _marathon("marathon", black=CHARCOAL),
 }
+
+
+def _tall_marie():
+    return dict(art_pixels(wine_and_dine.TALL_MARIE, 0, 0, wine_and_dine.TALL_COLORS))
+
+
+# Races drawn bigger on the 64x64 board, in board pixels, filling what's under the results header.
+TALL_ART = {
+    ("wd", "5k"): _tall_marie,
+    ("wd", "10k"): _big_caballeros,
+    ("wdw", "5k"): _marathon("pluto", CHARCOAL, marathon_art_64),
+    ("wdw", "10k"): _marathon("chipdale", module=marathon_art_64),
+    ("wdw", "half"): _marathon("half", module=marathon_art_64),
+    ("wdw", "marathon"): _marathon("marathon", CHARCOAL, marathon_art_64),
+}
+SOLO = frozenset({("wd", "5k"), ("wdw", "5k")})  # one character: on 64x32 it stands beside the name
+FULL_HEIGHT = frozenset({("wdw", "5k")})  # as tall as either board, with the words drawn over him
 
 
 def race_art(weekend, race):

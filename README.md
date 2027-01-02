@@ -476,9 +476,9 @@ The board can show how you and your runners did at a runDisney race, using the t
 
 - The page says what the search is doing: when it looks next, that it's searching, or that the times are all found. **Search for times** turns the automatic search off.
 - With your Pushover keys in the settings page's **PIN by Pushover** card, **Pushover alerts** sends a message when a time is posted, or when several runners have a name. These alerts also need the **Send Pushover notifications** switch in that card to be on.
-- On the board, each pass shows one race with everyone who ran it: the time and pace, places, how many runners you beat and the pace between splits. It then moves to the next race on the following pass.
+- On the board, each pass shows one race with everyone who ran it: the finish time and pace, the age group and overall places and the pace between splits, on a fireworks night. It then moves to the next race on the following pass.
 - Results stay on the board for 7 days after the race; change the number on the same page. Nothing needs a restart.
-- Wine & Dine and Marathon Weekend races have their own characters; other weekends show a little runner.
+- Wine & Dine and Marathon Weekend races have their own characters; other weekends open on the name, race and weekend.
 
 ### Sound
 The board can play the fireworks soundtrack while its castle fireworks run. For Happily Ever After it plays the whole show, about 18 minutes, with the fireworks following the music: each part's colours, quiet moments, a wishing star, rising lanterns, the castle on fire, and a white flash on the last note. On a Pi this needs a **USB sound card** (with an OTG adapter on a Pi Zero) and a powered speaker. The Pi's own audio can't be used: it shares hardware with the LED matrix, and the installer turns it off. I2S amp boards clash with the RGB Matrix Bonnet's pins. An emulator run on a Mac plays through the Mac's speakers. Parts lists and hook-up diagrams (a plug-in USB speaker, or a small speaker and amp built into the case) are in [docs/hardware/SOUND.md](docs/hardware/SOUND.md). A power button on the back that shuts the Pi down safely and starts it again is in [docs/hardware/POWER.md](docs/hardware/POWER.md).
