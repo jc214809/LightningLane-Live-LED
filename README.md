@@ -9,9 +9,9 @@ LightningLane-Live-LED is a Python application designed to fetch and display wai
 - **API Integration:**  
   Retrieves park data and attraction details for Walt Disney World, Cedar Point, Kings Island, and any other destination supported by the ThemeParks Wiki API. Parks are configured by name in `config.json`.
 - **Real-Time WebSocket Updates:**  
-  With a ThemeParks API key configured (see [below](#websocket-recommended)), live wait times arrive over a persistent WebSocket connection (`wss://api.themeparks.wiki/v1/live`) as attraction statuses change. The app performs an initial REST fetch at startup to populate all data (or, with the [preview protocol](#preview-protocol-optional), takes it from the WebSocket), then the WebSocket delivers ongoing updates. The connection is self-healing: a dead or silently-stalled connection is detected and reconnected automatically (typically within 2 minutes), and anything missed during the outage is caught up afterward.
+  With a ThemeParks API key configured (see [below](#websocket-recommended)), live wait times arrive over a persistent WebSocket connection (`wss://api.themeparks.wiki/v1/live`) as attraction statuses change. With the default [preview protocol](#preview-protocol-the-default), the board gets every ride's status from the WebSocket when it starts; the older protocol fetches it over REST. The WebSocket then delivers ongoing updates. The connection is self-healing: a dead or silently-stalled connection is detected and reconnected automatically (typically within 2 minutes), and anything missed during the outage is caught up afterward.
 - **REST Polling:**  
-  The REST API is polled every 5 minutes, with or without a key. Without one, that's how wait times update; with one, it's the backstop if the WebSocket is down.
+  Without a key, wait times update from the REST API every 5 minutes. With a key and the default preview protocol, REST is only the backstop: it checks every ride every 30 minutes while the WebSocket is healthy, and every 5 when it isn't. Park opening status, schedules and weather are still checked every 5 minutes.
 - **Dynamic Display Rendering:**  
   Renders park details, character meet and greets (w/ Wait Times) and ride information with dynamic text wrapping and spacing on an LED matrix.
 - **Trip Countdown:**  
@@ -123,7 +123,7 @@ It asks everything first (hostname, app, whether to set the panel options here (
 - **Peloton-LED:** its own installer puts it in `/opt/peloton-led` and asks for the riders; if you chose to set the panel options here, this script adds them in a drop-in, `/etc/systemd/system/peloton-led.service.d/board.conf`.
 - `--branch develop-sound` installs this app from another branch (the default is `develop-beta`; the branch question asks it too).
 - **Wi-Fi setup hotspot (every board, every app):** it installs [comitup](https://davesteele.github.io/comitup/). When no Wi-Fi the board knows is in range, the board opens a hotspot named after it, `<hostname>-setup` (e.g. `Disneypi-setup`), with no password. Join it from a phone, pick your network on the page that opens (or browse to http://10.41.0.1/), and the board joins it. While the hotspot is up, this app's screen says `Wi-Fi setup`, `Join` and the hotspot's name. The hotspot is open, so anyone nearby can join it and see the Wi-Fi password typed into that page, but only while the board is in setup. Networks the board already has are kept and always tried first. It needs NetworkManager (Raspberry Pi OS Bookworm or later): an older board is skipped. `LLL-install.sh` sets it up too (`-w` skips it); `sudo bash board-setup.sh --wifi-setup-only` does just this.
-- **Settings page (LightningLane-Live-LED):** every `config.json` setting (API keys, parks, trips, sound, brightness, shows, and the panel under Advanced) from a browser, so a board can be set up with no SSH. On the setup hotspot, browse to http://10.41.0.1:8080 (the Wi-Fi setup screen shows it next): no password, since you're with the board. On the home network, browse to `http://<hostname>.local:8080` and press **Show a PIN on the board**: the board shows a 4-digit PIN for two minutes, and typing it in signs that browser in for an hour (five wrong tries use a PIN up; **Sign out** in the top bar ends it sooner). For a board you can't see, put your Pushover user key and an app token in the page's **PIN by Pushover** card: the sign-in page then also has **Send the PIN to my phone** (once a minute at most; the PIN still shows on the board, and the message deletes itself when the PIN runs out). Saved API keys show only their last four letters; leave a key blank to keep it. Saving checks everything first, keeps the old file as `config.json.bak`, and restarts the app. Added to an iPhone's home screen, it's named after the board. It runs as its own service, `lll-settings.service`, so it works even when a bad `config.json` stops the app; `journalctl -u lll-settings.service` has its log. `--wifi-setup-only` from the app's folder (so `LLL-install.sh`) installs it too.
+- **Settings page (LightningLane-Live-LED):** every `config.json` setting (API keys, parks, trips, sound, brightness, shows, and the panel under Advanced) from a browser, so a board can be set up with no SSH. On the setup hotspot, browse to http://10.41.0.1:8080 (the Wi-Fi setup screen shows it next): no password, since you're with the board. On the home network, browse to `http://<hostname>.local:8080` and press **Show a PIN on the board**: the board shows a 4-digit PIN for two minutes, and typing it in signs that browser in for an hour (five wrong tries use a PIN up; **Sign out** in the top bar ends it sooner). For a board you can't see, put your Pushover user key and an app token in the page's **PIN by Pushover** card: the sign-in page then also has **Send the PIN to my phone** (once a minute at most; the PIN still shows on the board, and the message deletes itself when the PIN runs out). Turning that switch off stops **all** of the board's Pushover messages, not only the PIN: race result alerts and failed-update alerts too. Saved API keys show only their last four letters; leave a key blank to keep it. There are two buttons, and both check everything first and keep the old file as `config.json.bak`. **Save and restart** applies your changes now. **Save** keeps them without restarting, so most take effect at the next restart, reboot or update (a change to only the volume applies at once). Added to an iPhone's home screen, it's named after the board. It runs as its own service, `lll-settings.service`, so it works even when a bad `config.json` stops the app; `journalctl -u lll-settings.service` has its log. `--wifi-setup-only` from the app's folder (so `LLL-install.sh`) installs it too.
 - **Tailscale (every board, every app):** it installs [Tailscale](https://tailscale.com/) and, last of all, joins the board to your tailnet with Tailscale SSH on, so you can SSH in from any of your devices, from anywhere, with no keys (your tailnet's access rules decide who). Put `TAILSCALE_AUTHKEY=tskey-auth-...` (from the Tailscale admin console's Keys page) in the answers file to join with no login: the key goes to `tailscale up` through a file in `/run`, never on a command line or in the output, and the file is removed straight after. The answers file then holds a secret, so never commit it. Without a key, it prints a link to log in and waits up to 10 minutes. A board already on the tailnet just gets Tailscale SSH turned on. `TAILSCALE=no` skips it. `LLL-install.sh` (`--wifi-setup-only`) installs Tailscale too, but can't log in unattended: on a board that isn't on the tailnet, it says to run `sudo tailscale up --ssh`.
 - `--answers board.txt` answers questions ahead with `KEY=value` lines (`APP=lll`, `LED_ROWS=64`, ...; `--help` lists the keys). `--dry-run` prints everything it would do and changes nothing. The Wi-Fi password is never stored in the answers file or put on a command line.
 
@@ -172,6 +172,7 @@ Additional flags are available for customizing your install:
 -c, --skip-config       Skip updating JSON configuration files. (Currently no effect: the installer never changes config.json.)
 -m, --skip-matrix       Skip building matrix driver dependency. Video display will default to emulator mode.
 -p, --skip-python       Skip Python 3 installation. Requires manual Python 3 setup if not already installed.
+-r, --skip-requirements Skip installing requirements.txt. For when it hasn't changed since the last install.
 
 -v, --no-venv           Do not create a virtual environment for the dependencies.
 -e, --emulator-only     Do not install dependencies under sudo. Skips building matrix dependencies (equivalent to -m)
@@ -192,11 +193,26 @@ sh LLL-install.sh --emulator-only
 ```
 
 #### Updating
-* Run `git pull` in your LightningLane-Live-LED folder to fetch the latest changes. A lot of the time, this will be enough, but if something seems broken:
-    * **Re-run the install file**. Run `sudo ./LLL-install.sh` again. Any additional dependencies that were added with the update will be installed this way.
-    * **Check your `config.json`**. The installer never changes it, so new options won't appear on their own. Compare it with `config.json-example` and copy over anything new you want to use.
+Use the **Updates** card on the board's settings page (`http://<hostname>.local:8080`). Pick **Releases** (the newest release) or **Beta** (the newest test version whose checks passed), press **Check**, then **Update now**. It installs the new version and restarts the board. If the new version doesn't start properly, the board goes back to the old one by itself. To go back yourself, press **Roll back** on the same card, or over SSH run `sudo lll-rollback`. Rolling back also puts `config.json` back as it was before the update, undoing settings saved since.
 
-That should be it! Your latest version should now be working with whatever new fangled features were just added.
+<img src="docs/images/updates-card.png" alt="The Updates card: the installed version, a channel to check, Update now and Roll back" width="600">
+
+##### Updating by hand
+If you can't use the settings page, or need a full reinstall, run this on the board over SSH:
+
+```bash
+cd ~/LightningLane-Live-LED
+git fetch origin
+git checkout develop-beta    # main to follow releases
+git pull
+sudo ./LLL-install.sh
+sudo systemctl restart LightningLane-Live-LED.service
+sudo systemctl try-restart lll-settings.service
+```
+
+- The `git checkout` line matters: an update from the settings page leaves the folder on one exact version rather than a branch, where `git pull` on its own stops with an error.
+- `sudo ./LLL-install.sh` reinstalls everything, including the matrix driver, which is slow. For a routine update, `sudo ./LLL-install.sh -p -m` skips the system packages and the driver.
+- The installer never changes `config.json`, so new options don't appear on their own. Compare it with `config.json-example` and copy over anything new you want.
 
 #### Version Information
 
@@ -385,6 +401,45 @@ With the WebSocket on, the alert usually comes within a screen of it happening; 
 
 Only rides that were running with a posted wait count, in parks that are open. News over 10 minutes old is dropped, and a ride that keeps going up and down is announced at most every 30 minutes. To turn the alerts off, set `"ride_down_alerts": false` in `config.json`, or use the switch in the settings page's **Parks** card. Under it, each of the four full screens, the monorail and the ticker has its own switch (`ride_down_screens` in `config.json`). With no strip on, several rides down get a full screen each.
 
+### Surprise Characters
+Between ride screens, a character sometimes drops in instead of the plain wipe. The settings page's **Surprise characters** page (`http://<hostname>.local:8080/surprises`) says who may visit and how often.
+
+<img src="docs/images/surprise-characters.png" alt="The Surprise characters page: a switch for all of them, then a row per character with its chances and rides" width="600">
+
+- Switch off one character, or all of them. A character you switch off is replaced by the plain wipe, not by another character.
+- **% of all ride screens** is the chance they drop in on any ride. **% on their own rides** is the chance on the rides in their **Rides** list; press **Add** to pick them. A blank chance uses the default.
+- **Export** and **Import** copy these settings from one board to another.
+- **Save and restart** applies the changes. They're kept in `surprises.json` on the board, apart from `config.json`.
+
+### Party Nights
+When a park's schedule shows a party tonight, its landmark changes for the day. Left to right: Mickey's Not-So-Scary Halloween Party, Mickey's Very Merry Christmas Party and Jollywood Nights.
+
+<img src="docs/images/party-screens.png" alt="The three party landmarks: a Mickey pumpkin, Santa's train and the decorated Tower of Terror" width="600">
+
+- A `*` after the park hours marks a special event: orange for the Halloween party, red, green and white for the Christmas party and Jollywood Nights, red for After Hours, gold for extended evening hours, and white for any other.
+- On Halloween and Christmas party nights, the castle fireworks are the party's own show.
+- There's nothing to set up: the board reads it from the park's schedule.
+
+### Warning Icons and Board Status
+A small red square in a bottom corner of the board means something needs a look.
+
+<img src="docs/images/board-badges.png" alt="The three warning icons: an exclamation mark, a music note with an X and a speaker with an X" width="300">
+
+| Icon | Corner | What it means |
+|---|---|---|
+| `!` | Bottom right | The board is having trouble reaching the internet or the park data. |
+| Music note with an X | Bottom left | Sound is on, but a show's music isn't in `sounds/`. |
+| Speaker with an X | Bottom left | The music is there, but there's no player or sound card to play it. |
+
+The settings page also has a **Board status** card, as of when the page loaded:
+
+<img src="docs/images/board-status-card.png" alt="The Board status card: Running, when the last screen was drawn, and the version" width="600">
+
+- **Running:** the app is drawing screens.
+- **Showtime:** a fireworks show is playing.
+- **Quiet:** no screen for over 5 minutes, so the app may have stopped. Saving restarts it.
+- **No word yet:** the app hasn't reported since the board started.
+
 ### Weather
 The current weather at each park comes from OpenWeatherMap, which requires an API key, so you will need to take a quick minute to sign up for an account and copy your own API key into your `config.json`.
 
@@ -420,7 +475,7 @@ The board can show how you and your runners did at a runDisney race, using the t
 3. For a race already run, press **Fetch times**. On race day the board looks by itself, every 15 minutes from 6 AM until each ticked time is posted.
 
 - The page says what the search is doing: when it looks next, that it's searching, or that the times are all found. **Search for times** turns the automatic search off.
-- With your Pushover keys in the settings page's **PIN by Pushover** card, **Pushover alerts** sends a message when a time is posted, or when several runners have a name.
+- With your Pushover keys in the settings page's **PIN by Pushover** card, **Pushover alerts** sends a message when a time is posted, or when several runners have a name. These alerts also need the **Send the PIN to my phone** switch in that card to be on: despite its name, turning it off stops race alerts too.
 - On the board, each pass shows one race with everyone who ran it: the time and pace, places, how many runners you beat and the pace between splits. It then moves to the next race on the following pass.
 - Results stay on the board for 7 days after the race; change the number on the same page. Nothing needs a restart.
 - Wine & Dine and Marathon Weekend races have their own characters; other weekends show a little runner.
@@ -435,13 +490,17 @@ The board can play the fireworks soundtrack while its castle fireworks run. For 
 "sound": {
   "enabled": true,
   "device": null,
+  "volume": 80,
   "quiet_hours": {"start": "22:00", "end": "08:00"}
 }
 ```
 
 - `device`: the ALSA device to play on, like `"plughw:1,0"` (`aplay -l` lists them). `null` uses the default, which is usually the USB card once the onboard audio is off.
+<img src="docs/images/sound-card.png" alt="The Sound card: speaker, volume with Set volume and Play test sound, and quiet hours" width="600">
+
 - `quiet_hours`: no sound between these times, in the board's local time. Leave it out for no quiet hours. A broken value turns sound off.
-- Set the volume on the Pi with `alsamixer`.
+- `volume`: 0 to 100, 80 if left out. Set it here or on the settings page's **Sound** card, not on the Pi: the app sets the speaker to this before each clip, so a change made with `alsamixer` is overwritten. Above 80, a USB speaker can draw more power than the Pi can spare and slow the show down.
+  - On the card, **Set volume** saves just the volume and applies it at once, with no restart. **Play test sound** plays a few seconds at that volume without saving.
 - `shows` lists the fireworks shows you want to change, one entry per show:
   ```json
   "shows": [
