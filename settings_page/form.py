@@ -232,7 +232,7 @@ def _apply_live_updates(new, form, problems):
 
 
 def _apply_pushover(new, form, problems):
-    """Pushover, for sending the sign-in PIN to a phone: kept out of config.json until a key is typed."""
+    """Pushover, for the sign-in PIN and the race and update notifications: kept out of config.json until a key is typed."""
     if "pushover_user" not in form:  # the page always posts it; a form without it leaves Pushover alone
         return
     typed = {
@@ -246,7 +246,7 @@ def _apply_pushover(new, form, problems):
     pushover.update(typed)
     pushover["enabled"] = _checked(form, "pushover_enabled")
     if pushover["enabled"] and not pushover_keys(new):
-        problems.append("Sending the PIN needs both a Pushover user key and an app token (or turn it off).")
+        problems.append("Pushover notifications need both a Pushover user key and an app token (or turn them off).")
 
 
 def _typed_parks(form):

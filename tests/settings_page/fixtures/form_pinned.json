@@ -953,7 +953,7 @@
    "debug": false
   },
   "problems": [
-   "Sending the PIN needs both a Pushover user key and an app token (or turn it off)."
+   "Pushover notifications need both a Pushover user key and an app token (or turn them off)."
   ]
  },
  "pushover_nothing_typed_none_saved": {
@@ -1127,7 +1127,7 @@
    "debug": false
   },
   "problems": [
-   "Sending the PIN needs both a Pushover user key and an app token (or turn it off)."
+   "Pushover notifications need both a Pushover user key and an app token (or turn them off)."
   ]
  },
  "pushover_one_key_off": {
@@ -5959,7 +5959,7 @@
   },
   "problems": [
    "Live update protocol should be one of legacy, preview, not 'x'.",
-   "Sending the PIN needs both a Pushover user key and an app token (or turn it off).",
+   "Pushover notifications need both a Pushover user key and an app token (or turn them off).",
    "'Narnia' isn't a ThemeParks.wiki park: pick one from the list.",
    "Trip soon: the start date should be a date, not 'soon'.",
    "Volume should be 0 to 100, not 'x'.",
