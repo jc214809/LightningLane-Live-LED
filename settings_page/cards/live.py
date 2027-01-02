@@ -9,14 +9,16 @@ def live_card(config):
     return _section(
         "live",
         "Live ride updates",
-        "Wait times as they change, from ThemeParks.wiki.",
+        "Wait times as they change, over a WebSocket from ThemeParks.wiki.",
         (
-            _key_field("themeparks_key", "ThemeParks.wiki API key", ws.get("api_key"), "Needed for live updates.")
+            _key_field(
+                "themeparks_key", "ThemeParks.wiki API key", ws.get("api_key"), "Needed for the WebSocket connection."
+            )
             + _switch(
                 "ws_enabled",
                 "Live ride updates",
                 ws.get("enabled", True),
-                "When off, the board still checks wait times every 5 minutes.",
+                "Keeps a WebSocket open to ThemeParks.wiki. When off, the board checks wait times every 5 minutes.",
             )
             + _field(
                 "ws_protocol",

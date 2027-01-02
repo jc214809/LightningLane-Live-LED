@@ -5,6 +5,7 @@ import time
 import pytest
 
 from settings_page.page import SENT, _when, check_result, pin_page, settings_page
+from settings_page.page_style import STYLE
 
 CONFIG = {
     "trip_countdown": {
@@ -890,3 +891,10 @@ def test_the_countdown_preview_says_disney_for_a_name_the_board_cannot_fit():
     html, trip = _countdown_preview(config, True, date(2027, 1, 1))
     assert '<span class="line">DISNEY</span>' in html and "too long for the screen" in html
     assert "<strong>runDisney Marathon Weekend</strong>" in html, "the sentence under it still names the trip"
+
+
+def test_date_and_time_boxes_keep_to_their_column_on_ios():
+    """iOS Safari sizes them itself unless their native look is off, and they spill out of the card."""
+    rule = "input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; }"
+    assert rule in STYLE
+    assert ".pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);" in STYLE
