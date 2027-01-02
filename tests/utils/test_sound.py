@@ -225,7 +225,7 @@ def test_the_real_player_dies_with_the_app(clips, tmp_path):
         sound.SOUNDS_DIR = {str(clips)!r}
         sound.player_command = lambda path, device=None: {_player_pid(pid_file)!r}
         with sound.playing(["fireworks"], SoundSettings(True), datetime(2026, 10, 10, 21, 0)):
-            while not os.path.exists({str(pid_file)!r}):
+            while not (os.path.exists({str(pid_file)!r}) and os.path.getsize({str(pid_file)!r})):
                 pass
             os.kill(os.getpid(), signal.SIGKILL)
     """)
